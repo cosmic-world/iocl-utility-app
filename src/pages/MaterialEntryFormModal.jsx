@@ -879,6 +879,7 @@ export default function MaterialEntryFormModal({
                   onChange={handleChange}
                   required
                 >
+                  <option value="">By Person or By Vehicle</option>
                   <option value="Person">Person</option>
                   <option value="Vehicle">Vehicle</option>
                 </Form.Select>

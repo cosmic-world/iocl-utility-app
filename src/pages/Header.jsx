@@ -55,6 +55,11 @@ export default function Header({}) {
 
   const manuals = [
     {
+      label: "Material Management Manual",
+      href: `${process.env.PUBLIC_URL}/manuals/Material-Management-User_Manual.pdf`,
+      filename: "Material-Management-User_Manual.pdf",
+    },
+    {
       label: "TT Crew Temporary Pass Manual",
       href: `${process.env.PUBLIC_URL}/manuals/TT-Crew-Temporary-Pass-User_Manual.pdf`,
       filename: "TT-Crew-Temporary-Pass-User_Manual.pdf",
