@@ -13,87 +13,59 @@ export default function NavbarPermit() {
   return (
     <div style={{ width: "100%" }}>
       <FormControlPage show={show} setShow={setShow} />
-<div className="navbar">
-      <div className="mm-nav mm-nav-centered">
-        <RoleRestrictedTooltip show={userType == "User"}>
+      <div className="navbar">
+        <div className="mm-nav mm-nav-centered">
+          <RoleRestrictedTooltip show={userType == "User"}>
+            <Button
+              variant={
+                navBarComponent === "formControl" ? "contained" : "outlined"
+              }
+              color="warning"
+              disabled={userType == "User"}
+              sx={{
+                my: 0,
+                maxWidth: 320,
+                width: "100%",
+                backgroundColor:
+                  navBarComponent === "formControl" ? "null" : "white",
+              }}
+              onClick={() => {
+                setShow(true);
+              }}
+            >
+              Permit Request Form
+            </Button>
+          </RoleRestrictedTooltip>
           <Button
             variant={
-              navBarComponent === "formControl" ? "contained" : "outlined"
+              navBarComponent === "permitDisplay" ? "contained" : "outlined"
             }
             color="warning"
-            disabled={userType == "User"}
             sx={{
               my: 0,
-          maxWidth: 320,
-          width: "100%",
+              maxWidth: 320,
+              width: "100%",
               backgroundColor:
-                navBarComponent === "formControl" ? "null" : "white",
+                navBarComponent === "permitDisplay" ? "null" : "white",
             }}
             onClick={() => {
-              setShow(true);
+              dispatch(SetSelectedApplication("Permit Display Table View"));
+              dispatch(NavBarComponent("permitDisplay"));
             }}
           >
-            Permit Request Form
+            Permit Table View
           </Button>
-        </RoleRestrictedTooltip>
-        <Button
-          variant={
-            navBarComponent === "permitDisplay" ? "contained" : "outlined"
-          }
-          color="warning"
-          sx={{
-            my: 0,
-          maxWidth: 320,
-          width: "100%",
-            backgroundColor:
-              navBarComponent === "permitDisplay" ? "null" : "white",
-          }}
-          onClick={() => {
-            dispatch(SetSelectedApplication("Permit Display Table View"));
-            dispatch(NavBarComponent("permitDisplay"));
-          }}
-        >
-          Permit Table View
-        </Button>
-        <Button
-          variant={
-            navBarComponent === "layoutDisplay" ? "contained" : "outlined"
-          }
-          color="warning"
-          sx={{
-            my: 0,
-          maxWidth: 320,
-          width: "100%",
-            backgroundColor:
-              navBarComponent === "layoutDisplay" ? "null" : "white",
-            "&:disabled": {
-              cursor: "not-allowed",
-              backgroundColor: "white",
-              pointerEvents: "all !important",
-            },
-          }}
-          onClick={() => {
-            dispatch(SetSelectedApplication("Permit Display Layout View"));
-            dispatch(NavBarComponent("layoutDisplay"));
-          }}
-          disabled={window.innerWidth < 768}
-        >
-          Permit Layout View (Desktop Only)
-        </Button>
-        <RoleRestrictedTooltip
-          show={userType == "User" || userType == "Contractor"}
-        >
           <Button
             variant={
-              navBarComponent === "modifyRecords" ? "contained" : "outlined"
+              navBarComponent === "layoutDisplay" ? "contained" : "outlined"
             }
             color="warning"
             sx={{
               my: 0,
-          maxWidth: 300,
-          width: "100%",
+              maxWidth: 320,
+              width: "100%",
               backgroundColor:
-                navBarComponent === "modifyRecords" ? "null" : "white",
+                navBarComponent === "layoutDisplay" ? "null" : "white",
               "&:disabled": {
                 cursor: "not-allowed",
                 backgroundColor: "white",
@@ -101,15 +73,43 @@ export default function NavbarPermit() {
               },
             }}
             onClick={() => {
-              dispatch(SetSelectedApplication("Modify Permit Records"));
-              dispatch(NavBarComponent("modifyRecords"));
+              dispatch(SetSelectedApplication("Permit Display Layout View"));
+              dispatch(NavBarComponent("layoutDisplay"));
             }}
-            disabled={userType == "User" || userType == "Contractor"}
+            disabled={window.innerWidth < 768}
           >
-            Modify Records (Admin Only)
+            Permit Layout View (Desktop Only)
           </Button>
-        </RoleRestrictedTooltip>
-      </div>
+          <RoleRestrictedTooltip
+            show={userType == "User" || userType == "Contractor"}
+          >
+            <Button
+              variant={
+                navBarComponent === "modifyRecords" ? "contained" : "outlined"
+              }
+              color="warning"
+              sx={{
+                my: 0,
+                maxWidth: 300,
+                width: "100%",
+                backgroundColor:
+                  navBarComponent === "modifyRecords" ? "null" : "white",
+                "&:disabled": {
+                  cursor: "not-allowed",
+                  backgroundColor: "white",
+                  pointerEvents: "all !important",
+                },
+              }}
+              onClick={() => {
+                dispatch(SetSelectedApplication("Modify Permit Records"));
+                dispatch(NavBarComponent("modifyRecords"));
+              }}
+              disabled={userType == "User" || userType == "Contractor"}
+            >
+              Modify Records (Admin Only)
+            </Button>
+          </RoleRestrictedTooltip>
+        </div>
       </div>
     </div>
   );

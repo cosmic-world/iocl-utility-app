@@ -159,7 +159,7 @@ export default function LabourApprovalHistory() {
                       ...new Set([
                         ...todayListedContractors,
                         ...contractorList.map((item) =>
-                          toTitleCase(item["CONTRACTOR_NAME"].trim())
+                          toTitleCase(item["CONTRACTOR_NAME"].trim()),
                         ),
                       ]),
                     ]

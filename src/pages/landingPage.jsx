@@ -24,7 +24,8 @@ export default function LandingPage({
   handleSync,
   handleSyncOfficer,
   handleSyncAllOfficer,
-  showEntryForm, setShowEntryForm
+  showEntryForm,
+  setShowEntryForm,
 }) {
   const navBarComponent = useSelector((state) => state.myApp.navBarComponent);
   return (
@@ -53,8 +54,10 @@ export default function LandingPage({
         <ContractorCredentials handleSyncContractor={handleSyncContractor} />
       ) : null}
       {navBarComponent === "officer_cred" ? (
-        <OfficerCredentials handleSyncOfficer={handleSyncOfficer} 
-        handleSyncAllOfficer={handleSyncAllOfficer}/>
+        <OfficerCredentials
+          handleSyncOfficer={handleSyncOfficer}
+          handleSyncAllOfficer={handleSyncAllOfficer}
+        />
       ) : null}
       {navBarComponent === "contacts" ? <Contacts /> : null}
       {navBarComponent === "formControl" ? <FormControlPage /> : null}
@@ -63,8 +66,12 @@ export default function LandingPage({
         <LayoutDisplay state={state} />
       ) : null}
       {navBarComponent === "modifyRecords" ? <ModifyRecords /> : null}
-      {navBarComponent === "sign-in" ? <SignIn showEntryForm={showEntryForm} 
-                setShowEntryForm={setShowEntryForm}/> : null}
+      {navBarComponent === "sign-in" ? (
+        <SignIn
+          showEntryForm={showEntryForm}
+          setShowEntryForm={setShowEntryForm}
+        />
+      ) : null}
       {[
         "iocl_incoming",
         "iocl_returnable",
@@ -75,8 +82,10 @@ export default function LandingPage({
         "inward",
         "outward",
       ].includes(navBarComponent) ? (
-        <MaterialGatePass showEntryForm={showEntryForm} 
-                setShowEntryForm={setShowEntryForm}/>
+        <MaterialGatePass
+          showEntryForm={showEntryForm}
+          setShowEntryForm={setShowEntryForm}
+        />
       ) : null}
     </div>
   );

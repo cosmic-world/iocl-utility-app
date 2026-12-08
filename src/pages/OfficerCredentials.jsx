@@ -61,7 +61,10 @@ const isBusinessEmail = (value) => {
   return Boolean(domain) && !FREE_EMAIL_DOMAINS.has(domain);
 };
 
-export default function OfficerCredentials({ handleSyncOfficer, handleSyncAllOfficer }) {
+export default function OfficerCredentials({
+  handleSyncOfficer,
+  handleSyncAllOfficer,
+}) {
   const dispatch = useDispatch();
   const { officerList, locationCode, selectedTerminal, userType } = useSelector(
     (state) => state.myApp,
@@ -1140,8 +1143,16 @@ export default function OfficerCredentials({ handleSyncOfficer, handleSyncAllOff
       <Typography variant="h6" sx={{ mt: 2 }}>
         Existing Users at {locationName}
       </Typography>
-      <div className="ttes_table_view permit-display-table-wrap" style={{ minHeight: "60%" }}>
-        <Table bordered hover striped className="ttes_table permit-display-table-wrap">
+      <div
+        className="ttes_table_view permit-display-table-wrap"
+        style={{ minHeight: "60%" }}
+      >
+        <Table
+          bordered
+          hover
+          striped
+          className="ttes_table permit-display-table-wrap"
+        >
           <thead className="table-head">
             <tr>
               <th style={{ width: 200 }}>NAME</th>

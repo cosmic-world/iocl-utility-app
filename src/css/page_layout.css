@@ -52,7 +52,7 @@
   border-collapse: collapse;
 }
 
-.permit-table > thead > tr >th {
+.permit-table > thead > tr > th {
   border-top: 0 !important;
 }
 
@@ -65,7 +65,7 @@
   font-size: 0.875rem;
   cursor: pointer;
   vertical-align: middle;
-  font-family: 'Lucida Sans';
+  font-family: "Lucida Sans";
   height: 45px !important;
   padding: 0px 2px !important;
   max-width: 250px;

@@ -182,8 +182,8 @@ export default function LabourApprovalDashboard() {
                   ? [
                       ...new Set([
                         ...todayListedContractors,
-                        ...contractorList.map(
-                          (item) => toTitleCase(item["CONTRACTOR_NAME"].trim())
+                        ...contractorList.map((item) =>
+                          toTitleCase(item["CONTRACTOR_NAME"].trim()),
                         ),
                       ]),
                     ]

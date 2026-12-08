@@ -10,7 +10,7 @@ export const userSlice = createSlice({
     selectedApplication: "", // to store selected application
     labour_masterList: [], // to store master data
     officerList: [], // to store master data
-    fullOfficerList:[],
+    fullOfficerList: [],
     contractorList: [], // to store master data
     selectedTerminal: "", // to store selected material name
     PermitList: [], // to store permit records from Azure SQL

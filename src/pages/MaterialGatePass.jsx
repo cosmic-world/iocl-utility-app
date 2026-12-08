@@ -19,7 +19,7 @@ import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import { TimePicker } from "@mui/x-date-pickers/TimePicker";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import PrintIcon from '@mui/icons-material/Print';
+import PrintIcon from "@mui/icons-material/Print";
 
 dayjs.extend(customParseFormat);
 
@@ -52,7 +52,7 @@ const entryColumns = [
   "Quantity",
   "Vehicle_No",
   "Officer_Name",
-  "Approval_Status"
+  "Approval_Status",
 ];
 
 function DateField({ label, type = "text", className = "", value, ...props }) {
@@ -267,13 +267,13 @@ function FormField({
             },
           }}
           ListboxProps={{
-                    sx: {
-                      "& .MuiAutocomplete-option": {
-                        fontSize: "0.8rem",
-                        lineHeight: 1.4,
-                      },
-                    },
-                  }}
+            sx: {
+              "& .MuiAutocomplete-option": {
+                fontSize: "0.8rem",
+                lineHeight: 1.4,
+              },
+            },
+          }}
           renderInput={(params) => (
             <TextField
               {...params}
@@ -404,18 +404,30 @@ function ImportTable({
                       onChange={() => onSelectRow(record)}
                     />
                   </td>
-                  <td>{index+1}</td>
+                  <td>{index + 1}</td>
                   {columns.map((column) => {
-                    const parsedDate = dayjs(String(record['Date_Entry'] || "").slice(0, 10));
-                    return <td key={column}>{column=="Date_Entry"?parsedDate.isValid() ? parsedDate.format("DD-MM-YYYY") : "":record[column] ?? ""}</td>
-            })}
+                    const parsedDate = dayjs(
+                      String(record["Date_Entry"] || "").slice(0, 10),
+                    );
+                    return (
+                      <td key={column}>
+                        {column == "Date_Entry"
+                          ? parsedDate.isValid()
+                            ? parsedDate.format("DD-MM-YYYY")
+                            : ""
+                          : (record[column] ?? "")}
+                      </td>
+                    );
+                  })}
                 </tr>
               );
             })
           ) : (
             <tr className="mm-empty-row">
               <td colSpan={columns.length + 2}>
-                {loading ? "Loading pending entries..." : "No pending entries to display"}
+                {loading
+                  ? "Loading pending entries..."
+                  : "No pending entries to display"}
               </td>
             </tr>
           )}
@@ -465,9 +477,7 @@ function RegisterTable({
                   aria-label="Select all register rows"
                   checked={allRowsSelected}
                   disabled={rows.length === 0}
-                  onChange={(event) =>
-                    onSelectAllRows?.(event.target.checked)
-                  }
+                  onChange={(event) => onSelectAllRows?.(event.target.checked)}
                 />
               </th>
             ) : null}
@@ -508,11 +518,7 @@ function RegisterTable({
                 <tr
                   key={row.ID || `${row["SL No"]}-${index}`}
                   aria-selected={hasSelectionColumn ? isSelected : undefined}
-                  onClick={
-                    onToggleRow
-                      ? () => onToggleRow(row.ID)
-                      : undefined
-                  }
+                  onClick={onToggleRow ? () => onToggleRow(row.ID) : undefined}
                   style={{
                     cursor: onToggleRow ? "pointer" : undefined,
                   }}
@@ -568,9 +574,7 @@ function RegisterTable({
             })
           ) : (
             <tr className="mm-empty-row">
-              <td
-                colSpan={columns.length + (hasSelectionColumn ? 2 : 0)}
-              >
+              <td colSpan={columns.length + (hasSelectionColumn ? 2 : 0)}>
                 No records to display
               </td>
             </tr>
@@ -581,16 +585,21 @@ function RegisterTable({
   );
 }
 
-function ActionButton({ children, variant = "default", registerView, ...props }) {
+function ActionButton({
+  children,
+  variant = "default",
+  registerView,
+  ...props
+}) {
   return (
     <Button
-      variant={registerView=="not-returned"?"contained":"outlined"}
+      variant={registerView == "not-returned" ? "contained" : "outlined"}
       size="small"
       color="primary"
       sx={{
         my: 1,
         minWidth: 180,
-        backgroundColor: registerView=="not-returned"?null:"white",
+        backgroundColor: registerView == "not-returned" ? null : "white",
       }}
       {...props}
     >
@@ -659,7 +668,8 @@ function MaterialForm({
   setDriverAadhaar,
   driverLicense,
   setDriverLicense,
-  importRows, setImportRows,
+  importRows,
+  setImportRows,
 }) {
   const [saveLoader, setSaveLoader] = useState(false);
   const [securityName, setSecurityName] = useState("");
@@ -706,7 +716,9 @@ function MaterialForm({
       .then(async (response) => {
         const data = await response.json();
         if (!response.ok) {
-          throw new Error(data.message || "Unable to load pending material entries.");
+          throw new Error(
+            data.message || "Unable to load pending material entries.",
+          );
         }
         if (active) {
           if (details.type === "outward") {
@@ -790,7 +802,11 @@ function MaterialForm({
         throw new Error(result.message || "Unable to import pending entries.");
       }
       if (requestId === importRequestId.current) {
-        setImportRows(result.rows.filter(val=>val['Type_Of_Request']==details.title) || []);
+        setImportRows(
+          result.rows.filter(
+            (val) => val["Type_Of_Request"] == details.title,
+          ) || [],
+        );
       }
     } catch (error) {
       if (requestId === importRequestId.current) {
@@ -923,9 +939,7 @@ function MaterialForm({
   const selectAllRegisterRows = (selected) => {
     setSelectedRegisterRowIds(
       selected
-        ? registerRows
-            .map((row) => String(row.ID))
-            .filter((id) => id !== "")
+        ? registerRows.map((row) => String(row.ID)).filter((id) => id !== "")
         : [],
     );
   };
@@ -1064,7 +1078,11 @@ function MaterialForm({
       alert("Contractor mobile must contain exactly 10 digits.");
       return;
     }
-    if (!(contractorAadhaar=="" || contractorAadhaar == undefined) && !/^\d{12}$/.test(contractorAadhaar)) return alert("Contractor Aadhaar must contain exactly 12 digits.");
+    if (
+      !(contractorAadhaar == "" || contractorAadhaar == undefined) &&
+      !/^\d{12}$/.test(contractorAadhaar)
+    )
+      return alert("Contractor Aadhaar must contain exactly 12 digits.");
     if (contractorPerson == "") return alert("Please enter Contractor Person");
     if (securityName == "") return alert("Please enter Security Name");
     if (material == "") return alert("Please enter Material");
@@ -1074,8 +1092,13 @@ function MaterialForm({
       if (vehicleNo == "") return alert("Please enter Vehicle No");
       if (driverName == "") return alert("Please enter Driver Name");
       if (driverMobile == "") return alert("Please enter Driver Mobile");
-      if (driverMobile.length != 10) return alert("Driver mobile must contain exactly 10 digits.");
-      if (!(driverAadhaar=="" || driverAadhaar == undefined) && !/^\d{12}$/.test(driverAadhaar)) return alert("Driver Aadhaar must contain exactly 12 digits.");
+      if (driverMobile.length != 10)
+        return alert("Driver mobile must contain exactly 10 digits.");
+      if (
+        !(driverAadhaar == "" || driverAadhaar == undefined) &&
+        !/^\d{12}$/.test(driverAadhaar)
+      )
+        return alert("Driver Aadhaar must contain exactly 12 digits.");
       if (driverLicense == "") return alert("Please enter Driver License");
     }
     if (quantity == "") return alert("Please enter Quantity");
@@ -1229,7 +1252,7 @@ function MaterialForm({
           <FormField
             label="Issuer Name"
             type="select"
-            disabled={importRows.length!=0}
+            disabled={importRows.length != 0}
             options={FinalOfficerList.map((val) => toTitleCase(val))}
             value={toTitleCase(issuerName)}
             onChange={(e, newValue) =>
@@ -1245,7 +1268,9 @@ function MaterialForm({
               contractorList.length > 0
                 ? [
                     ...new Set(
-                      contractorList.map((item) => toTitleCase(item["CONTRACTOR_NAME"])),
+                      contractorList.map((item) =>
+                        toTitleCase(item["CONTRACTOR_NAME"]),
+                      ),
                     ),
                   ]
                 : []
@@ -1504,20 +1529,23 @@ function MaterialForm({
         </div>
 
         <div className="mm-actions">
-          <ActionButton
-            type="button"
-            onClick={handleClear}
-          >
+          <ActionButton type="button" onClick={handleClear}>
             CLEAR
           </ActionButton>
           <ActionButton
             onClick={handleImport}
-            disabled={userType == "User" || userType == "Contractor" || importLoading}
+            disabled={
+              userType == "User" || userType == "Contractor" || importLoading
+            }
           >
             {importLoading ? "IMPORTING..." : "IMPORT"}
           </ActionButton>
           <ActionButton
-            disabled={userType == "User" || userType == "Contractor" || !selectedImportRow}
+            disabled={
+              userType == "User" ||
+              userType == "Contractor" ||
+              !selectedImportRow
+            }
             onClick={handleInsertSelectedRow}
             title={
               selectedImportRow &&
@@ -1531,7 +1559,11 @@ function MaterialForm({
             INSERT
           </ActionButton>
           <ActionButton
-            disabled={userType == "User" || userType == "Contractor" || importRows.length === 0}
+            disabled={
+              userType == "User" ||
+              userType == "Contractor" ||
+              importRows.length === 0
+            }
             onClick={() => {
               setImportRows([]);
               setSelectedImportRow(null);
@@ -1542,7 +1574,9 @@ function MaterialForm({
           </ActionButton>
           <ActionButton
             onClick={handleGenerate}
-            disabled={userType == "User" || userType == "Contractor" || saveLoader}
+            disabled={
+              userType == "User" || userType == "Contractor" || saveLoader
+            }
           >
             {saveLoader ? "SUBMITTING..." : "GENERATE"}
           </ActionButton>
@@ -1562,114 +1596,114 @@ function MaterialForm({
       <section className="mm-register-area" aria-label="Register records">
         <div className="mm-register-tools">
           <label
-      className={`mm-field`}
-      style={{ flexDirection: "row", alignItems: "center", width: 250 }}
-    >
-      <span
-        className="mm-field-label"
-        style={{
-          width: 100,
-          height: "36.5px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: "#1976d2",
-          color: "#fff",
-          borderRadius: "0px",
-        }}
-      >
-        {'FROM'}
-      </span>
+            className={`mm-field`}
+            style={{ flexDirection: "row", alignItems: "center", width: 250 }}
+          >
+            <span
+              className="mm-field-label"
+              style={{
+                width: 100,
+                height: "36.5px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: "#1976d2",
+                color: "#fff",
+                borderRadius: "0px",
+              }}
+            >
+              {"FROM"}
+            </span>
             <LocalizationProvider dateAdapter={AdapterDayjs}>
-        <DemoItem>
-          <DatePicker
-            value={fromDate ? dayjs(fromDate, "DD-MM-YYYY") : null}
-            format="DD-MM-YYYY"
-            onChange={(e) => {
-              if (e) {
-                setFromDate(e.format("DD-MM-YYYY"));
-              } else {
-                setFromDate("");
-              }
-            }}
-            slotProps={{
-              textField: {
-                fullWidth: true,
-                InputLabelProps: { shrink: true },
-                sx: {
-                  "& .MuiInputBase-input": {
-                    fontSize: "0.875rem",
-                    padding: "4px !important",
-                    fontFamily: "Lucida Sans",
-                    color: "black",
-                    height: "29px",
-                  },
-                  "& input::placeholder": {
-                    fontFamily: "Lucida Sans",
-                    fontSize: "0.8rem", // Optional: adjust placeholder size
-                    fontStyle: "italic", // Optional: make placeholder italicized
-                  },
-                },
-              },
-            }}
-          />
-        </DemoItem>
-      </LocalizationProvider>
+              <DemoItem>
+                <DatePicker
+                  value={fromDate ? dayjs(fromDate, "DD-MM-YYYY") : null}
+                  format="DD-MM-YYYY"
+                  onChange={(e) => {
+                    if (e) {
+                      setFromDate(e.format("DD-MM-YYYY"));
+                    } else {
+                      setFromDate("");
+                    }
+                  }}
+                  slotProps={{
+                    textField: {
+                      fullWidth: true,
+                      InputLabelProps: { shrink: true },
+                      sx: {
+                        "& .MuiInputBase-input": {
+                          fontSize: "0.875rem",
+                          padding: "4px !important",
+                          fontFamily: "Lucida Sans",
+                          color: "black",
+                          height: "29px",
+                        },
+                        "& input::placeholder": {
+                          fontFamily: "Lucida Sans",
+                          fontSize: "0.8rem", // Optional: adjust placeholder size
+                          fontStyle: "italic", // Optional: make placeholder italicized
+                        },
+                      },
+                    },
+                  }}
+                />
+              </DemoItem>
+            </LocalizationProvider>
           </label>
-                    <label
-      className={`mm-field`}
-      style={{ flexDirection: "row", alignItems: "center", width: 250 }}
-    >
-      <span
-        className="mm-field-label"
-        style={{
-          width: 100,
-          height: "36.5px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: "#1976d2",
-          color: "#fff",
-          borderRadius: "0px",
-        }}
-      >
-        {'TO'}
-      </span>
+          <label
+            className={`mm-field`}
+            style={{ flexDirection: "row", alignItems: "center", width: 250 }}
+          >
+            <span
+              className="mm-field-label"
+              style={{
+                width: 100,
+                height: "36.5px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: "#1976d2",
+                color: "#fff",
+                borderRadius: "0px",
+              }}
+            >
+              {"TO"}
+            </span>
             <LocalizationProvider dateAdapter={AdapterDayjs}>
-        <DemoItem>
-          <DatePicker
-            value={toDate ? dayjs(toDate, "DD-MM-YYYY") : null}
-            format="DD-MM-YYYY"
-            onChange={(e) => {
-              if (e) {
-                setToDate(e.format("DD-MM-YYYY"));
-              } else {
-                setToDate("");
-              }
-            }}
-            slotProps={{
-              textField: {
-                fullWidth: true,
-                InputLabelProps: { shrink: true },
-                sx: {
-                  "& .MuiInputBase-input": {
-                    fontSize: "0.875rem",
-                    padding: "4px !important",
-                    fontFamily: "Lucida Sans",
-                    color: "black",
-                    height: "29px",
-                  },
-                  "& input::placeholder": {
-                    fontFamily: "Lucida Sans",
-                    fontSize: "0.8rem", // Optional: adjust placeholder size
-                    fontStyle: "italic", // Optional: make placeholder italicized
-                  },
-                },
-              },
-            }}
-          />
-        </DemoItem>
-      </LocalizationProvider>
+              <DemoItem>
+                <DatePicker
+                  value={toDate ? dayjs(toDate, "DD-MM-YYYY") : null}
+                  format="DD-MM-YYYY"
+                  onChange={(e) => {
+                    if (e) {
+                      setToDate(e.format("DD-MM-YYYY"));
+                    } else {
+                      setToDate("");
+                    }
+                  }}
+                  slotProps={{
+                    textField: {
+                      fullWidth: true,
+                      InputLabelProps: { shrink: true },
+                      sx: {
+                        "& .MuiInputBase-input": {
+                          fontSize: "0.875rem",
+                          padding: "4px !important",
+                          fontFamily: "Lucida Sans",
+                          color: "black",
+                          height: "29px",
+                        },
+                        "& input::placeholder": {
+                          fontFamily: "Lucida Sans",
+                          fontSize: "0.8rem", // Optional: adjust placeholder size
+                          fontStyle: "italic", // Optional: make placeholder italicized
+                        },
+                      },
+                    },
+                  }}
+                />
+              </DemoItem>
+            </LocalizationProvider>
           </label>
           <ActionButton
             type="button"
@@ -1680,18 +1714,20 @@ function MaterialForm({
               ? "LOADING..."
               : "SHOW DETAILS"}
           </ActionButton>
-          {!isInwardOutward?
+          {!isInwardOutward ? (
+            <ActionButton
+              type="button"
+              disabled={pdfLoading}
+              onClick={handlePrintRegister}
+            >
+              {pdfLoading ? "GENERATING..." : "PRINT REGISTER"}
+            </ActionButton>
+          ) : null}
           <ActionButton
             type="button"
-            disabled={pdfLoading}
-            onClick={handlePrintRegister}
-          >
-            {pdfLoading ? "GENERATING..." : "PRINT REGISTER"}
-          </ActionButton>
-          :null}
-          <ActionButton
-            type="button"
-            disabled={registerLoading || pdfLoading || registerRows.length === 0}
+            disabled={
+              registerLoading || pdfLoading || registerRows.length === 0
+            }
             onClick={() => handlePrintGatepass()}
             title={
               selectedRegisterRowIds.length > 0
@@ -1716,7 +1752,7 @@ function MaterialForm({
                 : "SHOW NOT RETURNED"}
             </ActionButton>
           ) : null}
-          {details.type === "outward" || details.type === "inward"? (
+          {details.type === "outward" || details.type === "inward" ? (
             <ActionButton
               type="button"
               disabled={pdfLoading}
@@ -1739,7 +1775,8 @@ function MaterialForm({
             "Gate Pass No",
             "Vehicle No",
             ...(registerView === "not-returned" ? ["Return Status"] : []),
-          "Approval Status"]}
+            "Approval Status",
+          ]}
 
           rows={registerRows}
           className="mm-register-table"
@@ -1754,7 +1791,7 @@ function MaterialForm({
   );
 }
 
-export default function MaterialGatePass({showEntryForm, setShowEntryForm}) {
+export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
   const { officerList, contractorList, fullOfficerList } = useSelector(
     (state) => state.myApp,
   );
@@ -1786,7 +1823,7 @@ export default function MaterialGatePass({showEntryForm, setShowEntryForm}) {
   const [pendingTTListForOutward, setPendingTTListForOutward] = useState([]);
   const [inwardNo, setInwardNo] = useState("");
   const [listRefreshKey, setListRefreshKey] = useState(0);
-    const [importRows, setImportRows] = useState([]);
+  const [importRows, setImportRows] = useState([]);
   const navBarComponent = useSelector((state) => state.myApp.navBarComponent);
   const details = pageDetails[navBarComponent] || pageDetails.iocl_incoming;
   const isIncoming =
@@ -1824,143 +1861,173 @@ export default function MaterialGatePass({showEntryForm, setShowEntryForm}) {
         ),
       ]
     : [...new Set(location_securityList.map((item) => item["OFFICER_NAME"]))];
-  
+
   return (
     <div className="mm-page d-flex flex-column justify-content-start w-100">
-      <NavbarMaterialManagement onOpenEntryForm={() => setShowEntryForm(true)} showEntryForm={showEntryForm}/>
+      <NavbarMaterialManagement
+        onOpenEntryForm={() => setShowEntryForm(true)}
+        showEntryForm={showEntryForm}
+      />
       <MaterialEntryFormModal
         show={showEntryForm}
         setShowEntryForm={setShowEntryForm}
         fullOfficerList={fullOfficerList}
-        contractorList={contractorList.length>0?contractorList:[]}
+        contractorList={contractorList.length > 0 ? contractorList : []}
       />
-      {details.type === "outward" || isIncoming ? 
-      <div className="mm-toolbar">
-        <div className="mm-side-actions">
-          {details.type === "outward" ? (
-            <>
-              <div className="mm-refresh-control">
-                <FormField
-                  label="Select From Pending TT for Outward"
-                  type="select"
-                  options={pendingTTListForOutward.map((option) => ({
-                    value: String(option.inwardNo),
-                    label: `#${option.inwardNo} - ${option.dateEntry || ""} -${option.Vehicle_No || ""} - ${option.contractorName || ""} - ${option.purpose || ""}`,
-                  }))}
-                  value={inwardNo}
-                  onChange={(e, newValue) => {
-                    const selectedInwardNo = newValue?.value || "";
-                    setInwardNo(selectedInwardNo);
-                    const selectedInward = pendingTTListForOutward.find(
-                      (option) => String(option.inwardNo) === selectedInwardNo,
-                    );
-                    if (!selectedInward) return;
-
-                    const values = selectedInward.formValues || {};
-                    setFromLocation(values.toLocation || "");
-                    setToLocation(values.fromLocation || "");
-                    setContractorName(toTitleCase(values.contractorName));
-                    setContractorMobile(String(values.contractorMobile || ""));
-                    setContractorAadhaar(String(values.contractorAadhaar || ""));
-                    setContractorPerson(values.contractorPerson || "");
-                    setMaterial(values.material || "");
-                    setContent(values.content || "");
-                    setPurpose(values.purpose || "");
-                    setVehicleNo(values.vehicleNo || "");
-                    setDriverName(values.driverName || "");
-                    setHelperName(values.helperName || "");
-                    setDriverMobile(String(values.driverMobile || ""));
-                    setDriverAadhaar(String(values.driverAadhaar || ""));
-                    setDriverLicense(values.driverLicense || "");
-                    setRemarks(values.remarks || "");
-                    setQuantity(String(values.quantity || ""));
-                  }}
-                />
-                <IconButton
-                  type="button"
-                  size="small"
-                  color="primary"
-                  aria-label="Refresh pending vehicle entries"
-                  title="Refresh pending vehicle entries"
-                  onClick={() => setListRefreshKey((key) => key + 1)}
-                >
-                  <RefreshIcon fontSize="small" />
-                </IconButton>
-              </div>
-            </>
-          ) : null}
-
-          {isIncoming ? (
-            <>
-              <label className="mm-check">
-                <input
-                  type="checkbox"
-                  checked={!isReturnable}
-                  onChange={(e) => setIsReturnable(false)}
-                />{" "}
-                This is a New Incoming Material
-              </label>
-              <label className="mm-check">
-                <input
-                  type="checkbox"
-                  checked={isReturnable}
-                  onChange={(e) => setIsReturnable(true)}
-                />{" "}
-                This was a Returnable Outgoing Material
-              </label>
-              {isReturnable && (
+      {details.type === "outward" || isIncoming ? (
+        <div className="mm-toolbar">
+          <div className="mm-side-actions">
+            {details.type === "outward" ? (
+              <>
                 <div className="mm-refresh-control">
                   <FormField
-                    label="Outward No"
+                    label="Select From Pending TT for Outward"
                     type="select"
-                    options={outwardOptions.map((option) => ({
-                      value: String(option.outwardNo),
-                      label: `#${option.outwardNo} - ${option.dateEntry || ""} - ${option.contractorName || ""} - ${option.materials || ""}`,
+                    options={pendingTTListForOutward.map((option) => ({
+                      value: String(option.inwardNo),
+                      label: `#${option.inwardNo} - ${option.dateEntry || ""} -${option.Vehicle_No || ""} - ${option.contractorName || ""} - ${option.purpose || ""}`,
                     }))}
-                    value={outwardNo}
+                    value={inwardNo}
                     onChange={(e, newValue) => {
-                      const selectedOutwardNo = newValue?.value || "";
-                      setOutwardNo(selectedOutwardNo);
-                      const selectedOutward = outwardOptions.find(
+                      const selectedInwardNo = newValue?.value || "";
+                      setInwardNo(selectedInwardNo);
+                      const selectedInward = pendingTTListForOutward.find(
                         (option) =>
-                          String(option.outwardNo) === selectedOutwardNo,
+                          String(option.inwardNo) === selectedInwardNo,
                       );
-                      if (!selectedOutward) return;
+                      if (!selectedInward) return;
 
-                      const values = selectedOutward.formValues || {};
-                      !importRows.length>0?setFromLocation(values.toLocation || ""):null;
-                      !importRows.length>0?setToLocation(values.fromLocation || ""):null;
-                      !importRows.length>0?setContractorName(toTitleCase(values.contractorName)):null;
-                      !importRows.length>0?setContractorMobile(
+                      const values = selectedInward.formValues || {};
+                      setFromLocation(values.toLocation || "");
+                      setToLocation(values.fromLocation || "");
+                      setContractorName(toTitleCase(values.contractorName));
+                      setContractorMobile(
                         String(values.contractorMobile || ""),
-                      ):null;
-                      !importRows.length>0?setContractorAadhaar(
+                      );
+                      setContractorAadhaar(
                         String(values.contractorAadhaar || ""),
-                      ):null;
-                      !importRows.length>0?setContractorPerson(values.contractorPerson || ""):null;
-                      !importRows.length>0?setMaterial(values.material || ""):null;
-                      !importRows.length>0?setContent(values.content || ""):null;
-                      !importRows.length>0?setPurpose(values.purpose || ""):null;
-                      !importRows.length>0?setQuantity(String(values.quantity || "")):null;
+                      );
+                      setContractorPerson(values.contractorPerson || "");
+                      setMaterial(values.material || "");
+                      setContent(values.content || "");
+                      setPurpose(values.purpose || "");
+                      setVehicleNo(values.vehicleNo || "");
+                      setDriverName(values.driverName || "");
+                      setHelperName(values.helperName || "");
+                      setDriverMobile(String(values.driverMobile || ""));
+                      setDriverAadhaar(String(values.driverAadhaar || ""));
+                      setDriverLicense(values.driverLicense || "");
+                      setRemarks(values.remarks || "");
+                      setQuantity(String(values.quantity || ""));
                     }}
                   />
                   <IconButton
                     type="button"
                     size="small"
                     color="primary"
-                    aria-label="Refresh pending outward records"
-                    title="Refresh pending outward records"
+                    aria-label="Refresh pending vehicle entries"
+                    title="Refresh pending vehicle entries"
                     onClick={() => setListRefreshKey((key) => key + 1)}
                   >
                     <RefreshIcon fontSize="small" />
                   </IconButton>
                 </div>
-              )}
-            </>
-          ) : null}
+              </>
+            ) : null}
+
+            {isIncoming ? (
+              <>
+                <label className="mm-check">
+                  <input
+                    type="checkbox"
+                    checked={!isReturnable}
+                    onChange={(e) => setIsReturnable(false)}
+                  />{" "}
+                  This is a New Incoming Material
+                </label>
+                <label className="mm-check">
+                  <input
+                    type="checkbox"
+                    checked={isReturnable}
+                    onChange={(e) => setIsReturnable(true)}
+                  />{" "}
+                  This was a Returnable Outgoing Material
+                </label>
+                {isReturnable && (
+                  <div className="mm-refresh-control">
+                    <FormField
+                      label="Outward No"
+                      type="select"
+                      options={outwardOptions.map((option) => ({
+                        value: String(option.outwardNo),
+                        label: `#${option.outwardNo} - ${option.dateEntry || ""} - ${option.contractorName || ""} - ${option.materials || ""}`,
+                      }))}
+                      value={outwardNo}
+                      onChange={(e, newValue) => {
+                        const selectedOutwardNo = newValue?.value || "";
+                        setOutwardNo(selectedOutwardNo);
+                        const selectedOutward = outwardOptions.find(
+                          (option) =>
+                            String(option.outwardNo) === selectedOutwardNo,
+                        );
+                        if (!selectedOutward) return;
+
+                        const values = selectedOutward.formValues || {};
+                        !importRows.length > 0
+                          ? setFromLocation(values.toLocation || "")
+                          : null;
+                        !importRows.length > 0
+                          ? setToLocation(values.fromLocation || "")
+                          : null;
+                        !importRows.length > 0
+                          ? setContractorName(
+                              toTitleCase(values.contractorName),
+                            )
+                          : null;
+                        !importRows.length > 0
+                          ? setContractorMobile(
+                              String(values.contractorMobile || ""),
+                            )
+                          : null;
+                        !importRows.length > 0
+                          ? setContractorAadhaar(
+                              String(values.contractorAadhaar || ""),
+                            )
+                          : null;
+                        !importRows.length > 0
+                          ? setContractorPerson(values.contractorPerson || "")
+                          : null;
+                        !importRows.length > 0
+                          ? setMaterial(values.material || "")
+                          : null;
+                        !importRows.length > 0
+                          ? setContent(values.content || "")
+                          : null;
+                        !importRows.length > 0
+                          ? setPurpose(values.purpose || "")
+                          : null;
+                        !importRows.length > 0
+                          ? setQuantity(String(values.quantity || ""))
+                          : null;
+                      }}
+                    />
+                    <IconButton
+                      type="button"
+                      size="small"
+                      color="primary"
+                      aria-label="Refresh pending outward records"
+                      title="Refresh pending outward records"
+                      onClick={() => setListRefreshKey((key) => key + 1)}
+                    >
+                      <RefreshIcon fontSize="small" />
+                    </IconButton>
+                  </div>
+                )}
+              </>
+            ) : null}
+          </div>
         </div>
-      </div>
-      :null}
+      ) : null}
       <MaterialForm
         details={details}
         date={date}
@@ -2021,7 +2088,8 @@ export default function MaterialGatePass({showEntryForm, setShowEntryForm}) {
         setDriverAadhaar={setDriverAadhaar}
         driverLicense={driverLicense}
         setDriverLicense={setDriverLicense}
-        importRows={importRows} setImportRows={setImportRows}
+        importRows={importRows}
+        setImportRows={setImportRows}
       />
     </div>
   );

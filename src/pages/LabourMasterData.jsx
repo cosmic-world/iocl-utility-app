@@ -26,7 +26,6 @@ function toTitleCase(value) {
     .replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
-
 export default function LabourMasterData({ handleSync }) {
   const dispatch = useDispatch();
   const {
@@ -419,8 +418,8 @@ export default function LabourMasterData({ handleSync }) {
                     freeSolo
                     options={
                       contractorList.length > 0
-                        ? contractorList.map(
-                            (contractor) => toTitleCase(contractor["CONTRACTOR_NAME"].trim())
+                        ? contractorList.map((contractor) =>
+                            toTitleCase(contractor["CONTRACTOR_NAME"].trim()),
                           )
                         : []
                     }

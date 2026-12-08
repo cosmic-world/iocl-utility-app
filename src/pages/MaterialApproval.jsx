@@ -189,7 +189,10 @@ export default function MaterialApproval() {
                 variant="outlined"
                 sx={{ mt: 2 }}
               >
-                <Table size="small" sx={{ tableLayout: "fixed", width: "100%" }}>
+                <Table
+                  size="small"
+                  sx={{ tableLayout: "fixed", width: "100%" }}
+                >
                   <TableBody>
                     {materialFields.map(([label, key, alternateKey]) => {
                       const value =

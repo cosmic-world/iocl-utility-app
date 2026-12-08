@@ -9,73 +9,77 @@ export default function NavbarTemporaryPass() {
   const { navBarComponent, userType } = useSelector((state) => state.myApp);
   return (
     <div className="navbar">
-    <div className="mm-nav mm-nav-centered">
-      <Button
-        variant={
-          navBarComponent === "tempPassDashboard" ? "contained" : "outlined"
-        }
-        color="warning"
-        sx={{
-          my: 0,
-          maxWidth: 320,
-          width: "100%",
-          backgroundColor:
-            navBarComponent === "tempPassDashboard" ? "null" : "white",
-        }}
-        onClick={() => {
-          dispatch(SetSelectedApplication("TT Crew Temporary Pass Request"));
-          dispatch(NavBarComponent("tempPassDashboard"));
-        }}
-      >
-        Temporary Pass Request
-      </Button>
-      <Button
-        variant={
-          navBarComponent === "tempPassHistory" ? "contained" : "outlined"
-        }
-        color="warning"
-        sx={{
-          my: 0,
-          maxWidth: 320,
-          width: "100%",
-          backgroundColor:
-            navBarComponent === "tempPassHistory" ? "null" : "white",
-        }}
-        onClick={() => {
-          dispatch(SetSelectedApplication("TT Crew Temporary Pass Dashboard"));
-          dispatch(NavBarComponent("tempPassHistory"));
-        }}
-      >
-        Temporary Pass Dashboard
-      </Button>
-      <RoleRestrictedTooltip
-        show={userType == "User" || userType == "Contractor"}
-      >
+      <div className="mm-nav mm-nav-centered">
         <Button
-          variant={navBarComponent === "masterData" ? "contained" : "outlined"}
+          variant={
+            navBarComponent === "tempPassDashboard" ? "contained" : "outlined"
+          }
           color="warning"
           sx={{
             my: 0,
-          maxWidth: 320,
-          width: "100%",
+            maxWidth: 320,
+            width: "100%",
             backgroundColor:
-              navBarComponent === "masterData" ? "null" : "white",
-            "&:disabled": {
-              cursor: "not-allowed",
-              backgroundColor: "white",
-              pointerEvents: "all !important",
-            },
+              navBarComponent === "tempPassDashboard" ? "null" : "white",
           }}
           onClick={() => {
-            dispatch(SetSelectedApplication("TT Crew Master Data"));
-            dispatch(NavBarComponent("masterData"));
+            dispatch(SetSelectedApplication("TT Crew Temporary Pass Request"));
+            dispatch(NavBarComponent("tempPassDashboard"));
           }}
-          disabled={userType == "User" || userType == "Contractor"}
         >
-          TT Crew Master Data (Admin Only)
+          Temporary Pass Request
         </Button>
-      </RoleRestrictedTooltip>
-    </div>
+        <Button
+          variant={
+            navBarComponent === "tempPassHistory" ? "contained" : "outlined"
+          }
+          color="warning"
+          sx={{
+            my: 0,
+            maxWidth: 320,
+            width: "100%",
+            backgroundColor:
+              navBarComponent === "tempPassHistory" ? "null" : "white",
+          }}
+          onClick={() => {
+            dispatch(
+              SetSelectedApplication("TT Crew Temporary Pass Dashboard"),
+            );
+            dispatch(NavBarComponent("tempPassHistory"));
+          }}
+        >
+          Temporary Pass Dashboard
+        </Button>
+        <RoleRestrictedTooltip
+          show={userType == "User" || userType == "Contractor"}
+        >
+          <Button
+            variant={
+              navBarComponent === "masterData" ? "contained" : "outlined"
+            }
+            color="warning"
+            sx={{
+              my: 0,
+              maxWidth: 320,
+              width: "100%",
+              backgroundColor:
+                navBarComponent === "masterData" ? "null" : "white",
+              "&:disabled": {
+                cursor: "not-allowed",
+                backgroundColor: "white",
+                pointerEvents: "all !important",
+              },
+            }}
+            onClick={() => {
+              dispatch(SetSelectedApplication("TT Crew Master Data"));
+              dispatch(NavBarComponent("masterData"));
+            }}
+            disabled={userType == "User" || userType == "Contractor"}
+          >
+            TT Crew Master Data (Admin Only)
+          </Button>
+        </RoleRestrictedTooltip>
+      </div>
     </div>
   );
 }

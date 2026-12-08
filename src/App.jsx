@@ -4,8 +4,8 @@ import { apiUrl } from "./api";
 import "react-bootstrap-table-next/dist/react-bootstrap-table2.min.css";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import "./App.css";
-import "./css/materialManagement.css"
-import "./css/page_layout.css"
+import "./css/materialManagement.css";
+import "./css/page_layout.css";
 import Header from "./pages/Header";
 import LandingPage from "./pages/landingPage";
 import { useDispatch, useSelector } from "react-redux";
@@ -17,7 +17,7 @@ import {
   SetContractorMasterList,
   SetLabourMasterList,
   SetOfficerMasterList,
-  SetFullOfficerList
+  SetFullOfficerList,
 } from "./action/userSlice";
 
 function isClearanceActive(clearanceTill) {
@@ -156,11 +156,9 @@ function App() {
     }
   };
 
-    const handleSyncAllOfficer = async () => {
+  const handleSyncAllOfficer = async () => {
     try {
-      const response = await fetch(
-        apiUrl(`/api/officer-master-data`),
-      );
+      const response = await fetch(apiUrl(`/api/officer-master-data`));
       if (!response.ok) {
         throw new Error("Failed to load officer records");
       }
@@ -243,7 +241,7 @@ function App() {
 
   useEffect(() => {
     handleSyncOfficer();
-    handleSyncAllOfficer()
+    handleSyncAllOfficer();
     handleSync();
     handleSyncContractor();
   }, [selectedTerminal, locationCode]);
@@ -274,7 +272,7 @@ function App() {
       channel.close();
     };
   }, []);
-const [showEntryForm, setShowEntryForm] = useState(false);
+  const [showEntryForm, setShowEntryForm] = useState(false);
   return (
     <div className="App d-flex flex-column vh-100 vw-100">
       <Header />
@@ -294,7 +292,7 @@ const [showEntryForm, setShowEntryForm] = useState(false);
                 handleSync={handleSync}
                 handleSyncOfficer={handleSyncOfficer}
                 handleSyncAllOfficer={handleSyncAllOfficer}
-                showEntryForm={showEntryForm} 
+                showEntryForm={showEntryForm}
                 setShowEntryForm={setShowEntryForm}
               />
             }

@@ -266,9 +266,7 @@ export default function formControlPage({ show, setShow }) {
                     )}
                     value={receiverName || null}
                     isOptionEqualToValue={(option, value) => option === value}
-                    onChange={(_, newValue) =>
-                      setReceiverName(newValue || "")
-                    }
+                    onChange={(_, newValue) => setReceiverName(newValue || "")}
                     renderInput={(params) => (
                       <TextField
                         {...params}
@@ -409,9 +407,7 @@ export default function formControlPage({ show, setShow }) {
                   <Autocomplete
                     className="w-100"
                     options={contractorListForLocation
-                      .map((item) =>
-                        toTitleCase(item["CONTRACTOR_NAME"]),
-                      )
+                      .map((item) => toTitleCase(item["CONTRACTOR_NAME"]))
                       .filter(Boolean)}
                     value={contractorName || null}
                     isOptionEqualToValue={(option, value) => option === value}

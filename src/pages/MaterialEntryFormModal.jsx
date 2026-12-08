@@ -117,9 +117,7 @@ function toTitleCase(value) {
 
 function formatOfficerOption(value) {
   const match = String(value || "").match(/^(.*?)\(([^()]*)\)$/);
-  return match
-    ? `${toTitleCase(match[1])}(${match[2]})`
-    : toTitleCase(value);
+  return match ? `${toTitleCase(match[1])}(${match[2]})` : toTitleCase(value);
 }
 
 export default function MaterialEntryFormModal({
@@ -133,12 +131,14 @@ export default function MaterialEntryFormModal({
   );
   const [form, setForm] = useState({});
   const options = [];
-  (locationList || []).filter(item=> !locationCode || item.LOCATION_CODE === locationCode).forEach((location) => {
-    options.push({
-      label: location.LOCATION_CODE,
-      value: location.LOCATION_NAME,
+  (locationList || [])
+    .filter((item) => !locationCode || item.LOCATION_CODE === locationCode)
+    .forEach((location) => {
+      options.push({
+        label: location.LOCATION_CODE,
+        value: location.LOCATION_NAME,
+      });
     });
-  });
 
   const onHide = () => {
     setShowEntryForm(false);
@@ -172,7 +172,7 @@ export default function MaterialEntryFormModal({
       driverMobile: 10,
       driverAadhaar: 12,
     };
-    
+
     const nextValue = [
       "contractorName",
       "fromLocation",
@@ -181,7 +181,7 @@ export default function MaterialEntryFormModal({
       "helperName",
       "securityName",
       "locationName",
-      "personResponsible"
+      "personResponsible",
     ].includes(name)
       ? toTitleCase(value)
       : ["vehicleNo", "driverLicense"].includes(name)
@@ -312,27 +312,45 @@ export default function MaterialEntryFormModal({
       alert("Contractor mobile must contain exactly 10 digits.");
       return;
     }
-    if (!(form.contractorAadhaar=="" || form.contractorAadhaar == undefined) && !/^\d{12}$/.test(form.contractorAadhaar)) {
+    if (
+      !(form.contractorAadhaar == "" || form.contractorAadhaar == undefined) &&
+      !/^\d{12}$/.test(form.contractorAadhaar)
+    ) {
       alert("Contractor Aadhaar must contain exactly 12 digits.");
       return;
     }
-    if (form.personOrVehicle=='Vehicle' && (form.vehicleNo=="" || form.vehicleNo == undefined)) {
+    if (
+      form.personOrVehicle == "Vehicle" &&
+      (form.vehicleNo == "" || form.vehicleNo == undefined)
+    ) {
       alert("Vehicle number is missing.");
       return;
     }
-    if (form.personOrVehicle=='Vehicle' && (form.driverName=="" || form.driverName == undefined)) {
+    if (
+      form.personOrVehicle == "Vehicle" &&
+      (form.driverName == "" || form.driverName == undefined)
+    ) {
       alert("Driver name is missing.");
       return;
     }
-    if (form.personOrVehicle=='Vehicle' && !/^\d{10}$/.test(form.driverMobile)) {
+    if (
+      form.personOrVehicle == "Vehicle" &&
+      !/^\d{10}$/.test(form.driverMobile)
+    ) {
       alert("Driver mobile must contain exactly 10 digits.");
       return;
     }
-    if (!(form.driverAadhaar=="" || form.driverAadhaar == undefined) && !/^\d{12}$/.test(form.driverAadhaar)) {
+    if (
+      !(form.driverAadhaar == "" || form.driverAadhaar == undefined) &&
+      !/^\d{12}$/.test(form.driverAadhaar)
+    ) {
       alert("Driver Aadhaar must contain exactly 12 digits.");
       return;
     }
-    if (form.personOrVehicle=='Vehicle' && (form.driverLicense=="" || form.driverLicense == undefined)) {
+    if (
+      form.personOrVehicle == "Vehicle" &&
+      (form.driverLicense == "" || form.driverLicense == undefined)
+    ) {
       alert("Driver license is missing.");
       return;
     }
@@ -346,11 +364,9 @@ export default function MaterialEntryFormModal({
       });
       const data = await response.json();
       if (!response.ok) {
-        alert(
-          data.message || "Unable to submit the material request.",
-        );
+        alert(data.message || "Unable to submit the material request.");
       }
-      setForm({})
+      setForm({});
       setSuccess(data.message || "Request submitted for approval.");
     } catch (submitError) {
       alert(submitError.message || "Unable to submit the material request.");
@@ -452,7 +468,7 @@ export default function MaterialEntryFormModal({
                   required
                 >
                   <option value="">Select type of request</option>
-                  {requestTypeList.map((val,index) => (
+                  {requestTypeList.map((val, index) => (
                     <option key={index} value={val}>
                       {val}
                     </option>
@@ -514,10 +530,7 @@ export default function MaterialEntryFormModal({
                 >
                   <option value="">Select an officer</option>
                   {FinalOfficerList.map((officer) => (
-                    <option
-                      key={officer}
-                      value={formatOfficerOption(officer)}
-                    >
+                    <option key={officer} value={formatOfficerOption(officer)}>
                       {formatOfficerOption(officer)}
                     </option>
                   ))}
@@ -676,9 +689,7 @@ export default function MaterialEntryFormModal({
             </Col>
             <Col xs={12} md={6} lg={4}>
               <Form.Group controlId="material-entry-contractorAadhaar">
-                <Form.Label>
-                  Contractor aadhaar (12-digit)
-                </Form.Label>
+                <Form.Label>Contractor aadhaar (12-digit)</Form.Label>
                 <Autocomplete
                   className="w-100"
                   options={

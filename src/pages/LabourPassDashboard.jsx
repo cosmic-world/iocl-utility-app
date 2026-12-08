@@ -474,7 +474,9 @@ export default function LabourPassDashboard() {
               contractorList.length > 0
                 ? [
                     ...new Set(
-                      contractorList.map((item) => toTitleCase(item["CONTRACTOR_NAME"].trim()))
+                      contractorList.map((item) =>
+                        toTitleCase(item["CONTRACTOR_NAME"].trim()),
+                      ),
                     ),
                   ]
                 : []
@@ -640,7 +642,7 @@ export default function LabourPassDashboard() {
           <Typography>Approving Officer</Typography>
           <Autocomplete
             className="w-100"
-            options={FinalOfficerList.map(value=>toTitleCase(value.trim()))}
+            options={FinalOfficerList.map((value) => toTitleCase(value.trim()))}
             name="Select Approving Name"
             value={approvingOfficer_1 !== "" ? approvingOfficer_1 : null}
             isOptionEqualToValue={(option, value) => option === value}
@@ -950,7 +952,9 @@ export default function LabourPassDashboard() {
               contractorList.length > 0
                 ? [
                     ...new Set(
-                      contractorList.map((item) => toTitleCase(item["CONTRACTOR_NAME"].trim())),
+                      contractorList.map((item) =>
+                        toTitleCase(item["CONTRACTOR_NAME"].trim()),
+                      ),
                     ),
                   ]
                 : []
@@ -1049,8 +1053,8 @@ export default function LabourPassDashboard() {
               selected_labour_masterList.length > 0
                 ? [
                     ...new Set(
-                      selected_labour_masterList.map(
-                        (item) => toTitleCase(item["LABOUR_NAME"].trim())
+                      selected_labour_masterList.map((item) =>
+                        toTitleCase(item["LABOUR_NAME"].trim()),
                       ),
                     ),
                   ]
@@ -1422,7 +1426,7 @@ export default function LabourPassDashboard() {
           <Typography>Approving Officer</Typography>
           <Autocomplete
             className="w-100"
-            options={FinalOfficerList.map(value=>toTitleCase(value.trim()))}
+            options={FinalOfficerList.map((value) => toTitleCase(value.trim()))}
             name="Location Code"
             value={approvingOfficer !== "" ? approvingOfficer : null}
             isOptionEqualToValue={(option, value) => option === value}

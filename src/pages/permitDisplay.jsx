@@ -79,10 +79,7 @@ export default function PermitDisplay() {
     >
       <NavbarPermit />
 
-      <div
-        ref={tableRef}
-        className="ttes_table_view"
-      >
+      <div ref={tableRef} className="ttes_table_view">
         <Table
           bordered
           hover

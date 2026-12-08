@@ -5,7 +5,7 @@
   --mm-muted-surface: #f3f6fa;
   --mm-border: #cbd5e1;
   min-height: 0;
-  height:100%;
+  height: 100%;
   flex: 1 1 0;
   overflow: hidden;
   box-sizing: border-box;
@@ -17,11 +17,11 @@
   box-sizing: border-box;
   padding: 8px 12px;
   border-bottom: 1px solid black;
-  gap:8px
+  gap: 8px;
 }
 .mm-nav {
   display: grid;
-  flex:1;
+  flex: 1;
   box-sizing: border-box;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
   gap: 8px;
@@ -234,7 +234,7 @@
 .mm-register-table .ttes_table {
   width: 100%;
   margin-bottom: 0;
-  font-family: 'Lucida Sans';
+  font-family: "Lucida Sans";
 }
 
 .mm-import-table-wrap .ttes_table tbody tr:not(.mm-empty-row) {
@@ -326,7 +326,7 @@
 .mm-entry-table .mm-centered-column,
 .mm-register-table .mm-centered-column {
   text-align: center;
-  width: 160px
+  width: 160px;
 }
 
 .mm-table td {
@@ -523,11 +523,11 @@
     padding-right: 0;
   }
   .mm-field {
-  width: 100%;
-}
-.mm-nav-centered {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
-}
+    width: 100%;
+  }
+  .mm-nav-centered {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  }
 }
 
 @media (max-width: 680px) {
@@ -575,6 +575,6 @@
     padding-left: 1rem;
   }
   .material-entry-modal .modal-content {
-  height: 90%;
-}
+    height: 90%;
+  }
 }
