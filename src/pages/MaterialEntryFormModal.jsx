@@ -312,7 +312,7 @@ export default function MaterialEntryFormModal({
       alert("Contractor mobile must contain exactly 10 digits.");
       return;
     }
-    if ((form.contractorAadhaar=="" || form.contractorAadhaar == undefined) && !/^\d{12}$/.test(form.contractorAadhaar)) {
+    if (!(form.contractorAadhaar=="" || form.contractorAadhaar == undefined) && !/^\d{12}$/.test(form.contractorAadhaar)) {
       alert("Contractor Aadhaar must contain exactly 12 digits.");
       return;
     }
