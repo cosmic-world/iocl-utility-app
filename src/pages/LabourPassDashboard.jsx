@@ -23,6 +23,13 @@ import dayjs from "dayjs";
 import { TimePicker } from "@mui/x-date-pickers/TimePicker";
 import NavbarWorkerEntry from "../components/NavbarWorkerEntry";
 
+function toTitleCase(value) {
+  return String(value || "")
+    .replace(/\s+/g, " ")
+    .toLowerCase()
+    .replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
 export default function LabourPassDashboard() {
   const {
     labour_masterList,
@@ -400,12 +407,11 @@ export default function LabourPassDashboard() {
         Multiple Worker Pass Request
       </Typography>
 
-      <div className="d-flex flex-wrap justify-content-center align-items-center w-100 p-0">
+      <div className="d-flex flex-wrap justify-content-center align-items-end w-100 p-2 p-lg-0 gap-4 m-3 mb-2">
         <Box
           sx={{
             maxWidth: { xs: "100%", lg: "350px" },
             width: "100%",
-            margin: 1,
           }}
         >
           <Typography>Location Name</Typography>
@@ -441,7 +447,6 @@ export default function LabourPassDashboard() {
           sx={{
             maxWidth: { xs: "100%", lg: "350px" },
             width: "100%",
-            margin: 1,
           }}
         >
           <Typography>Contractor</Typography>
@@ -469,7 +474,7 @@ export default function LabourPassDashboard() {
               contractorList.length > 0
                 ? [
                     ...new Set(
-                      contractorList.map((item) => item["CONTRACTOR_NAME"]),
+                      contractorList.map((item) => toTitleCase(item["CONTRACTOR_NAME"].trim()))
                     ),
                   ]
                 : []
@@ -514,7 +519,6 @@ export default function LabourPassDashboard() {
         <Button
           color="primary"
           variant="contained"
-          sx={{ m: 2, mt: { xs: 0, lg: 5 } }}
           style={{ width: 220 }}
           disabled={seaching}
           onClick={(e) => {
@@ -532,7 +536,6 @@ export default function LabourPassDashboard() {
         <Button
           color="primary"
           variant="outlined"
-          sx={{ m: 2, mt: { xs: 0, lg: 5 } }}
           style={{ width: 220, backgroundColor: "white" }}
           onClick={(e) => {
             setRecords([]);
@@ -544,12 +547,11 @@ export default function LabourPassDashboard() {
         </Button>
       </div>
 
-      <div className="d-flex flex-wrap justify-content-center align-items-center w-100 p-0">
+      <div className="d-flex flex-wrap justify-content-center align-items-end w-100 p-2 p-lg-0 gap-4 m-1 mb-3">
         <Box
           sx={{
             maxWidth: { xs: "100%", lg: "350px" },
             width: "100%",
-            margin: 1,
           }}
         >
           <Typography>Purpose of Request</Typography>
@@ -588,7 +590,6 @@ export default function LabourPassDashboard() {
           sx={{
             maxWidth: { xs: "100%", lg: "350px" },
             width: "100%",
-            margin: 1,
           }}
         >
           <Typography>Time In</Typography>
@@ -634,13 +635,12 @@ export default function LabourPassDashboard() {
           sx={{
             maxWidth: { xs: "100%", lg: "350px" },
             width: "100%",
-            margin: 1,
           }}
         >
           <Typography>Approving Officer</Typography>
           <Autocomplete
             className="w-100"
-            options={FinalOfficerList}
+            options={FinalOfficerList.map(value=>toTitleCase(value.trim()))}
             name="Select Approving Name"
             value={approvingOfficer_1 !== "" ? approvingOfficer_1 : null}
             isOptionEqualToValue={(option, value) => option === value}
@@ -689,7 +689,7 @@ export default function LabourPassDashboard() {
         <Button
           color="success"
           variant="contained"
-          sx={{ m: 2, mt: { xs: 0, lg: 5 } }}
+          // sx={{ m: 2, mt: { xs: 0, lg: 4 } }}
           style={{ width: 220 }}
           disabled={submitting_1 || selectedLabourIds.length === 0}
           onClick={submitSelectedLabours}
@@ -699,7 +699,7 @@ export default function LabourPassDashboard() {
         <Button
           color="warning"
           variant="outlined"
-          sx={{ m: 2, mt: { xs: 0, lg: 5 } }}
+          // sx={{ m: 2, mt: { xs: 0, lg: 4 } }}
           style={{ width: 220, backgroundColor: "white" }}
           disabled={saveLoader || !selectedForwardLabourIds.length}
           onClick={forwardSelectedRequest}
@@ -708,7 +708,7 @@ export default function LabourPassDashboard() {
         </Button>
       </div>
 
-      <div className="ttes_table_view">
+      <div className="ttes_table_view permit-display-table-wrap">
         <Table bordered hover striped className="ttes_table">
           <thead className="table-head">
             <tr>
@@ -936,7 +936,6 @@ export default function LabourPassDashboard() {
             }}
           />
         </Box>
-
         <Box
           sx={{
             maxWidth: { xs: "100%", lg: "350px" },
@@ -951,7 +950,7 @@ export default function LabourPassDashboard() {
               contractorList.length > 0
                 ? [
                     ...new Set(
-                      contractorList.map((item) => item["CONTRACTOR_NAME"]),
+                      contractorList.map((item) => toTitleCase(item["CONTRACTOR_NAME"].trim())),
                     ),
                   ]
                 : []
@@ -1051,7 +1050,7 @@ export default function LabourPassDashboard() {
                 ? [
                     ...new Set(
                       selected_labour_masterList.map(
-                        (item) => item["LABOUR_NAME"],
+                        (item) => toTitleCase(item["LABOUR_NAME"].trim())
                       ),
                     ),
                   ]
@@ -1423,7 +1422,7 @@ export default function LabourPassDashboard() {
           <Typography>Approving Officer</Typography>
           <Autocomplete
             className="w-100"
-            options={FinalOfficerList}
+            options={FinalOfficerList.map(value=>toTitleCase(value.trim()))}
             name="Location Code"
             value={approvingOfficer !== "" ? approvingOfficer : null}
             isOptionEqualToValue={(option, value) => option === value}

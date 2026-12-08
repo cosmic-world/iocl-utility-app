@@ -722,7 +722,7 @@ export default function ContractorCredentials({ handleSyncContractor }) {
         <Typography variant="h6" sx={{ mt: 2 }}>
           Existing Contractors for Location
         </Typography>
-        <div className="ttes_table_view">
+        <div className="ttes_table_view permit-display-table-wrap">
           <Table bordered hover striped className="ttes_table">
             <thead className="table-head">
               <tr>

@@ -8,21 +8,17 @@ export default function NavbarTemporaryPass() {
   const dispatch = useDispatch();
   const { navBarComponent, userType } = useSelector((state) => state.myApp);
   return (
-    <div
-      className="d-flex flex-column flex-xxl-row justify-content-center align-items-center"
-      style={{
-        borderBottom: "1px solid black",
-        width: "100%",
-      }}
-    >
+    <div className="navbar">
+    <div className="mm-nav mm-nav-centered">
       <Button
         variant={
           navBarComponent === "tempPassDashboard" ? "contained" : "outlined"
         }
         color="warning"
         sx={{
-          my: 1,
-          mx: 5,
+          my: 0,
+          maxWidth: 320,
+          width: "100%",
           backgroundColor:
             navBarComponent === "tempPassDashboard" ? "null" : "white",
         }}
@@ -39,8 +35,9 @@ export default function NavbarTemporaryPass() {
         }
         color="warning"
         sx={{
-          my: 1,
-          mx: 5,
+          my: 0,
+          maxWidth: 320,
+          width: "100%",
           backgroundColor:
             navBarComponent === "tempPassHistory" ? "null" : "white",
         }}
@@ -58,8 +55,9 @@ export default function NavbarTemporaryPass() {
           variant={navBarComponent === "masterData" ? "contained" : "outlined"}
           color="warning"
           sx={{
-            my: 1,
-            mx: 5,
+            my: 0,
+          maxWidth: 320,
+          width: "100%",
             backgroundColor:
               navBarComponent === "masterData" ? "null" : "white",
             "&:disabled": {
@@ -77,6 +75,7 @@ export default function NavbarTemporaryPass() {
           TT Crew Master Data (Admin Only)
         </Button>
       </RoleRestrictedTooltip>
+    </div>
     </div>
   );
 }

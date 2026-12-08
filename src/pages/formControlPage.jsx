@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import Modal from "react-bootstrap/Modal";
+import { Col, Form, Modal, Row } from "react-bootstrap";
 import ModalDialog from "react-bootstrap/ModalDialog";
 import Draggable from "react-draggable";
 import { Close } from "@mui/icons-material";
@@ -25,6 +25,13 @@ class DraggableModalDialog extends React.Component {
       </Draggable>
     );
   }
+}
+
+function toTitleCase(value) {
+  return String(value || "")
+    .replace(/\s+/g, " ")
+    .toLowerCase()
+    .replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
 export default function formControlPage({ show, setShow }) {
@@ -167,415 +174,299 @@ export default function formControlPage({ show, setShow }) {
     <Modal
       dialogAs={DraggableModalDialog}
       show={show}
-      onHide={() => {
-        handleCloseModal();
-      }}
-      size="lg"
+      onHide={handleCloseModal}
+      size="xl"
       backdrop="static"
       centered
-      style={{ userSelect: "none" }}
+      scrollable
+      dialogClassName="material-entry-modal permit-entry-modal"
     >
-      <Modal.Header style={{ cursor: "move" }}>
-        <Modal.Title
-          style={{
-            fontSize: "25px",
-            fontFamily: "Lucida Sans",
-            fontWeight: "bolder",
-            color: "black",
-            width: "100%",
-            height: 20,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          Fill All Fields
-        </Modal.Title>
+      <Modal.Header style={{ cursor: "move" }} closeButton>
+        <div>
+          <Modal.Title>Work Permit Request</Modal.Title>
+          <div className="material-entry-subtitle">
+            Enter permit details and clearance information.
+          </div>
+        </div>
       </Modal.Header>
-      <Modal.Body
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          position: "relative",
+      <Form
+        onSubmit={(event) => {
+          event.preventDefault();
+          handlePostData();
         }}
+        noValidate
       >
-        {saveLoader ? (
-          <CircularProgress
+        <Modal.Body className="overflow-auto">
+          <section className="material-entry-section">
+            <div className="material-entry-section-heading">
+              <span className="material-entry-section-number">01</span>
+              <div>
+                <h3>Permit details</h3>
+                <p>Choose the permit type and describe the planned work.</p>
+              </div>
+            </div>
+            <Row className="g-3">
+              <Col xs={12} md={6} lg={4}>
+                <Form.Group controlId="permit-type">
+                  <Form.Label>
+                    Permit type <span className="text-danger">*</span>
+                  </Form.Label>
+                  <Autocomplete
+                    className="w-100"
+                    options={[
+                      "Hot Work",
+                      "Cold Work",
+                      "Height Work",
+                      "Electrical Work",
+                    ]}
+                    value={permitType || null}
+                    isOptionEqualToValue={(option, value) => option === value}
+                    onChange={(_, newValue) => setPermitType(newValue || "")}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        error={permitType === ""}
+                        placeholder="Select permit type"
+                        InputProps={{
+                          ...params.InputProps,
+                          style: { height: 40, fontSize: "0.9rem" },
+                        }}
+                      />
+                    )}
+                  />
+                </Form.Group>
+              </Col>
+              <Col xs={12} md={6} lg={4}>
+                <Form.Group controlId="permit-number">
+                  <Form.Label>
+                    Permit number <span className="text-danger">*</span>
+                  </Form.Label>
+                  <TextField
+                    className="w-100"
+                    value={permitNo}
+                    error={permitNo === ""}
+                    placeholder="Enter permit number"
+                    onChange={(event) =>
+                      setPermitNo(event.target.value.toUpperCase())
+                    }
+                    inputProps={{ autoComplete: "off" }}
+                    InputProps={{ style: { height: 40, fontSize: "0.9rem" } }}
+                  />
+                </Form.Group>
+              </Col>
+              <Col xs={12} md={6} lg={4}>
+                <Form.Group controlId="permit-officer">
+                  <Form.Label>
+                    Officer name <span className="text-danger">*</span>
+                  </Form.Label>
+                  <Autocomplete
+                    className="w-100"
+                    options={FinalOfficerList.map((value) =>
+                      toTitleCase(String(value || "").trim()),
+                    )}
+                    value={receiverName || null}
+                    isOptionEqualToValue={(option, value) => option === value}
+                    onChange={(_, newValue) =>
+                      setReceiverName(newValue || "")
+                    }
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        error={receiverName === ""}
+                        placeholder="Select approving officer"
+                        InputProps={{
+                          ...params.InputProps,
+                          style: { height: 40, fontSize: "0.9rem" },
+                        }}
+                      />
+                    )}
+                  />
+                </Form.Group>
+              </Col>
+              <Col xs={12} md={6}>
+                <Form.Group controlId="permit-work-description">
+                  <Form.Label>
+                    Work description <span className="text-danger">*</span>
+                  </Form.Label>
+                  <TextField
+                    className="w-100"
+                    value={workDesc}
+                    error={workDesc === ""}
+                    placeholder="Describe the work"
+                    onChange={(event) => setWorkDesc(event.target.value)}
+                    inputProps={{ autoComplete: "off" }}
+                    InputProps={{ style: { height: 40, fontSize: "0.9rem" } }}
+                  />
+                </Form.Group>
+              </Col>
+              <Col xs={12} md={6}>
+                <Form.Group controlId="permit-work-area">
+                  <Form.Label>
+                    Work area <span className="text-danger">*</span>
+                  </Form.Label>
+                  <TextField
+                    className="w-100"
+                    value={workLocation}
+                    error={workLocation === ""}
+                    placeholder="Enter work area"
+                    onChange={(event) => setWorkLocation(event.target.value)}
+                    inputProps={{ autoComplete: "off" }}
+                    InputProps={{ style: { height: 40, fontSize: "0.9rem" } }}
+                  />
+                </Form.Group>
+              </Col>
+            </Row>
+          </section>
+
+          <section className="material-entry-section">
+            <div className="material-entry-section-heading">
+              <span className="material-entry-section-number">02</span>
+              <div>
+                <h3>Clearance and contractor</h3>
+                <p>Set the authorized time window and contractor details.</p>
+              </div>
+            </div>
+            <Row className="g-3">
+              <Col xs={12} md={6} lg={4}>
+                <Form.Group controlId="permit-clearance-from">
+                  <Form.Label>
+                    Clearance from <span className="text-danger">*</span>
+                  </Form.Label>
+                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <DemoItem>
+                      <TimePicker
+                        name="clr-start-time"
+                        value={
+                          clrStart
+                            ? dayjs()
+                                .hour(Number(clrStart.split(":")[0]))
+                                .minute(Number(clrStart.split(":")[1]))
+                            : dayjs("")
+                        }
+                        slotProps={{
+                          textField: {
+                            fullWidth: true,
+                            sx: {
+                              "& .MuiInputBase-root": { height: "40px" },
+                              "& .MuiInputBase-input": {
+                                fontSize: "0.9rem",
+                              },
+                            },
+                          },
+                        }}
+                        onChange={(newValue) => {
+                          if (newValue?.isValid()) {
+                            setClrStart(newValue.format("HH:mm"));
+                          }
+                        }}
+                      />
+                    </DemoItem>
+                  </LocalizationProvider>
+                </Form.Group>
+              </Col>
+              <Col xs={12} md={6} lg={4}>
+                <Form.Group controlId="permit-clearance-till">
+                  <Form.Label>
+                    Clearance till <span className="text-danger">*</span>
+                  </Form.Label>
+                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <DemoItem>
+                      <TimePicker
+                        name="clr-end-time"
+                        value={
+                          clrEnd
+                            ? dayjs()
+                                .hour(Number(clrEnd.split(":")[0]))
+                                .minute(Number(clrEnd.split(":")[1]))
+                            : dayjs("")
+                        }
+                        slotProps={{
+                          textField: {
+                            fullWidth: true,
+                            sx: {
+                              "& .MuiInputBase-root": { height: "40px" },
+                              "& .MuiInputBase-input": {
+                                fontSize: "0.9rem",
+                              },
+                            },
+                          },
+                        }}
+                        onChange={(newValue) => {
+                          if (newValue?.isValid()) {
+                            setClrEnd(newValue.format("HH:mm"));
+                          }
+                        }}
+                      />
+                    </DemoItem>
+                  </LocalizationProvider>
+                </Form.Group>
+              </Col>
+              <Col xs={12} md={6} lg={4}>
+                <Form.Group controlId="permit-contractor">
+                  <Form.Label>
+                    Contractor name <span className="text-danger">*</span>
+                  </Form.Label>
+                  <Autocomplete
+                    className="w-100"
+                    options={contractorListForLocation
+                      .map((item) =>
+                        toTitleCase(item["CONTRACTOR_NAME"]),
+                      )
+                      .filter(Boolean)}
+                    value={contractorName || null}
+                    isOptionEqualToValue={(option, value) => option === value}
+                    onInputChange={(_, newValue) => {
+                      setContractorName(
+                        newValue ? newValue.toLocaleUpperCase().trim() : "",
+                      );
+                    }}
+                    onChange={(_, newValue) =>
+                      setContractorName(newValue || "")
+                    }
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        error={contractorName === ""}
+                        placeholder="Select contractor"
+                        InputProps={{
+                          ...params.InputProps,
+                          style: { height: 40, fontSize: "0.9rem" },
+                        }}
+                      />
+                    )}
+                  />
+                </Form.Group>
+              </Col>
+            </Row>
+          </section>
+        </Modal.Body>
+        <Modal.Footer className="justify-content-center gap-2">
+          <Button
+            type="submit"
             color="success"
-            sx={{
-              position: "fixed",
-              zIndex: 2000,
-              transform: "translate(-50%, -50%)",
-              left: "45%",
-              top: "40%",
-              zoom: 3,
-            }}
-          />
-        ) : null}
-        <div className="row w-100">
-          <div
-            className="col-4 text-right border-bottom"
-            style={{
-              fontSize: "18px",
-              fontFamily: "Lucida Sans",
-              color: "black",
-              textAlign: "center",
-              alignContent: "center",
-            }}
+            variant="contained"
+            disabled={saveLoader}
+            style={{ minWidth: 180, height: 42, fontSize: "0.9rem" }}
           >
-            Permit Type
-          </div>
-          <div className="col-8">
-            <Autocomplete
-              className="w-100"
-              options={[
-                "Hot Work",
-                "Cold Work",
-                "Height Work",
-                "Electrical Work",
-              ]}
-              name="TTNo"
-              value={permitType !== "" ? permitType : null}
-              isOptionEqualToValue={(option, value) => option === value}
-              onChange={(e, newValue) =>
-                newValue !== null ? setPermitType(newValue) : setPermitType("")
-              }
-              renderInput={(params) => (
-                <TextField
-                  {...params}
-                  error={permitType == ""}
-                  InputProps={{
-                    ...params.InputProps,
-                    style: {
-                      fontFamily: "Lucida Sans",
-                      fontSize: 20,
-                    },
-                  }}
-                />
-              )}
-            />
-          </div>
-        </div>
-
-        <div className="row w-100 mt-2">
-          <div
-            className="col-4 border-bottom"
-            style={{
-              fontSize: "18px",
-              fontFamily: "Lucida Sans",
-              color: "black",
-              textAlign: "center",
-              alignContent: "center",
-            }}
+            {saveLoader ? (
+              <CircularProgress color="inherit" size={20} />
+            ) : (
+              "SUBMIT PERMIT"
+            )}
+          </Button>
+          <Button
+            type="button"
+            variant="outlined"
+            color="inherit"
+            disabled={saveLoader}
+            onClick={handleCloseModal}
+            style={{ minWidth: 140, height: 42, fontSize: "0.9rem" }}
           >
-            Permit No
-          </div>
-          <div className="col-8">
-            <TextField
-              className="w-100"
-              style={{ fontFamily: "Lucida Sans", fontSize: 20 }}
-              value={permitNo}
-              error={permitNo == ""}
-              onChange={(e) => setPermitNo(e.target.value.toUpperCase())}
-              InputProps={{
-                sx: {
-                  fontFamily: "Lucida Sans",
-                  fontSize: "20px",
-                },
-                inputProps: { autoComplete: "off" },
-              }}
-            />
-          </div>
-        </div>
-
-        <div className="row w-100 mt-2">
-          <div
-            className="col-4 border-bottom"
-            style={{
-              fontSize: "18px",
-              fontFamily: "Lucida Sans",
-              color: "black",
-              textAlign: "center",
-              alignContent: "center",
-            }}
-          >
-            Work Description
-          </div>
-          <div className="col-8">
-            <TextField
-              className="w-100"
-              style={{ fontFamily: "Lucida Sans", fontSize: 20 }}
-              value={workDesc}
-              error={workDesc == ""}
-              onChange={(e) => setWorkDesc(e.target.value)}
-              InputProps={{
-                sx: {
-                  fontFamily: "Lucida Sans",
-                  fontSize: "20px",
-                },
-                inputProps: { autoComplete: "off" },
-              }}
-            />
-          </div>
-        </div>
-
-        <div className="row w-100 mt-2">
-          <div
-            className="col-4 border-bottom"
-            style={{
-              fontSize: "18px",
-              fontFamily: "Lucida Sans",
-              color: "black",
-              textAlign: "center",
-              alignContent: "center",
-            }}
-          >
-            Work Area
-          </div>
-          <div className="col-8">
-            <TextField
-              className="w-100"
-              style={{ fontFamily: "Lucida Sans", fontSize: 20 }}
-              value={workLocation}
-              error={workLocation == ""}
-              onChange={(e) => setWorkLocation(e.target.value)}
-              InputProps={{
-                sx: {
-                  fontFamily: "Lucida Sans",
-                  fontSize: "20px",
-                },
-                inputProps: { autoComplete: "off" },
-              }}
-            />
-          </div>
-        </div>
-
-        <div className="row w-100 mt-2">
-          <div
-            className="col-4 border-bottom"
-            style={{
-              fontSize: "18px",
-              fontFamily: "Lucida Sans",
-              color: "black",
-              textAlign: "center",
-              alignContent: "center",
-            }}
-          >
-            Officer Name
-          </div>
-          <div className="col-8">
-            <Autocomplete
-              className="w-100"
-              options={FinalOfficerList}
-              name="receiverName"
-              value={receiverName !== "" ? receiverName : null}
-              isOptionEqualToValue={(option, value) => option === value}
-              onChange={(e, newValue) =>
-                newValue !== null
-                  ? setReceiverName(newValue)
-                  : setReceiverName("")
-              }
-              renderInput={(params) => (
-                <TextField
-                  {...params}
-                  error={receiverName == ""}
-                  InputProps={{
-                    ...params.InputProps,
-                    style: {
-                      fontFamily: "Lucida Sans",
-                      fontSize: 20,
-                    },
-                  }}
-                />
-              )}
-            />
-          </div>
-        </div>
-
-        <div className="row w-100 mt-2">
-          <div
-            className="col-4 border-bottom"
-            style={{
-              fontSize: "18px",
-              fontFamily: "Lucida Sans",
-              color: "black",
-              textAlign: "center",
-              alignContent: "center",
-            }}
-          >
-            Clearance From
-          </div>
-          <div className="col-8">
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DemoItem>
-                <TimePicker
-                  type="time"
-                  name="clr-start-time"
-                  value={
-                    clrStart != ""
-                      ? dayjs()
-                          .hour(clrStart.split(":")[0])
-                          .minute(clrStart.split(":")[1])
-                      : dayjs("")
-                  }
-                  slotProps={{
-                    textField: {
-                      fullWidth: true,
-                      sx: {
-                        "& .MuiInputBase-input": {
-                          fontSize: "20px",
-                          fontFamily: "Lucida Sans",
-                          color: "black",
-                        },
-                      },
-                    },
-                  }}
-                  onChange={(newValue) => {
-                    if (newValue) {
-                      setClrStart(newValue.format("HH:mm"));
-                    }
-                  }}
-                />
-              </DemoItem>
-            </LocalizationProvider>
-          </div>
-        </div>
-
-        <div className="row w-100 mt-2">
-          <div
-            className="col-4 border-bottom"
-            style={{
-              fontSize: "18px",
-              fontFamily: "Lucida Sans",
-              color: "black",
-              textAlign: "center",
-              alignContent: "center",
-            }}
-          >
-            Clearance Till
-          </div>
-          <div className="col-8">
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DemoItem>
-                <TimePicker
-                  type="time"
-                  name="clr-end-time"
-                  slotProps={{
-                    textField: {
-                      fullWidth: true,
-                      sx: {
-                        "& .MuiInputBase-input": {
-                          fontSize: "20px",
-                          fontFamily: "Lucida Sans",
-                          color: "black",
-                        },
-                      },
-                    },
-                  }}
-                  value={
-                    clrEnd != ""
-                      ? dayjs()
-                          .hour(clrEnd.split(":")[0])
-                          .minute(clrEnd.split(":")[1])
-                      : dayjs("")
-                  }
-                  onChange={(newValue) => {
-                    if (newValue) {
-                      setClrEnd(newValue.format("HH:mm"));
-                    }
-                  }}
-                />
-              </DemoItem>
-            </LocalizationProvider>
-          </div>
-        </div>
-
-        <div className="row w-100 mt-2">
-          <div
-            className="col-4 border-bottom"
-            style={{
-              fontSize: "18px",
-              fontFamily: "Lucida Sans",
-              color: "black",
-              textAlign: "center",
-              alignContent: "center",
-            }}
-          >
-            Contractor Name
-          </div>
-          <div className="col-8">
-            <Autocomplete
-              className="w-100"
-              options={contractorListForLocation.map(
-                (item) => item["CONTRACTOR_NAME"],
-              )}
-              name="contractorName"
-              value={contractorName !== "" ? contractorName : null}
-              isOptionEqualToValue={(option, value) => option === value}
-              onInputChange={(event, newValue, reason) => {
-                newValue !== null
-                  ? setContractorName(newValue.toLocaleUpperCase().trim())
-                  : setContractorName("");
-              }}
-              onChange={(e, newValue) =>
-                newValue !== null
-                  ? setContractorName(newValue)
-                  : setContractorName("")
-              }
-              renderInput={(params) => (
-                <TextField
-                  {...params}
-                  placeholder={"Select From Dropdown or Type For New..."}
-                  error={contractorName == ""}
-                  InputProps={{
-                    ...params.InputProps,
-                    style: {
-                      fontFamily: "Lucida Sans",
-                      fontSize: 20,
-                    },
-                  }}
-                />
-              )}
-            />
-          </div>
-        </div>
-
-        <Button
-          color="success"
-          variant="contained"
-          style={{
-            margin: "6px 5px 0px 5px",
-            height: "48px",
-            width: "200px",
-            fontSize: "20px",
-            fontWeight: "normal",
-            fontFamily: "Lucida Sans",
-          }}
-          onClick={(e) => {
-            handlePostData(e);
-          }}
-        >
-          SUBMIT
-        </Button>
-      </Modal.Body>
-      <Modal.Footer className="d-flex justify-content-center">
-        <Button
-          variant="contained"
-          style={{
-            width: 150,
-            fontSize: "18px",
-            fontFamily: "Lucida Sans",
-            fontWeight: "normal",
-          }}
-          onClick={() => {
-            handleCloseModal();
-          }}
-        >
-          <Close style={{ marginRight: "5px" }} />
-          CLOSE
-        </Button>
-      </Modal.Footer>
+            <Close style={{ marginRight: "5px" }} />
+            CLOSE
+          </Button>
+        </Modal.Footer>
+      </Form>
     </Modal>
   );
 }

@@ -1,25 +1,40 @@
-import React, { useState, useEffect } from "react";
-import { Button } from "@mui/material";
+import { Button, IconButton, Tooltip } from "@mui/material";
 import { useDispatch, useSelector } from "react-redux";
 import { NavBarComponent, SetSelectedApplication } from "../action/userSlice";
+import SummarizeOutlinedIcon from "@mui/icons-material/SummarizeOutlined";
 
-export default function NavbarMaterialManagement() {
+export default function NavbarMaterialManagement({ onOpenEntryForm, showEntryForm }) {
   const dispatch = useDispatch();
-  const { navBarComponent, userType } = useSelector((state) => state.myApp);
+  const { navBarComponent } = useSelector((state) => state.myApp);
+
   return (
-    <div
-      className="d-flex flex-column flex-xxl-row justify-content-center align-items-center"
-      style={{
-        borderBottom: "1px solid black",
-        width: "100%",
-      }}
-    >
+    <div className="navbar">
+      <div className="mm-nav">
+      <Button
+        variant={showEntryForm ? "contained" : "outlined"}
+        color="warning"
+        size="small"
+        sx={{
+          my: 0,
+          minWidth: 180,
+          width: "100%",
+          backgroundColor:
+            showEntryForm ? "null" : "white",
+        }}
+        onClick={
+          onOpenEntryForm
+        }
+      >
+        Gate-Pass Form
+      </Button>
       <Button
         variant={navBarComponent === "iocl_incoming" ? "contained" : "outlined"}
         color="warning"
+        size="small"
         sx={{
-          my: 1,
-          mx: 5,
+          my: 0,
+          minWidth: 180,
+          width: "100%",
           backgroundColor:
             navBarComponent === "iocl_incoming" ? "null" : "white",
         }}
@@ -27,7 +42,6 @@ export default function NavbarMaterialManagement() {
           dispatch(SetSelectedApplication("IOCL Incoming"));
           dispatch(NavBarComponent("iocl_incoming"));
         }}
-        disabled={userType == "User"}
       >
         IOCL Incoming
       </Button>
@@ -36,9 +50,11 @@ export default function NavbarMaterialManagement() {
           navBarComponent === "iocl_non_return" ? "contained" : "outlined"
         }
         color="warning"
+        size="small"
         sx={{
-          my: 1,
-          mx: 5,
+          my: 0,
+          minWidth: 180,
+          width: "100%",
           backgroundColor:
             navBarComponent === "iocl_non_return" ? "null" : "white",
         }}
@@ -54,9 +70,11 @@ export default function NavbarMaterialManagement() {
           navBarComponent === "iocl_returnable" ? "contained" : "outlined"
         }
         color="warning"
+        size="small"
         sx={{
-          my: 1,
-          mx: 5,
+          my: 0,
+          minWidth: 180,
+          width: "100%",
           backgroundColor:
             navBarComponent === "iocl_returnable" ? "null" : "white",
         }}
@@ -72,9 +90,11 @@ export default function NavbarMaterialManagement() {
           navBarComponent === "contractor_incoming" ? "contained" : "outlined"
         }
         color="warning"
+        size="small"
         sx={{
-          my: 1,
-          mx: 5,
+          my: 0,
+          minWidth: 180,
+          width: "100%",
           backgroundColor:
             navBarComponent === "contractor_incoming" ? "null" : "white",
         }}
@@ -82,7 +102,6 @@ export default function NavbarMaterialManagement() {
           dispatch(SetSelectedApplication("Contractor Incoming"));
           dispatch(NavBarComponent("contractor_incoming"));
         }}
-        disabled={userType == "User"}
       >
         Contractor Incoming
       </Button>
@@ -91,9 +110,11 @@ export default function NavbarMaterialManagement() {
           navBarComponent === "contractor_non_return" ? "contained" : "outlined"
         }
         color="warning"
+        size="small"
         sx={{
-          my: 1,
-          mx: 5,
+          my: 0,
+          minWidth: 180,
+          width: "100%",
           backgroundColor:
             navBarComponent === "contractor_non_return" ? "null" : "white",
         }}
@@ -102,16 +123,18 @@ export default function NavbarMaterialManagement() {
           dispatch(NavBarComponent("contractor_non_return"));
         }}
       >
-        Contractor Non-Returnable
+        Contractor Non-Return
       </Button>
       <Button
         variant={
           navBarComponent === "contractor_return" ? "contained" : "outlined"
         }
         color="warning"
+        size="small"
         sx={{
-          my: 1,
-          mx: 5,
+          my: 0,
+          minWidth: 180,
+          width: "100%",
           backgroundColor:
             navBarComponent === "contractor_return" ? "null" : "white",
         }}
@@ -122,6 +145,41 @@ export default function NavbarMaterialManagement() {
       >
         Contractor Returnable
       </Button>
+      <Button
+        variant={navBarComponent === "inward" ? "contained" : "outlined"}
+        color="warning"
+        size="small"
+        sx={{
+          my: 0,
+          minWidth: 180,
+          width: "100%",
+          backgroundColor: navBarComponent === "inward" ? "null" : "white",
+        }}
+        onClick={() => {
+          dispatch(SetSelectedApplication("Inward"));
+          dispatch(NavBarComponent("inward"));
+        }}
+      >
+        Inward
+      </Button>
+      <Button
+        variant={navBarComponent === "outward" ? "contained" : "outlined"}
+        color="warning"
+        size="small"
+        sx={{
+          my: 0,
+          minWidth: 180,
+          width: "100%",
+          backgroundColor: navBarComponent === "outward" ? "null" : "white",
+        }}
+        onClick={() => {
+          dispatch(SetSelectedApplication("Outward"));
+          dispatch(NavBarComponent("outward"));
+        }}
+      >
+        Outward
+      </Button>
+      </div>
     </div>
   );
 }

@@ -15,6 +15,13 @@ import { apiUrl } from "../api";
 import Table from "react-bootstrap/Table";
 import NavbarWorkerEntry from "../components/NavbarWorkerEntry";
 
+function toTitleCase(value) {
+  return String(value || "")
+    .replace(/\s+/g, " ")
+    .toLowerCase()
+    .replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
 export default function LabourApprovalDashboard() {
   const { userType, locationCode, contractorList, navBarComponent } =
     useSelector((state) => state.myApp);
@@ -176,7 +183,7 @@ export default function LabourApprovalDashboard() {
                       ...new Set([
                         ...todayListedContractors,
                         ...contractorList.map(
-                          (item) => item["CONTRACTOR_NAME"],
+                          (item) => toTitleCase(item["CONTRACTOR_NAME"].trim())
                         ),
                       ]),
                     ]
@@ -256,7 +263,7 @@ export default function LabourApprovalDashboard() {
           />
         ) : null}
 
-        <div className="ttes_table_view">
+        <div className="ttes_table_view permit-display-table-wrap">
           <Table bordered hover striped className="ttes_table">
             <thead className="table-head">
               <tr>

@@ -10,6 +10,7 @@ export const userSlice = createSlice({
     selectedApplication: "", // to store selected application
     labour_masterList: [], // to store master data
     officerList: [], // to store master data
+    fullOfficerList:[],
     contractorList: [], // to store master data
     selectedTerminal: "", // to store selected material name
     PermitList: [], // to store permit records from Azure SQL
@@ -37,6 +38,9 @@ export const userSlice = createSlice({
     },
     SetOfficerMasterList: (state, action) => {
       state.officerList = action.payload;
+    },
+    SetFullOfficerList: (state, action) => {
+      state.fullOfficerList = action.payload;
     },
     SetContractorMasterList: (state, action) => {
       state.contractorList = action.payload;
@@ -69,6 +73,7 @@ export const userSlice = createSlice({
       selectedApplication: "",
       labour_masterList: [],
       officerList: [],
+      fullOfficerList: [],
       contractorList: [],
       selectedTerminal: "",
       PermitList: [],
@@ -88,6 +93,7 @@ export const {
   SetUserType,
   SetLabourMasterList,
   SetOfficerMasterList,
+  SetFullOfficerList,
   SetContractorMasterList,
   SetSelectedApplication,
   SelectedTerminal,

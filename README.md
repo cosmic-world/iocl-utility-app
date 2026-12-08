@@ -190,10 +190,11 @@ BEGIN
 END;
 
 -- Add new document columns
-IF COL_LENGTH('dbo.temp_pass_records', 'driving_licence_back_path') IS NULL
+IF COL_LENGTH('dbo.Material_Inward', 'driving_licence_back_path') IS NULL
 BEGIN
-    ALTER TABLE dbo.temp_pass_records
-    ADD driving_licence_back_path NVARCHAR(MAX) NULL;
+    ALTER TABLE dbo.Material_Inward
+    ADD Driver_License NVARCHAR(50) NULL,
+    ADD Type NVARCHAR(12) NOT NULL,
 END;
 
 IF COL_LENGTH('dbo.temp_pass_records', 'additional_doc_path') IS NULL
@@ -222,3 +223,39 @@ VALUES
 ## Permit Records (Azure SQL)
 
 Run `permit_records.sql` once against the application Azure SQL database before deploying the permit API. It creates `dbo.PermitRecords` and enforces a unique index on `PERMIT_NO` so repeated Gmail messages or concurrent sync cycles cannot create duplicate permit rows.
+
+"start": "concurrently \"npm run server\" \"cross-env SKIP_PREFLIGHT_CHECK=true PORT=3001 react-app-rewired start\"",
+"proxy": "http://localhost:5000",
+export const apiUrl = (path) => `${apiBaseUrl}${path}`;
+
+CREATE TABLE Material_Outward (
+    ID INT IDENTITY(1,1) PRIMARY KEY, -- Automatically increments unique IDs
+    Date_Entry Date NOT NULL,
+    Location_Code NVARCHAR(50) NOT NULL,
+    Vehicle_No NVARCHAR(50) NULL,
+    [From] NVARCHAR(50) NOT NULL,
+    [To] NVARCHAR(50) NOT NULL,
+    Contractor_Name NVARCHAR(50) NOT NULL,
+    Contractor_Aadhaar NVARCHAR(12) NULL,
+    Contractor_Mobile NVARCHAR(10) NOT NULL,
+    Materials NVARCHAR(200) NOT NULL,
+    Content NVARCHAR(200) NOT NULL,
+    Purpose NVARCHAR(200) NOT NULL,
+    Quantity NVARCHAR(50) NOT NULL,
+    Person_responsible NVARCHAR(50) NOT NULL,
+    Challan_No NVARCHAR(50) NULL,
+    Officer_Name NVARCHAR(50) NOT NULL,
+    Security_Name NVARCHAR(50) NOT NULL,
+    Time_OUT NVARCHAR(50) NOT NULL,
+    Gate_Pass_No NVARCHAR(50) NOT NULL,
+    Remarks NVARCHAR(50) NOT NULL,
+    Person_OR_Vehicle NVARCHAR(50) NOT NULL,
+    Driver_Name NVARCHAR(50) NULL,
+    Helper_Name NVARCHAR(50) NULL,
+    Driver_Aadhaar NVARCHAR(12) NULL,
+    Driver_Mobile NVARCHAR(10) NULL,
+    Driver_License NVARCHAR(50) NULL,
+    Type NVARCHAR(12) NOT NULL,
+    Return_Status NVARCHAR(10) NULL,
+    CREATED_AT DATETIME DEFAULT GETDATE()
+);

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useSelector } from "react-redux";
 import Table from "react-bootstrap/Table";
 import "../css/page_layout.css";
@@ -7,17 +7,32 @@ import NavbarPermit from "../components/NavbarPermit";
 export default function PermitDisplay() {
   const { PermitList, officerList } = useSelector((state) => state.myApp);
   const [startIndex, setstartIndex] = useState(0);
-  const [resizeTick, setResizeTick] = useState(0);
-  const $table = document.querySelector(".ttes_table_view");
-  const $table_height = $table ? $table.clientHeight : 500;
-  const $thead = document.querySelector(".table-head");
-  const $thead_height = $thead ? $thead.clientHeight : 50;
-  const tbody_rows_count = Math.floor(($table_height - $thead_height) / 45);
+  const tableRef = useRef(null);
+  const tableHeadRef = useRef(null);
+  const [tableSize, setTableSize] = useState({
+    height: 0,
+    headerHeight: 0,
+  });
+  useLayoutEffect(() => {
+    const measureTable = () => {
+      setTableSize({
+        height: tableRef.current?.clientHeight || 0,
+        headerHeight: tableHeadRef.current?.clientHeight || 0,
+      });
+    };
+    measureTable();
+    window.addEventListener("resize", measureTable);
+    return () => window.removeEventListener("resize", measureTable);
+  }, []);
+
+  const tableBodyHeight = Math.max(
+    0,
+    tableSize.height - tableSize.headerHeight - 8,
+  );
+  const tbody_rows_count = Math.floor(tableBodyHeight / 45);
   const step = tbody_rows_count;
   const rowHeight =
-    tbody_rows_count > 0
-      ? Math.max(45, ($table_height - $thead_height) / tbody_rows_count)
-      : 45;
+    tbody_rows_count > 0 ? tableBodyHeight / tbody_rows_count : 45;
   const [clock, setClock] = React.useState(0);
   const officerListForLocation = officerList;
 
@@ -34,7 +49,6 @@ export default function PermitDisplay() {
   const uniquePermitList = [
     ...new Map(PermitList.map((item) => [item["Permit No"], item])).values(),
   ];
-
   const findOfficerName = (item) => {
     const filteredOfficerName = officerListForLocation.find(
       (officer) => officer["Emp_ID"] == item,
@@ -52,28 +66,30 @@ export default function PermitDisplay() {
     );
   }, [clock]);
 
-  useEffect(() => {
-    const handleResize = () => setResizeTick((t) => t + 1);
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
   return (
     <div
       className={
         "d-flex flex-column justify-content-start align-items-start w-100 h-100 p-0"
       }
       style={{
-        overflow: "none",
+        overflowY: "hidden",
         overflowX: "auto",
         backgroundColor: "#dee4ea",
       }}
     >
       <NavbarPermit />
 
-      <div className="ttes_table_view">
-        <Table bordered hover className="ttes_table" style={{ margin: 0 }}>
-          <thead className="table-head">
+      <div
+        ref={tableRef}
+        className="ttes_table_view"
+      >
+        <Table
+          bordered
+          hover
+          className="ttes_table permit-table"
+          style={{ margin: 0 }}
+        >
+          <thead ref={tableHeadRef} className="table-head">
             <tr>
               <th style={{ width: 100 }}>SL NO</th>
               <th style={{ width: 150 }}>DATE</th>

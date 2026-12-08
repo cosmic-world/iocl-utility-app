@@ -8,6 +8,7 @@ import {
   Button,
   Card,
   CardContent,
+  Divider,
   FormControl,
   FormControlLabel,
   InputAdornment,
@@ -30,6 +31,7 @@ import {
 } from "../action/userSlice";
 import { apiUrl } from "../api";
 import { useOtpCooldown } from "../otpCooldown";
+import MaterialEntryFormModal from "./MaterialEntryFormModal"
 import "../css/page_layout.css";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -79,9 +81,10 @@ function maskEmail(email) {
   return `${maskedUsername}@${maskedDomain}.${domainParts.slice(1).join(".")}`;
 }
 
-function SignIn() {
+function SignIn({showEntryForm,
+        setShowEntryForm,}) {
   const dispatch = useDispatch();
-  const { selectedTerminal, locationList, locationMasterList } = useSelector(
+  const { selectedTerminal, locationList, locationMasterList, fullOfficerList, contractorList } = useSelector(
     (state) => state.myApp,
   );
   const [role, setRole] = useState("User");
@@ -794,6 +797,12 @@ function SignIn() {
     };
     return (
       <Box className="d-flex justify-content-center align-items-start align-items-md-center w-100 h-100 py-1">
+        <MaterialEntryFormModal
+                show={showEntryForm}
+        setShowEntryForm={setShowEntryForm}
+        fullOfficerList={fullOfficerList}
+        contractorList={contractorList.length>0?contractorList:[]}
+              />
         <Card variant="outlined" sx={{ width: "100%", maxWidth: 500, m: 1 }}>
           <CardContent
             component="form"
@@ -802,6 +811,22 @@ function SignIn() {
             }
             className="d-flex flex-column gap-2"
           >
+                    <Button
+              type="button"
+              variant="outlined"
+              color="secondary"
+              size="small"
+              onClick={() => setShowEntryForm(true)}
+            >
+              Material and Empty Vehicle Gate-Pass Form
+          </Button>
+          <Divider
+  sx={{
+    width: "100%",
+    opacity: 1,
+    m: 2,
+  }}
+/>
             <Typography variant="h6">
               {isRegistration
                 ? "Register New Location and Super Admin"
@@ -1324,12 +1349,34 @@ function SignIn() {
       className="d-flex justify-content-center align-items-start align-items-md-center w-100 h-100 py-1"
       style={{ overflow: "auto" }}
     >
+      <MaterialEntryFormModal
+              show={showEntryForm}
+        setShowEntryForm={setShowEntryForm}
+        fullOfficerList={fullOfficerList}
+        contractorList={contractorList.length>0?contractorList:[]}
+            />
       <Card variant="outlined" sx={{ width: "100%", maxWidth: 500, m: 1 }}>
         <CardContent
           component="form"
           onSubmit={handleSubmit}
           className="d-flex flex-column align-items-center"
         >
+          <Button
+              type="button"
+              variant="outlined"
+              color="secondary"
+              size="small"
+              onClick={() => setShowEntryForm(true)}
+            >
+              Material and Empty Vehicle Gate-Pass Form
+          </Button>
+          <Divider
+  sx={{
+    width: "100%",
+    opacity: 1,
+    m: 2,
+  }}
+/>
           <Stack
             direction={{ xs: "column", md: "row" }}
             spacing={1}

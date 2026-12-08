@@ -13,15 +13,8 @@ export default function NavbarPermit() {
   return (
     <div style={{ width: "100%" }}>
       <FormControlPage show={show} setShow={setShow} />
-
-      <div
-        className="d-flex flex-column flex-xxl-row justify-content-center align-items-center"
-        style={{
-          borderBottom: "1px solid black",
-          width: "100%",
-          borderTop: "none",
-        }}
-      >
+<div className="navbar">
+      <div className="mm-nav mm-nav-centered">
         <RoleRestrictedTooltip show={userType == "User"}>
           <Button
             variant={
@@ -30,8 +23,9 @@ export default function NavbarPermit() {
             color="warning"
             disabled={userType == "User"}
             sx={{
-              my: 1,
-              mx: 5,
+              my: 0,
+          maxWidth: 320,
+          width: "100%",
               backgroundColor:
                 navBarComponent === "formControl" ? "null" : "white",
             }}
@@ -48,8 +42,9 @@ export default function NavbarPermit() {
           }
           color="warning"
           sx={{
-            my: 1,
-            mx: 5,
+            my: 0,
+          maxWidth: 320,
+          width: "100%",
             backgroundColor:
               navBarComponent === "permitDisplay" ? "null" : "white",
           }}
@@ -66,8 +61,9 @@ export default function NavbarPermit() {
           }
           color="warning"
           sx={{
-            my: 1,
-            mx: 5,
+            my: 0,
+          maxWidth: 320,
+          width: "100%",
             backgroundColor:
               navBarComponent === "layoutDisplay" ? "null" : "white",
             "&:disabled": {
@@ -93,8 +89,9 @@ export default function NavbarPermit() {
             }
             color="warning"
             sx={{
-              my: 1,
-              mx: 5,
+              my: 0,
+          maxWidth: 300,
+          width: "100%",
               backgroundColor:
                 navBarComponent === "modifyRecords" ? "null" : "white",
               "&:disabled": {
@@ -112,6 +109,7 @@ export default function NavbarPermit() {
             Modify Records (Admin Only)
           </Button>
         </RoleRestrictedTooltip>
+      </div>
       </div>
     </div>
   );

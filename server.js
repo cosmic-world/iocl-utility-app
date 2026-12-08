@@ -65,6 +65,27 @@ const isBusinessEmail = (value) => {
   const domain = String(value || "").trim().toLowerCase().split("@")[1];
   return Boolean(domain) && !FREE_EMAIL_DOMAINS.has(domain);
 };
+const trimTextValues = (value) => {
+  if (typeof value === "string") return value.trim();
+  if (Array.isArray(value)) return value.map(trimTextValues);
+  if (
+    value &&
+    typeof value === "object" &&
+    (Object.getPrototypeOf(value) === Object.prototype ||
+      Object.getPrototypeOf(value) === null)
+  ) {
+    const trimmedValue = Object.create(Object.getPrototypeOf(value));
+    for (const [key, nestedValue] of Object.entries(value)) {
+      trimmedValue[key] = trimTextValues(nestedValue);
+    }
+    return trimmedValue;
+  }
+  return value;
+};
+const trimRequestBody = (req, res, next) => {
+  req.body = trimTextValues(req.body);
+  next();
+};
 const getSqlConfig = () => ({
   user: process.env.AZURE_SQL_USER,
   password: process.env.AZURE_SQL_PASSWORD,
@@ -78,6 +99,15 @@ const getSqlConfig = () => ({
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(trimRequestBody);
+app.use((req, res, next) => {
+  Object.defineProperty(req, "query", {
+    configurable: true,
+    enumerable: true,
+    value: trimTextValues(req.query),
+  });
+  next();
+});
 app.use("/uploads", express.static(UPLOAD_DIR));
 
 app.post("/api/credentials/request-otp", async (req, res) => {
@@ -362,6 +392,7 @@ app.post("/api/upload-temp-pass",
     { name: "driving_licence_back", maxCount: 1 },
     { name: "additional_doc", maxCount: 1 },
   ]),
+  trimRequestBody,
   async (req, res) => {
     try {
       const bodyData = req.body || {};
@@ -620,7 +651,7 @@ const validateExcelUploadLocation = (req, res, sheetData) => {
 };
 
 // Using a dedicated multer uploadExcel middleware for the incoming Excel file
-app.post('/api/upload-ttcrew-excel', uploadExcel.single('excel_file'), async (req, res) => {
+app.post('/api/upload-ttcrew-excel', uploadExcel.single('excel_file'), trimRequestBody, async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ success: false, message: "No file uploaded" });
@@ -635,7 +666,7 @@ app.post('/api/upload-ttcrew-excel', uploadExcel.single('excel_file'), async (re
       return res.status(400).json({ success: false, message: "Excel file contains no sheets" });
     }
 
-    const sheetData = xlsx.utils.sheet_to_json(workbook.Sheets[sheetName]);
+    const sheetData = xlsx.utils.sheet_to_json(workbook.Sheets[sheetName]).map(trimTextValues);
     if (!Array.isArray(sheetData) || sheetData.length === 0) {
       return res.status(400).json({ success: false, message: "Excel sheet is empty or invalid" });
     }
@@ -756,7 +787,7 @@ app.post("/api/upload-master",
   }
 );
 
-app.post('/api/upload-labour-excel', uploadExcel.single('excel_file'), async (req, res) => {
+app.post('/api/upload-labour-excel', uploadExcel.single('excel_file'), trimRequestBody, async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ success: false, message: "No file uploaded" });
@@ -771,7 +802,7 @@ app.post('/api/upload-labour-excel', uploadExcel.single('excel_file'), async (re
       return res.status(400).json({ success: false, message: "Excel file contains no sheets" });
     }
 
-    const sheetData = xlsx.utils.sheet_to_json(workbook.Sheets[sheetName]);
+    const sheetData = xlsx.utils.sheet_to_json(workbook.Sheets[sheetName]).map(trimTextValues);
     if (!Array.isArray(sheetData) || sheetData.length === 0) {
       return res.status(400).json({ success: false, message: "Excel sheet is empty or invalid" });
     }
@@ -933,7 +964,7 @@ app.get("/api/labour-master-data", (req, res) => {
   })();
 });
 
-app.post('/api/upload-contractor-excel', uploadExcel.single('excel_file'), async (req, res) => {
+app.post('/api/upload-contractor-excel', uploadExcel.single('excel_file'), trimRequestBody, async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ success: false, message: "No file uploaded" });
     const workbook = req.file.buffer
@@ -941,7 +972,7 @@ app.post('/api/upload-contractor-excel', uploadExcel.single('excel_file'), async
       : xlsx.readFile(req.file.path);
     const sheetName = workbook.SheetNames[0];
     if (!sheetName) return res.status(400).json({ success: false, message: "Excel file contains no sheets" });
-    const sheetData = xlsx.utils.sheet_to_json(workbook.Sheets[sheetName]);
+    const sheetData = xlsx.utils.sheet_to_json(workbook.Sheets[sheetName]).map(trimTextValues);
     if (!Array.isArray(sheetData) || sheetData.length === 0) {
       return res.status(400).json({ success: false, message: "Excel sheet is empty or invalid" });
     }
@@ -1580,7 +1611,7 @@ app.patch("/api/utility-locations/change", async (req, res) => {
     }
   });
 
-app.post('/api/upload-officer-excel', uploadExcel.single('excel_file'), async (req, res) => {
+app.post('/api/upload-officer-excel', uploadExcel.single('excel_file'), trimRequestBody, async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ success: false, message: "No file uploaded" });
@@ -1595,7 +1626,7 @@ app.post('/api/upload-officer-excel', uploadExcel.single('excel_file'), async (r
       return res.status(400).json({ success: false, message: "Excel file contains no sheets" });
     }
 
-    const sheetData = xlsx.utils.sheet_to_json(workbook.Sheets[sheetName]);
+    const sheetData = xlsx.utils.sheet_to_json(workbook.Sheets[sheetName]).map(trimTextValues);
     if (!Array.isArray(sheetData) || sheetData.length === 0) {
       return res.status(400).json({ success: false, message: "Excel sheet is empty or invalid" });
     }
@@ -2023,6 +2054,7 @@ function drawReportCell(doc, text, x, y, width, height, options = {}) {
       align: options.align || "left",
       valign: "center",
       ellipsis: !options.wrap,
+      lineBreak: options.wrap !== false,
     });
 }
 
@@ -2250,6 +2282,480 @@ function createLabourRegisterReport(rows) {
     doc.end();
   });
 }
+
+function formatMaterialReportDate(value) {
+  if (!value) return "";
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime())
+    ? String(value)
+    : date.toLocaleDateString("en-GB", { timeZone: "UTC" });
+}
+
+function formatMaterialReportTime(value) {
+  if (!value) return "";
+  if (value instanceof Date) {
+    return value.toLocaleTimeString("en-GB", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+      timeZone: "UTC",
+    });
+  }
+  const text = String(value);
+  const match = text.match(/(?:T|\s)?(\d{1,2}:\d{2})(?::\d{2})?/);
+  return match ? match[1] : text;
+}
+
+function isMaterialRecordApproved(row) {
+  return String(row?.Approval_Status || "").trim().toUpperCase() === "APPROVED";
+}
+
+function drawMaterialGatepassField(doc, x, y, width, height, label, value, options = {}) {
+  doc.save();
+  doc.lineWidth(0.45).strokeColor("#283b78").rect(x, y, width, height).stroke();
+  doc.fillColor("#111111")
+    .font("Helvetica-Bold")
+    .fontSize(options.labelSize || 5.5)
+    .text(label, x + 3, y + 2, {
+      width: width - 6,
+      height: 7,
+      ellipsis: true,
+      lineBreak: false,
+    });
+  if (options.value !== false) {
+    doc.fillColor(value ? "#bd1833" : "#111111")
+      .font("Helvetica")
+      .fontSize(options.valueSize || 7)
+      .text(String(value ?? ""), x + 3, y + 9, {
+        width: width - 6,
+        height: Math.max(6, height - 11),
+        ellipsis: !options.wrap,
+        lineBreak: Boolean(options.wrap),
+        valign: "center",
+      });
+  }
+  doc.restore();
+}
+
+const materialGatepassCopyHeight = 273;
+const materialGatepassCopyGap = 16;
+
+function drawMaterialGatepassCopy(doc, row, copyTitle, config, logoPath, startY) {
+  const isApproved = isMaterialRecordApproved(row);
+  const left = doc.page.margins.left;
+  const width = doc.page.width - doc.page.margins.left - doc.page.margins.right;
+  const x = left;
+  const y = startY;
+  const halfWidth = width / 2;
+  const direction = config.direction === "IN" ? "INWARD" : "OUTWARD";
+  const destination = config.direction === "IN" ? row.To : row.From;
+  const gateTime =
+    config.direction === "IN"
+      ? formatMaterialReportTime(row.Time_IN)
+      : formatMaterialReportTime(row.Time_OUT);
+
+  doc.save();
+  doc.lineWidth(0.7)
+    .strokeColor("#283b78")
+    .rect(x, y, width, materialGatepassCopyHeight)
+    .stroke();
+  doc.restore();
+  doc.font("Helvetica-Bold")
+    .fontSize(7)
+    .fillColor("#111111")
+    .text(copyTitle, x, y + 2, { width, align: "center", lineBreak: false });
+
+  const headerY = y + 12;
+  const logoWidth = 48;
+  const metaWidth = 92;
+  const centerX = x + logoWidth;
+  const centerWidth = width - logoWidth - metaWidth;
+  if (fs.existsSync(logoPath)) {
+    doc.image(logoPath, x + 5, headerY + 2, {
+      fit: [logoWidth, 28],
+      align: "center",
+      valign: "center",
+    });
+  } else {
+    doc.font("Helvetica-Bold").fontSize(6).fillColor("#111111")
+      .text("IndianOil", x + 4, headerY + 9, { width: logoWidth - 8, align: "center" });
+  }
+  doc.font("Helvetica-Bold")
+    .fontSize(8)
+    .fillColor("#111111")
+    .text(`GATE-PASS (${direction})`, centerX+20, headerY + 5, {
+      width: centerWidth,
+      align: "center",
+      lineBreak: false,
+    });
+  drawMaterialGatepassField(
+    doc,
+    x + width - metaWidth,
+    headerY,
+    metaWidth,
+    16,
+    "GATE PASS NO.",
+    row.Gate_Pass_No ?? row["Gate Pass No"],
+  );
+  drawMaterialGatepassField(
+    doc,
+    x + width - metaWidth,
+    headerY + 16,
+    metaWidth,
+    17,
+    "DATE",
+    formatMaterialReportDate(row.Date_Entry),
+  );
+
+  let fieldY = headerY + 33;
+  drawMaterialGatepassField(doc, x, fieldY, width, 16, "LOCATION", destination || row.Location_Code);
+  fieldY += 16;
+  drawMaterialGatepassField(
+    doc,
+    x,
+    fieldY,
+    halfWidth,
+    18,
+    "CONTRACTOR NAME",
+    row.Contractor_Name,
+  );
+  drawMaterialGatepassField(
+    doc,
+    x + halfWidth,
+    fieldY,
+    halfWidth,
+    18,
+    "PERSON RESPONSIBLE",
+    row.Person_responsible,
+  );
+  fieldY += 18;
+  drawMaterialGatepassField(doc, x, fieldY, halfWidth, 17, "MOBILE NO.", row.Contractor_Mobile);
+  drawMaterialGatepassField(
+    doc,
+    x + halfWidth,
+    fieldY,
+    halfWidth,
+    17,
+    "AADHAAR NO.",
+    row.Contractor_Aadhaar,
+  );
+  fieldY += 17;
+  drawMaterialGatepassField(
+    doc,
+    x,
+    fieldY,
+    width,
+    16,
+    "DRIVING LICENSE NO.",
+    row.Driver_License,
+  );
+  fieldY += 16;
+
+  doc.save();
+  doc.rect(x, fieldY, width, 16).fillAndStroke("#e8edf7", "#283b78");
+  doc.fillColor("#111111")
+    .font("Helvetica-Bold")
+    .fontSize(6.5)
+    .text(
+      config.direction === "IN"
+        ? "IS AUTHORISED TO BRING THE FOLLOWING INSIDE THE GATE"
+        : "IS AUTHORISED TO TAKE THE FOLLOWING OUTSIDE THE GATE",
+      x + 3,
+      fieldY + 6,
+      { width: width - 6, align: "center", lineBreak: false },
+    );
+  doc.restore();
+  fieldY += 16;
+
+  drawMaterialGatepassField(doc, x, fieldY, halfWidth, 27, "DESCRIPTION", row.Materials, {
+    wrap: true,
+  });
+  drawMaterialGatepassField(
+    doc,
+    x + halfWidth,
+    fieldY,
+    halfWidth,
+    27,
+    "NUMBER / QTY.",
+    row.Quantity,
+  );
+  fieldY += 27;
+  drawMaterialGatepassField(doc, x, fieldY, halfWidth, 25, "CONTENTS", row.Content || "NA");
+  drawMaterialGatepassField(
+    doc,
+    x + halfWidth,
+    fieldY,
+    halfWidth,
+    25,
+    "VEHICLE NO.",
+    row.Vehicle_No || "By Hand",
+  );
+  fieldY += 25;
+  drawMaterialGatepassField(doc, x, fieldY, width, 24, "PURPOSE", row.Purpose, {
+    wrap: true,
+  });
+  fieldY += 24;
+  drawMaterialGatepassField(doc, x, fieldY, width / 3, 24, "MATERIAL TIME (HRS)", gateTime);
+  drawMaterialGatepassField(
+    doc,
+    x + width / 3,
+    fieldY,
+    (width * 2) / 3,
+    24,
+    "DRIVER'S NAME",
+    row.Driver_Name || row.Person_responsible,
+  );
+  fieldY += 24;
+  drawMaterialGatepassField(doc, x, fieldY, halfWidth, 25, "DATE", formatMaterialReportDate(row.Date_Entry));
+  drawMaterialGatepassField(
+    doc,
+    x + halfWidth,
+    fieldY,
+    halfWidth/2,
+    25,
+    "OFFICER",
+    `${String(row.Officer_Name || "").trim()
+          .replace(/\s+/g, " ")
+          .toLowerCase()
+          .replace(/\b\w/g, (character) => character.toUpperCase())}`
+  );
+  drawMaterialGatepassField(
+    doc,
+    x + halfWidth + halfWidth/2,
+    fieldY,
+    halfWidth/2,
+    25,
+    "SIGNATURE",
+    isApproved
+      ? `Already Approved Online`
+      : "",
+  );
+  fieldY += 25;
+  drawMaterialGatepassField(doc, x, fieldY, halfWidth, 20, "SECURITY ON DUTY", row.Security_Name);
+  drawMaterialGatepassField(
+    doc,
+    x + halfWidth,
+    fieldY,
+    halfWidth,
+    20,
+    "DESIGNATION",
+    isApproved ? row.Officer_Designation_For_Print || "" : "",
+  );
+}
+
+function createMaterialGatepassReport(rows, config) {
+  const gatepassRows = Array.isArray(rows) ? rows : [rows];
+  const doc = new PDFDocument({ size: "A5", layout: "portrait", margin: 12 });
+  const buffers = [];
+  doc.on("data", (chunk) => buffers.push(chunk));
+  const logoPath = path.join(__dirname, "public", "iocl.png");
+  gatepassRows.forEach((row, index) => {
+    if (index > 0) {
+      doc.addPage({ size: "A5", layout: "portrait", margin: 12 });
+    }
+    const contentHeight =
+      doc.page.height - doc.page.margins.top - doc.page.margins.bottom;
+    const totalCopyHeight =
+      materialGatepassCopyHeight * 2 + materialGatepassCopyGap;
+    const firstCopyY =
+      doc.page.margins.top + Math.max(0, (contentHeight - totalCopyHeight) / 2);
+    drawMaterialGatepassCopy(
+      doc,
+      row,
+      "Original Copy",
+      config,
+      logoPath,
+      firstCopyY,
+    );
+    drawMaterialGatepassCopy(
+      doc,
+      row,
+      "Duplicate Copy",
+      config,
+      logoPath,
+      firstCopyY + materialGatepassCopyHeight + materialGatepassCopyGap,
+    );
+  });
+  return new Promise((resolve, reject) => {
+    doc.on("error", reject);
+    doc.on("end", () => resolve(Buffer.concat(buffers)));
+    doc.end();
+  });
+}
+
+function createMaterialRegisterReport(rows, sourceType, sourceTitle, config, fromDate, toDate) {
+  const doc = new PDFDocument({
+    size: "A4",
+    layout: "landscape",
+    margin: 20,
+    bufferPages: true,
+  });
+  const buffers = [];
+  doc.on("data", (chunk) => buffers.push(chunk));
+  const left = doc.page.margins.left;
+  const width = doc.page.width - doc.page.margins.left - doc.page.margins.right;
+  const logoPath = path.join(__dirname, "public", "iocl.png");
+  const title =
+    sourceType === "outward" || sourceType === "inward"
+        ? "EMPTY VEHICLE REGISTER"
+        : `${sourceTitle} MATERIAL REGISTER`;
+  const columns =
+    sourceType === "outward" || sourceType === "inward"
+      ? [
+          ["SL No", 0.4, (row, index) => index + 1],
+          ["Date Entry", 0.7, (row) => formatMaterialReportDate(row.Inward_Date)],
+          ["Date Exit", 0.7, (row) => formatMaterialReportDate(row.Date_Entry)],
+          ["Vehicle No", 0.8, (row) => row.Vehicle_No],
+          ["Driver Name", 0.8, (row) => row.Driver_Name],
+          ["Driver Aadhaar", 0.8, (row) => row.Driver_Aadhaar],
+          ["Driver Mobile", 0.7, (row) => row.Driver_Mobile],
+          ["Driver License", 0.8, (row) => row.Driver_License],
+          ["Helper Name", 0.8, (row) => row.Helper_Name],
+          ["Contractor Name", 1, (row) => row.Contractor_Name],
+          ["Contractor Aadhaar", 0.8, (row) => row.Contractor_Aadhaar],
+          ["Contractor Mobile", 0.75, (row) => row.Contractor_Mobile],
+          ["Time IN", 0.5, (row) => formatMaterialReportTime(row.Time_IN)],
+          ["Time OUT", 0.5, (row) => formatMaterialReportTime(row.Time_OUT)],
+          ["Security Name", 0.85, (row) => row.Security_Name],
+          ["Signature of Security", 0.75, () => ""],
+          ["Officer Name", 0.85, (row) => row.Officer_Name],
+          ["Signature of Officer", 0.75, (row) => (isMaterialRecordApproved(row) ? "Already Approved Online \n signature not required" : "")],
+          ["Approval Status", 0.85, (row) => (isMaterialRecordApproved(row) ? row.Approval_Status : "")],
+          ["Remarks Inward", 0.85, (row) => row.Inward_Remarks],
+          ["Remarks Outward", 0.85, (row) => row.Remarks],
+        ]
+      : [
+    ["SL No", 0.45, (row, index) => index + 1],
+    ["Date Entry", 0.75, (row) => formatMaterialReportDate(row.Date_Entry)],
+    ["Vehicle No", 0.85, (row) => row.Vehicle_No],
+    ["From", 0.65, (row) => row.From],
+    ["To", 0.65, (row) => row.To],
+    ["Contractor Name", 1.15, (row) => row.Contractor_Name],
+    ["Materials", 1.15, (row) => [row.Materials, row.Content].filter(Boolean).join(" - ")],
+    ["Quantity", 0.65, (row) => row.Quantity],
+    ["Person responsible", 1, (row) => row.Person_responsible],
+    ["Challan No", 0.65, (row) => row.Challan_No],
+    ["Time IN", 0.5, (row) => formatMaterialReportTime(row.Time_IN)],
+    ["Time OUT", 0.5, (row) => formatMaterialReportTime(row.Time_OUT)],
+    ["Gate Pass No", 0.65, (row) => row.Gate_Pass_No ?? row["Gate Pass No"]],
+          ["Security Name", 0.85, (row) => row.Security_Name],
+          ["Signature of Security", 0.75, () => ""],
+          ["Officer Name", 0.85, (row) => row.Officer_Name],
+          ["Signature of Officer", 0.75, (row) => (isMaterialRecordApproved(row) ? "Already Approved Online. \n Signature is not required" : "")],
+          ["Approval Status", 0.85, (row) => (isMaterialRecordApproved(row) ? row.Approval_Status : "")],
+    ["Remarks", 1, (row) => row.Remarks],
+  ];
+  const totalWeight = columns.reduce((sum, [, weight]) => sum + weight, 0);
+  const headerFontSize = 7;
+  doc.font("Helvetica-Bold").fontSize(headerFontSize);
+  const headerHeight = Math.max(
+    22,
+    ...columns.map(([label, weight]) =>
+      doc.heightOfString(String(label), {
+        width: (width * weight) / totalWeight - 4,
+        align: "center",
+      }) + 4,
+    ),
+  );
+  const rowPadding = 3;
+  let y;
+
+  const drawHeader = () => {
+    const headerY = doc.page.margins.top;
+    doc.save();
+    doc.rect(left, headerY, width, 50).fillAndStroke("#00e4ed", "#111111");
+    if (fs.existsSync(logoPath)) {
+      doc.image(logoPath, left + 7, headerY + 6, {
+        fit: [38, 38],
+        align: "center",
+        valign: "center",
+      });
+    }
+    doc.fillColor("#111111")
+      .font("Helvetica-Bold")
+      .fontSize(11)
+      .text(title, left + 48, headerY + 12, {
+        width: width - 56,
+        align: "center",
+        lineBreak: false,
+      });
+    doc.font("Helvetica")
+      .fontSize(7)
+      .text(`From ${formatMaterialReportDate(fromDate)} to ${formatMaterialReportDate(toDate)}`, left + 48, headerY + 30, {
+        width: width - 56,
+        align: "center",
+        lineBreak: false,
+      });
+    doc.restore();
+
+    y = headerY + 50;
+    let x = left;
+    columns.forEach(([label, weight]) => {
+      const cellWidth = (width * weight) / totalWeight;
+      doc.save();
+      doc.rect(x, y, cellWidth, headerHeight).fill("#fff200");
+      doc.restore();
+      drawReportCell(doc, label, x, y, cellWidth, headerHeight, {
+        bold: true,
+        fontSize: headerFontSize,
+        align: "center",
+        padding: 2,
+        wrap: true,
+      });
+      x += cellWidth;
+    });
+    y += headerHeight;
+  };
+
+  drawHeader();
+  rows.forEach((row, index) => {
+    const values = columns.map(([, , getValue]) => String(getValue(row, index) ?? ""));
+    const rowFontSize = 6.5;
+    doc.font("Helvetica").fontSize(rowFontSize);
+    const rowHeight = Math.max(
+      28,
+      ...columns.map(([, weight], valueIndex) =>
+        doc.heightOfString(values[valueIndex], {
+          width: (width * weight) / totalWeight - rowPadding * 2,
+          align: "center",
+        }) + rowPadding * 2,
+      ),
+    );
+    if (y + rowHeight > doc.page.height - doc.page.margins.bottom) {
+      doc.addPage();
+      drawHeader();
+    }
+    let x = left;
+    columns.forEach(([, weight], valueIndex) => {
+      const cellWidth = (width * weight) / totalWeight;
+      drawReportCell(doc, values[valueIndex], x, y, cellWidth, rowHeight, {
+        fontSize: rowFontSize,
+        align: "center",
+        padding: rowPadding,
+        wrap: true,
+      });
+      x += cellWidth;
+    });
+    y += rowHeight;
+  });
+
+  const pageRange = doc.bufferedPageRange();
+  for (let pageIndex = pageRange.start; pageIndex < pageRange.start + pageRange.count; pageIndex += 1) {
+    doc.switchToPage(pageIndex);
+    doc.font("Helvetica").fontSize(7).fillColor("#111111").text(
+      `Page ${pageIndex + 1} of ${pageRange.count}`,
+      left,
+      doc.page.height - doc.page.margins.bottom - 12,
+      { width, align: "center", lineBreak: false },
+    );
+  }
+  return new Promise((resolve, reject) => {
+    doc.on("error", reject);
+    doc.on("end", () => resolve(Buffer.concat(buffers)));
+    doc.end();
+  });
+}
+
 // APP_BASE_URL must be set in the environment where server.js itself runs (not the Amplify frontend build config),
 // since REACT_APP_ prefixed vars are only injected into the React bundle at build time and are never visible here.
 const labourWorkflowBaseUrl = (process.env.APP_BASE_URL || "http://localhost:3001").replace(/\/$/, "");
@@ -2259,11 +2765,1976 @@ async function sendLabourWorkflowEmail(officerEmail, requestToken, rows) {
   const first = rows[0] || {};
   
   await transporter.sendMail({
-    from: '"IOCL_Utility_App" <ioclcbe4149@gmail.com>',
+    from: '"IOCL_Utility_App" <no-reply>',
     to: officerEmail,
     subject: `Action required: Labour pass request for ${first.CONTRACTOR || "contractor"}`,
     html: `<div style="font-family:Aptos;font-size:14px;max-width:640px;margin:auto;padding:28px;border:1px solid #d9e2ec;border-radius:10px;color:#1f2937"><h2 style="color:#0b5cab;margin:0 0 8px">Worker Entry Approval</h2><p>A request for <strong>${rows.length} worker${rows.length === 1 ? "" : "s"}</strong> is waiting for your review.</p><p><strong>Contractor:</strong> ${first.CONTRACTOR || ""}<br><br><strong>Worker${rows.length === 1 ? "" : "s"}:</strong> ${rows.map((row) => row.LABOUR_NAME || row.labourName || "").join(", ")}<br><br><strong>Purpose:</strong> ${first.PURPOSE || ""}<br><br><strong>Time In:</strong> ${first.TIME_IN || ""}</p><p style="text-align:center;margin:28px 0"><a href="${applicationLink}" style="background:#0b5cab;color:white;padding:13px 22px;text-decoration:none;border-radius:5px;font-weight:bold">Review and approve</a></p></div>`,  });
 }
+
+const materialRequestTypes = {
+    ioc_incoming: {
+      table: "Material_Iocl_Incoming",
+      register: "Material_Inward",
+      direction: "IN",
+      materialType: "IOCL",
+      incoming: true,
+      returnable: false,
+    },
+    contractor_incoming: {
+      table: "Material_Contractor_Incoming",
+      register: "Material_Inward",
+      direction: "IN",
+      materialType: "Contractor",
+      incoming: true,
+      returnable: false,
+    },
+    ioc_returnable: {
+      table: "Material_Iocl_Return",
+      register: "Material_Outward",
+      direction: "OUT",
+      materialType: "IOCL",
+      incoming: false,
+      returnable: true,
+    },
+    ioc_non_return: {
+      table: "Material_Iocl_NonReturn",
+      register: "Material_Outward",
+      direction: "OUT",
+      materialType: "IOCL",
+      incoming: false,
+      returnable: false,
+    },
+    contractor_returnable: {
+      table: "Material_Contractor_Return",
+      register: "Material_Outward",
+      direction: "OUT",
+      materialType: "Contractor",
+      incoming: false,
+      returnable: true,
+    },
+    contractor_non_return: {
+      table: "Material_Contractor_NonReturn",
+      register: "Material_Outward",
+      direction: "OUT",
+      materialType: "Contractor",
+      incoming: false,
+      returnable: false,
+    },
+    inward: {
+      table: null,
+      register: "Material_Inward",
+      direction: "IN",
+      materialType: "",
+      incoming: false,
+      returnable: false,
+    },
+    outward: {
+      table: null,
+      register: "Material_Outward",
+      direction: "OUT",
+      materialType: "",
+      incoming: false,
+      returnable: false,
+    },
+};
+const materialTableNames = new Set([
+    ...Object.values(materialRequestTypes).flatMap(({ table, register }) => [
+      table,
+      register,
+    ]),
+    "Material_Entry_Form",
+]);
+const returnableMaterialTables = new Set([
+  "Material_Iocl_Return",
+  "Material_Contractor_Return",
+]);
+const materialColumnAliases = {
+    Outward_No: ["Outward_No", "Outward No"],
+    Outward_Date: ["Outward_Date", "Outward Date"],
+    Outward_Time: ["Outward_Time", "Outward Time"],
+    Gate_Pass_No: ["Gate_Pass_No", "Gate Pass No", "GatePassNo"],
+};
+
+function resolveMaterialColumn(columns, column) {
+    const candidates = materialColumnAliases[column] || [column];
+    return candidates.find((candidate) =>
+      columns.has(candidate.toUpperCase()),
+    );
+}
+
+function parseMaterialDate(value) {
+    const match = String(value || "").match(/^(\d{2})-(\d{2})-(\d{4})$/);
+    if (!match) return null;
+    const [, day, month, year] = match;
+    const parsed = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+    if (
+      parsed.getUTCFullYear() !== Number(year) ||
+      parsed.getUTCMonth() !== Number(month) - 1 ||
+      parsed.getUTCDate() !== Number(day)
+    ) {
+      return null;
+    }
+    return parsed;
+}
+
+function parseMaterialEntryDate(value) {
+    const text = String(value || "").trim();
+    const isoDate = text.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!isoDate) return parseMaterialDate(text);
+    const [, year, month, day] = isoDate;
+    return parseMaterialDate(`${day}-${month}-${year}`);
+}
+
+function materialApprovalSecret() {
+    const secret = process.env.MATERIAL_APPROVAL_SECRET || process.env.AZURE_SQL_PASSWORD;
+    if (!secret) throw new Error("MATERIAL_APPROVAL_SECRET is not configured.");
+    return secret;
+}
+
+function createMaterialApprovalToken(claims) {
+    const encodedClaims = Buffer.from(JSON.stringify(claims)).toString("base64url");
+    const signature = crypto
+      .createHmac("sha256", materialApprovalSecret())
+      .update(encodedClaims)
+      .digest("base64url");
+    return `${encodedClaims}.${signature}`;
+}
+
+function readMaterialApprovalToken(token) {
+    const [encodedClaims, signature, extra] = String(token || "").split(".");
+    if (!encodedClaims || !signature || extra) return null;
+    const expectedSignature = crypto
+      .createHmac("sha256", materialApprovalSecret())
+      .update(encodedClaims)
+      .digest();
+    const providedSignature = Buffer.from(signature, "base64url");
+    if (
+      expectedSignature.length !== providedSignature.length ||
+      !crypto.timingSafeEqual(expectedSignature, providedSignature)
+    ) {
+      return null;
+    }
+    let claims;
+    try {
+      claims = JSON.parse(Buffer.from(encodedClaims, "base64url").toString("utf8"));
+    } catch {
+      return null;
+    }
+    if (
+      !claims ||
+      !Array.isArray(claims.targets) ||
+      claims.targets.length < 1 ||
+      claims.targets.length > 2 ||
+      !claims.targets.every(
+        (target) =>
+          target &&
+          materialTableNames.has(target.table) &&
+          Number.isInteger(target.id) &&
+          target.id > 0,
+      ) ||
+      !claims.locationCode ||
+      !isValidEmail(claims.officerEmail) ||
+      (claims.returnedOutward &&
+        (!returnableMaterialTables.has(claims.returnedOutward.table) ||
+          !Number.isInteger(claims.returnedOutward.id) ||
+          claims.returnedOutward.id <= 0 ||
+          !claims.targets.some((target) => target.table === "Material_Inward"))) ||
+      (claims.vehicleOutward &&
+        (!Number.isInteger(claims.vehicleOutward.inwardId) ||
+          claims.vehicleOutward.inwardId <= 0 ||
+          !claims.targets.some((target) => target.table === "Material_Outward")))
+    ) {
+      return null;
+    }
+    return claims;
+}
+
+async function getMaterialTableColumns(transaction, tableName) {
+    const request = new sql.Request(transaction);
+    request.input("tableName", sql.NVarChar(128), tableName);
+    const result = await request.query(`
+      SELECT COLUMN_NAME
+      FROM INFORMATION_SCHEMA.COLUMNS
+      WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = @tableName
+    `);
+    return new Set(
+      (result.recordset || []).map((column) => String(column.COLUMN_NAME).toUpperCase()),
+    );
+}
+
+async function getNextMaterialGatePassNo(transaction, registerTable) {
+    const columns = await getMaterialTableColumns(transaction, registerTable);
+    const gatePassColumn = resolveMaterialColumn(columns, "Gate_Pass_No");
+    if (!gatePassColumn) {
+      throw new Error(
+        `The database table dbo.${registerTable} is missing the Gate_Pass_No column.`,
+      );
+    }
+
+    const lockRequest = new sql.Request(transaction);
+    lockRequest.input(
+      "resource",
+      sql.NVarChar(255),
+      `MaterialGatePass:${registerTable}`,
+    );
+    const lockResult = await lockRequest.query(`
+      DECLARE @lockResult INT;
+      EXEC @lockResult = sys.sp_getapplock
+        @Resource = @resource,
+        @LockMode = 'Exclusive',
+        @LockOwner = 'Transaction',
+        @LockTimeout = 10000;
+      SELECT @lockResult AS lockResult;
+    `);
+    if (lockResult.recordset?.[0]?.lockResult < 0) {
+      throw new Error(
+        `Could not reserve the next gate pass number for dbo.${registerTable}.`,
+      );
+    }
+
+    const result = await new sql.Request(transaction).query(`
+      SELECT
+        ISNULL(MAX(TRY_CONVERT(INT, [${gatePassColumn}])), 0) + 1 AS nextGatePassNo,
+        COUNT(CASE
+          WHEN [${gatePassColumn}] IS NOT NULL
+            AND TRY_CONVERT(INT, [${gatePassColumn}]) IS NULL
+          THEN 1
+        END) AS invalidGatePassCount
+      FROM dbo.[${registerTable}]
+    `);
+    const row = result.recordset?.[0];
+    if (row?.invalidGatePassCount > 0) {
+      throw new Error(
+        `The gate pass numbers in dbo.${registerTable} contain non-numeric values.`,
+      );
+    }
+    const nextGatePassNo = Number(row?.nextGatePassNo);
+    if (!Number.isSafeInteger(nextGatePassNo) || nextGatePassNo < 1) {
+      throw new Error(`Could not calculate the next gate pass number.`);
+    }
+    return nextGatePassNo;
+}
+
+async function insertMaterialRecord(transaction, tableName, values, requiredColumns) {
+    const columns = await getMaterialTableColumns(transaction, tableName);
+    if (!columns.size) {
+      throw new Error(`The database table dbo.${tableName} does not exist.`);
+    }
+    const missingColumns = requiredColumns.filter(
+      (column) => !resolveMaterialColumn(columns, column),
+    );
+    if (missingColumns.length) {
+      throw new Error(
+        `The database table dbo.${tableName} is missing required columns: ${missingColumns.join(", ")}.`,
+      );
+    }
+
+    const availableValues = Object.entries(values)
+      .map(([column, value]) => ({
+        column: resolveMaterialColumn(columns, column),
+        value,
+      }))
+      .filter((entry) => entry.column);
+    const request = new sql.Request(transaction);
+    const placeholders = availableValues.map(({ column, value }, index) => {
+      const parameter = `materialValue${index}`;
+      const normalizedColumn = column.replace(/\s+/g, "_");
+      const type =
+        normalizedColumn === "Inward_Date"
+          ? sql.Date
+          : normalizedColumn === "Date_Entry" ||
+              normalizedColumn === "Outward_Date" ||
+              normalizedColumn === "CREATED_AT"
+            ? sql.DateTime2
+            : ["Gate_Pass_No", "GatePassNo"].includes(normalizedColumn)
+              ? sql.Int
+              : sql.NVarChar(sql.MAX);
+      request.input(parameter, type, value);
+      return `@${parameter}`;
+    });
+    const columnSql = availableValues.map(({ column }) => `[${column}]`).join(", ");
+    const result = await request.query(`
+      INSERT INTO dbo.[${tableName}] (${columnSql})
+      OUTPUT INSERTED.[ID] AS ID
+      VALUES (${placeholders.join(", ")})
+    `);
+    const insertedId = result.recordset?.[0]?.ID;
+    if (!Number.isInteger(insertedId)) {
+      throw new Error(`Could not read the generated ID from dbo.${tableName}.`);
+    }
+    return insertedId;
+}
+
+function escapeMaterialHtml(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+}
+
+async function sendMaterialApprovalEmail(officerEmail, token, details) {
+    const applicationLink = `${labourWorkflowBaseUrl}/approve-material/${token}`;
+    const fields = [
+      ["Type of request", details.Type_Of_Request],
+      ["Location", details.Location_Code],
+      ["Entry date", details.Date_Entry ? details.Date_Entry.toLocaleDateString("en-GB").replace(/\//g, "-") : details.Date_Entry],
+      ["Time", details.Time],
+      ["From", details.From],
+      ["To", details.To],
+      ["Approving officer", details.Officer_Name],
+      ["Contractor", details.Contractor_Name],
+      ["Contractor mobile", details.Contractor_Mobile],
+      ["Contractor Aadhaar", details.Contractor_Aadhaar],
+      ["Material", details.Materials],
+      ["Content", details.Content],
+      ["Purpose", details.Purpose],
+      ["Remarks", details.Remarks],
+      ["Quantity", details.Quantity],
+      ["Responsible person", details.Person_responsible],
+      ["Challan No", details.Challan_No],
+      ["Gate pass No", details.Gate_Pass_No],
+      ["Vehicle No", details.Vehicle_No],
+      ["By Person or By vehicle", details.Person_OR_Vehicle],
+      ["Driver", details.Driver_Name],
+      ["Driver mobile", details.Driver_Mobile],
+      ["Driver Aadhaar", details.Driver_Aadhaar],
+      ["Driver license", details.Driver_License],
+      ["Helper", details.Helper_Name],
+      ["Security", details.Security_Name],
+      ["Time in", details.Time_IN],
+      ["Time out", details.Time_OUT],
+      ["Returnable outward No", details.Outward_No],
+      ["Returnable outward date", details.Outward_Date ? details.Outward_Date.toLocaleDateString("en-GB").replace(/\//g, "-") : details.Outward_Date],
+      ["Returnable outward time", details.Outward_Time],
+      ["Approval status", "Pending"],
+      ["Completion status", details.Completion_Status],
+    ].filter(([, value]) => value !== null && value !== undefined && value !== "");
+    const detailsHtml = fields
+      .map(
+        ([label, value]) =>
+          `<tr><th style="text-align:left;padding:7px;border:1px solid #d9e2ec">${escapeMaterialHtml(label)}</th><td style="padding:7px;border:1px solid #d9e2ec">${escapeMaterialHtml(value)}</td></tr>`,
+      )
+      .join("");
+    const detailsText = fields.map(([label, value]) => `${label}: ${value}`).join("\n");
+    await transporter.sendMail({
+      from: '"IOCL_Utility_App" <no-reply>',
+      to: officerEmail,
+      subject: `Action required: Material ${details.direction || details.Type_Of_Request || "IN/OUT"} request`,
+      text: `A material request is waiting for your approval.\n\n${detailsText}\n\nReview and approve: ${applicationLink}`,
+      html: `<div style="font-family:Arial,sans-serif;font-size:14px;max-width:720px;margin:auto;padding:28px;border:1px solid #d9e2ec;border-radius:10px;color:#1f2937"><h2 style="color:#0b5cab">Material Request Approval</h2><p>A material request is waiting for your review. Approval status: <strong>Pending</strong>.</p><table style="border-collapse:collapse;width:100%">${detailsHtml}</table><p style="text-align:center;margin:28px 0"><a href="${applicationLink}" style="background:#0b5cab;color:white;padding:13px 22px;text-decoration:none;border-radius:5px;font-weight:bold">Review and approve</a></p></div>`,
+    });
+}
+
+app.get("/api/material-returns", async (req, res) => {
+    let pool;
+    try {
+      const locationCode = String(req.query.locationCode || "").trim();
+      const sourceType = String(req.query.sourceType || "").trim();
+      const config = materialRequestTypes[sourceType];
+      if (!locationCode || !config?.incoming) {
+        return res.status(400).json({
+          message: "A valid location and incoming material type are required.",
+        });
+      }
+
+      pool = await new sql.ConnectionPool(getSqlConfig()).connect();
+      const request = pool.request();
+      request.input("locationCode", sql.NVarChar(100), locationCode);
+      const returnTable =
+        config.materialType === "IOCL"
+          ? "Material_Iocl_Return"
+          : "Material_Contractor_Return";
+      const result = await request.query(`
+        SELECT *
+        FROM dbo.[${returnTable}]
+        WHERE Location_Code = @locationCode
+          AND UPPER(LTRIM(RTRIM(Approval_Status))) = 'APPROVED'
+          AND UPPER(LTRIM(RTRIM(ISNULL(Return_Status, 'PENDING')))) <> 'RETURNED'
+        ORDER BY ID DESC
+      `);
+      return res.json({
+        rows: (result.recordset || []).map((row) => ({
+          outwardNo: row.ID,
+          dateEntry: row.Date_Entry
+            ? new Date(row.Date_Entry).toLocaleDateString("en-GB")
+            : "",
+          contractorName: row.Contractor_Name || "",
+          materials: row.Materials || "",
+          formValues: {
+            fromLocation: row["From"] || "",
+            toLocation: row["To"] || "",
+            contractorName: row.Contractor_Name || "",
+            contractorMobile: row.Contractor_Mobile || "",
+            contractorAadhaar: row.Contractor_Aadhaar || "",
+            contractorPerson: row.Person_responsible || "",
+            securityName: row.Security_Name || "",
+            material: row.Materials || "",
+            content: row.Content || "",
+            purpose: row.Purpose || "",
+            remarks: row.Remarks || "",
+            vehicleNo: row.Vehicle_No || "",
+            driverName: row.Driver_Name || "",
+            helperName: row.Helper_Name || "",
+            driverMobile: row.Driver_Mobile || "",
+            driverAadhaar: row.Driver_Aadhaar || "",
+            driverLicense: row.Driver_License || "",
+            quantity: row.Quantity || "",
+            challanNo: row.Challan_No || "",
+            personOrVehicle: row.Person_OR_Vehicle || "",
+          },
+        })),
+      });
+    } catch (error) {
+      console.error("Material returnable list request failed:", error);
+      return res.status(500).json({ message: error.message });
+    } finally {
+      if (pool) await pool.close();
+    }
+});
+
+app.get("/api/material-pending-tt-outward", async (req, res) => {
+    let pool;
+    try {
+      const locationCode = String(req.query.locationCode || "").trim();
+      if (!locationCode) {
+        return res.status(400).json({
+          message: "A valid location is required to load pending vehicle entries.",
+        });
+      }
+
+      pool = await new sql.ConnectionPool(getSqlConfig()).connect();
+      const inwardColumns = await getMaterialTableColumns(
+        pool,
+        "Material_Inward",
+      );
+      const outwardNoColumn = resolveMaterialColumn(
+        inwardColumns,
+        "Outward_No",
+      );
+      if (!outwardNoColumn) {
+        throw new Error(
+          "The Material_Inward table is missing the Outward_No column.",
+        );
+      }
+
+      const request = pool.request();
+      request.input("locationCode", sql.NVarChar(100), locationCode);
+      const result = await request.query(`
+        SELECT *
+        FROM dbo.Material_Inward
+        WHERE Location_Code = @locationCode
+          AND [${outwardNoColumn}] IS NULL
+          AND UPPER(LTRIM(RTRIM(Type))) = 'VEHICLE'
+          AND UPPER(LTRIM(RTRIM(Approval_Status))) = 'APPROVED'
+        ORDER BY ID DESC
+      `);
+
+      return res.json({
+        rows: (result.recordset || []).map((row) => ({
+          inwardNo: row.ID,
+          dateEntry: row.Date_Entry
+            ? new Date(row.Date_Entry).toLocaleDateString("en-GB")
+            : "",
+          Vehicle_No: row.Vehicle_No || "",
+          contractorName: row.Contractor_Name || "",
+          purpose: row.Purpose || "",
+          formValues: {
+            fromLocation: row["From"] || "",
+            toLocation: row["To"] || "",
+            contractorName: row.Contractor_Name || "",
+            contractorMobile: row.Contractor_Mobile || "",
+            contractorAadhaar: row.Contractor_Aadhaar || "",
+            contractorPerson: row.Person_responsible || "",
+            material: row.Materials || "",
+            content: row.Content || "",
+            purpose: row.Purpose || "",
+            remarks: row.Remarks || "",
+            vehicleNo: row.Vehicle_No || "",
+            driverName: row.Driver_Name || "",
+            helperName: row.Helper_Name || "",
+            driverMobile: row.Driver_Mobile || "",
+            driverAadhaar: row.Driver_Aadhaar || "",
+            driverLicense: row.Driver_License || "",
+            quantity: row.Quantity || "",
+            challanNo: row.Challan_No || "",
+          },
+        })),
+      });
+    } catch (error) {
+      console.error("Pending vehicle outward list request failed:", error);
+      return res.status(500).json({ message: error.message });
+    } finally {
+      if (pool) await pool.close();
+    }
+});
+
+app.get("/api/material-register", async (req, res) => {
+    let pool;
+    try {
+      const locationCode = String(req.query.locationCode || "").trim();
+      const sourceType = String(req.query.sourceType || "").trim();
+      const sourceTitle = String(req.query.sourceTitle || "").trim();
+      const view = String(req.query.view || "").trim();
+      const format = String(req.query.format || "").trim().toLowerCase();
+      const config = materialRequestTypes[sourceType];    
+      if (!locationCode || !config || !["details", "not-returned"].includes(view)) {
+        return res.status(400).json({
+          message: "A valid location, material type, and register view are required.",
+        });
+      }
+      if (format && format !== "pdf") {
+        return res.status(400).json({ message: "A valid register format is required." });
+      }
+      if (format === "pdf" && view !== "details") {
+        return res.status(400).json({
+          message: "Print the register using a selected From and To date range.",
+        });
+      }
+      if (view === "not-returned" && !config.returnable) {
+        return res.status(400).json({
+          message: "The selected material type does not have returnable records.",
+        });
+      }
+
+      let fromDate;
+      let toDate;
+      if (view === "details") {
+        fromDate = parseMaterialDate(req.query.fromDate);
+        toDate = parseMaterialDate(req.query.toDate);
+        if (!fromDate || !toDate || fromDate > toDate) {
+          return res.status(400).json({
+            message: "Select a valid From and To date range.",
+          });
+        }
+      }
+
+      const tableName =
+        view === "not-returned"
+          ? config.table
+          : config.table || config.register;
+      if (!tableName || !materialTableNames.has(tableName)) {
+        return res.status(400).json({
+          message: "The selected material type has no register table.",
+        });
+      }
+      pool = await new sql.ConnectionPool(getSqlConfig()).connect();
+      const request = pool.request();
+      request.input("locationCode", sql.NVarChar(100), locationCode);
+      const isEmptyVehicleRegister = sourceType === "outward";
+      const registerAlias = isEmptyVehicleRegister
+        ? "outward"
+        : "registerRecord";
+      let query = isEmptyVehicleRegister
+        ? `
+          SELECT outward.*, inward.Remarks AS Inward_Remarks
+          FROM dbo.Material_Outward AS outward
+          LEFT JOIN dbo.Material_Inward AS inward
+            ON inward.ID = TRY_CONVERT(INT, outward.Inward_No)
+            AND inward.Location_Code = outward.Location_Code
+          WHERE outward.Location_Code = @locationCode
+        `
+        : `
+          SELECT registerRecord.*
+          FROM dbo.[${tableName}] AS registerRecord
+          WHERE registerRecord.Location_Code = @locationCode
+        `;
+      if (isEmptyVehicleRegister) {
+        query += `
+          AND UPPER(LTRIM(RTRIM(outward.Type))) = 'VEHICLE'
+        `;
+      }
+      if (view === "not-returned") {
+        query += `
+          AND UPPER(LTRIM(RTRIM(ISNULL(${registerAlias}.Return_Status, 'PENDING')))) <> 'RETURNED'
+        `;
+      } else {
+        request.input("fromDate", sql.Date, fromDate);
+        request.input("toDate", sql.Date, toDate);
+        query += `
+          AND ${registerAlias}.Date_Entry >= @fromDate
+          AND ${registerAlias}.Date_Entry < DATEADD(day, 1, @toDate)
+        `;
+      }
+      query += ` ORDER BY ${registerAlias}.Date_Entry DESC, ${registerAlias}.ID DESC`;      
+      const result = await request.query(query);
+      if (format === "pdf") {
+        const rows = result.recordset || [];
+        if (!rows.length) {
+          return res.status(404).json({
+            message: "No register records found for the selected date range.",
+          });
+        }
+        const pdf = await createMaterialRegisterReport(
+          rows,
+          sourceType,
+          sourceTitle,
+          config,
+          fromDate,
+          toDate,
+        );
+        res.setHeader("Content-Type", "application/pdf");
+        res.setHeader(
+          "Content-Disposition",
+          `inline; filename="${isEmptyVehicleRegister ? "empty-vehicle-register" : `material-register-${sourceType}`}.pdf"`,
+        );
+        return res.send(pdf);
+      }
+      return res.json({
+        rows: (result.recordset || []).map((row, index) => ({
+          ID: row.ID,
+          "SL No": index + 1,
+          Date: row.Date_Entry
+            ? new Date(row.Date_Entry).toLocaleDateString("en-GB")
+            : "",
+          From: row["From"] || "",
+          To: row["To"] || "",
+          Contractor: row.Contractor_Name || "",
+          Person: row.Person_responsible || "",
+          Material: row.Materials || "",
+          Quantity: row.Quantity || "",
+          "Gate Pass No": row.Gate_Pass_No || row["Gate Pass No"] || "",
+          "Vehicle No": row.Vehicle_No || "",
+          "Return Status": row.Return_Status || "Pending",
+          "Approval Status": row.Approval_Status
+        })),
+      });
+    } catch (error) {
+      console.error("Material register query failed:", error);
+      return res.status(500).json({ message: error.message });
+    } finally {
+      if (pool) await pool.close();
+    }
+});
+
+async function handleMaterialGatepassPrint(req, res) {
+  let pool;
+  try {
+    const payload = req.method === "GET" ? req.query : req.body || {};
+    const locationCode = String(payload.locationCode || "").trim();
+    const sourceType = String(payload.sourceType || "").trim();
+    const rawIds = req.method === "GET" ? [payload.id] : payload.ids;
+    const config = materialRequestTypes[sourceType];
+    const tableName = config?.table || config?.register;
+    if (
+      !locationCode ||
+      !config ||
+      !Array.isArray(rawIds) ||
+      rawIds.length === 0 ||
+      rawIds.some(
+        (id) =>
+          !Number.isInteger(Number(id)) ||
+          Number(id) <= 0 ||
+          Number(id) > 2147483647,
+      ) ||
+      !tableName ||
+      !materialTableNames.has(tableName)
+    ) {
+      return res.status(400).json({
+        message: "A valid location, material type, and register row selection are required.",
+      });
+    }
+
+    const ids = [...new Set(rawIds.map(Number))];
+    pool = await new sql.ConnectionPool(getSqlConfig()).connect();
+    const rowsById = new Map();
+
+    for (let offset = 0; offset < ids.length; offset += 1000) {
+      const batch = ids.slice(offset, offset + 1000);
+      const request = pool.request();
+      request.input("locationCode", sql.NVarChar(100), locationCode);
+      const idParameters = batch.map((id, index) => {
+        const parameter = `gatePassId${index}`;
+        request.input(parameter, sql.Int, id);
+        return `@${parameter}`;
+      });
+      const result = await request.query(`
+        SELECT material.*,
+          (
+            SELECT TOP 1 DESIGNATION
+            FROM dbo.OfficerCredentials
+            WHERE LOCATION_CODE = material.Location_Code
+              AND UPPER(LTRIM(RTRIM(OFFICER_NAME))) =
+                UPPER(LTRIM(RTRIM(material.Officer_Name)))
+          ) AS Officer_Designation_For_Print
+        FROM dbo.[${tableName}] AS material
+        WHERE material.ID IN (${idParameters.join(", ")})
+          AND material.Location_Code = @locationCode
+      `);
+      (result.recordset || []).forEach((row) =>
+        rowsById.set(Number(row.ID), row),
+      );
+    }
+
+    const rows = ids.map((id) => rowsById.get(id)).filter(Boolean);
+
+    if (rows.length !== ids.length) {
+      return res.status(409).json({
+        message: "One or more selected gate passes are no longer available.",
+      });
+    }
+
+    const pdf = await createMaterialGatepassReport(rows, config);
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader(
+      "Content-Disposition",
+      `inline; filename="material-gatepasses-${sourceType}.pdf"`,
+    );
+    return res.send(pdf);
+  } catch (error) {
+    console.error("Material gate-pass report failed:", error);
+    return res.status(500).json({ message: error.message });
+  } finally {
+    if (pool) await pool.close();
+  }
+}
+
+app.get("/api/material-gatepass/print", handleMaterialGatepassPrint);
+app.post("/api/material-gatepass/print", handleMaterialGatepassPrint);
+
+app.get("/api/material-entry-form/pending", async (req, res) => {
+    let pool;
+    try {
+      const locationCode = String(req.query.locationCode || "").trim();
+      if (!locationCode || locationCode.length > 50) {
+        return res.status(400).json({
+          message: "A valid location code is required to import pending entries.",
+        });
+      }
+
+      pool = await new sql.ConnectionPool(getSqlConfig()).connect();
+      const request = pool.request();
+      request.input("locationCode", sql.NVarChar(50), locationCode);
+      const result = await request.query(`
+        SELECT
+        *
+        FROM dbo.Material_Entry_Form
+        WHERE Location_Code = @locationCode
+          AND UPPER(LTRIM(RTRIM(Completion_Status))) = 'PENDING'
+        ORDER BY CREATED_AT DESC, ID DESC
+      `);
+
+      const formatTime = (value) => {
+        if (!value) return "";
+        const text = value instanceof Date ? value.toISOString() : String(value);
+        const match = text.match(/(?:^|T)(\d{2}:\d{2})(?::(\d{2}))?/);
+        return match ? `${match[1]}:${match[2] || "00"}` : "";
+      };
+      const formatDate = (value) =>
+        value
+          ? new Date(value).toLocaleDateString("en-GB").replace(/\//g, "-")
+          : "";
+
+      return res.json({
+          rows: result.recordset
+      });
+    } catch (error) {
+      console.error("Pending material entry import failed:", error);
+      return res.status(500).json({ message: error.message });
+    } finally {
+      if (pool) await pool.close();
+    }
+});
+
+app.post("/api/material-entry-form", async (req, res) => {
+    const payload = req.body || {};
+    const locationCode = String(payload.locationCode || "").trim();
+    const requestType = String(payload.requestType || "").trim();
+    const dateEntry = parseMaterialEntryDate(payload.date);
+    const rawTime = String(payload.time || "").trim();
+    const time = /^\d{2}:\d{2}$/.test(rawTime) ? `${rawTime}:00` : rawTime;
+    const officerSelection = String(payload.officerName || "").trim();
+    const securitySelection = String(payload.securityName || "").trim();
+    const personOrVehicleInput = String(payload.personOrVehicle || "").trim();
+    const personOrVehicle = /^vehicle$/i.test(personOrVehicleInput)
+      ? "Vehicle"
+      : /^person$/i.test(personOrVehicleInput)
+        ? "Person"
+        : "";
+    const allowedRequestTypes = new Set([
+      "IOCL Incoming",
+      "IOCL Returnable",
+      "IOCL Non-Returnable",
+      "Contractor Incoming",
+      "Contractor Returnable",
+      "Contractor Non-Returnable",
+      "Inward",
+      "Outward",
+    ]);
+    const fieldLimits = {
+      fromLocation: 50,
+      toLocation: 50,
+      contractorName: 50,
+      personResponsible: 50,
+      materials: 200,
+      content: 200,
+      purpose: 200,
+      quantity: 50,
+    };
+    const requiredFieldMissing = Object.keys(fieldLimits).some(
+      (field) => !String(payload[field] || "").trim(),
+    );
+    const fieldTooLong = Object.entries(fieldLimits).some(
+      ([field, maxLength]) =>
+        String(payload[field] || "").trim().length > maxLength,
+    );
+    const contractorMobile = String(payload.contractorMobile || "").trim();
+    const contractorAadhaar = String(payload.contractorAadhaar || "").trim();
+    const driverMobile = String(payload.driverMobile || "").trim();
+    const driverAadhaar = String(payload.driverAadhaar || "").trim();
+    const optionalFields = [
+      ["remarks", 50],
+      ["vehicleNo", 50],
+      ["driverName", 50],
+      ["helperName", 50],
+      ["driverLicense", 50],
+      ["challanNo", 50],
+    ];
+    const optionalFieldTooLong = optionalFields.some(
+      ([field, maxLength]) =>
+        String(payload[field] || "").trim().length > maxLength,
+    );
+    if (
+      !locationCode ||
+      locationCode.length > 50 ||
+      !allowedRequestTypes.has(requestType) ||
+      !dateEntry ||
+      !/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(time) ||
+      !officerSelection ||
+      !securitySelection ||
+      !personOrVehicle ||
+      requiredFieldMissing ||
+      fieldTooLong ||
+      optionalFieldTooLong ||
+      !/^\d{10}$/.test(contractorMobile) ||
+      (contractorAadhaar && !/^\d{12}$/.test(contractorAadhaar)) ||
+      (driverMobile && !/^\d{10}$/.test(driverMobile)) ||
+      (driverAadhaar && !/^\d{12}$/.test(driverAadhaar))
+    ) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Check the required fields, field lengths, date/time, and mobile or Aadhaar number formats.",
+      });
+    }
+
+    let pool;
+    let transaction;
+    try {
+      pool = await new sql.ConnectionPool(getSqlConfig()).connect();
+      const selectedOfficer = officerSelection.match(/^(.*?)\s*\(([^()]*)\)$/);
+      const officerName = selectedOfficer
+        ? selectedOfficer[1].trim()
+        : officerSelection;
+      const officerRequest = pool.request();
+      officerRequest.input("locationCode", sql.NVarChar(100), locationCode);
+      officerRequest.input("officerName", sql.NVarChar(200), officerName);
+      let officerQuery = `
+        SELECT TOP 1 OFFICER_NAME, MAIL_ID
+        FROM dbo.OfficerCredentials
+        WHERE LOCATION_CODE = @locationCode
+          AND UPPER(LTRIM(RTRIM(OFFICER_NAME))) = UPPER(@officerName)
+          AND UPPER(LTRIM(RTRIM([ROLE]))) IN ('ADMIN', 'SUPER_ADMIN')
+          AND UPPER(ISNULL([STATUS], 'ACTIVE')) <> 'INACTIVE'
+      `;
+      if (selectedOfficer) {
+        officerRequest.input("officerEmpId", sql.NVarChar(30), selectedOfficer[2].trim());
+        officerQuery += " AND Emp_ID = @officerEmpId";
+      }
+      const officerResult = await officerRequest.query(officerQuery);
+      const officer = officerResult.recordset?.[0];
+      if (!officer || !isValidEmail(officer.MAIL_ID)) {
+        return res.status(400).json({
+          success: false,
+          message: "The selected officer has no valid active email for this location.",
+        });
+      }
+
+      const securityRequest = pool.request();
+      securityRequest.input("locationCode", sql.NVarChar(100), locationCode);
+      securityRequest.input("securityName", sql.NVarChar(200), securitySelection);
+      const securityResult = await securityRequest.query(`
+        SELECT TOP 1 OFFICER_NAME
+        FROM dbo.OfficerCredentials
+        WHERE LOCATION_CODE = @locationCode
+          AND UPPER(LTRIM(RTRIM(OFFICER_NAME))) = UPPER(@securityName)
+          AND UPPER(LTRIM(RTRIM([ROLE]))) = 'SECURITY'
+          AND UPPER(ISNULL([STATUS], 'ACTIVE')) <> 'INACTIVE'
+      `);
+      const security = securityResult.recordset?.[0];
+      if (!security) {
+        return res.status(400).json({
+          success: false,
+          message: "Select active security personnel for this location.",
+        });
+      }
+
+      const entryValues = {
+        Location_Code: locationCode,
+        Type_Of_Request: requestType,
+        From: String(payload.fromLocation).trim(),
+        To: String(payload.toLocation).trim(),
+        Date_Entry: dateEntry,
+        Time: time,
+        Officer_Name: officer.OFFICER_NAME,
+        Contractor_Name: String(payload.contractorName).trim(),
+        Contractor_Mobile: contractorMobile,
+        Contractor_Aadhaar: contractorAadhaar || null,
+        Person_responsible: String(payload.personResponsible).trim(),
+        Security_Name: security.OFFICER_NAME,
+        Materials: String(payload.materials).trim(),
+        Content: String(payload.content).trim(),
+        Purpose: String(payload.purpose).trim(),
+        Remarks: String(payload.remarks || "").trim() || null,
+        Vehicle_No: String(payload.vehicleNo || "").trim() || null,
+        Person_OR_Vehicle: personOrVehicle,
+        Driver_Name: String(payload.driverName || "").trim() || null,
+        Helper_Name: String(payload.helperName || "").trim() || null,
+        Driver_Aadhaar: driverAadhaar || null,
+        Driver_Mobile: driverMobile || null,
+        Driver_License: String(payload.driverLicense || "").trim() || null,
+        Quantity: String(payload.quantity).trim(),
+        Challan_No: String(payload.challanNo || "").trim() || null,
+        Approval_Status: "Pending",
+        Completion_Status: "Pending",
+      };
+      const requiredColumns = [
+        "Location_Code",
+        "Type_Of_Request",
+        "From",
+        "To",
+        "Date_Entry",
+        "Time",
+        "Officer_Name",
+        "Contractor_Name",
+        "Contractor_Mobile",
+        "Person_responsible",
+        "Security_Name",
+        "Materials",
+        "Content",
+        "Purpose",
+        "Person_OR_Vehicle",
+        "Quantity",
+        "Approval_Status",
+        "Completion_Status",
+      ];
+
+      transaction = new sql.Transaction(pool);
+      await transaction.begin();
+      try {
+        const requestId = await insertMaterialRecord(
+          transaction,
+          "Material_Entry_Form",
+          entryValues,
+          requiredColumns,
+        );
+        const approvalToken = createMaterialApprovalToken({
+          targets: [{ table: "Material_Entry_Form", id: requestId }],
+          locationCode,
+          officerEmail: String(officer.MAIL_ID).trim().toLowerCase(),
+          officerName: officer.OFFICER_NAME,
+        });
+        await sendMaterialApprovalEmail(
+          officer.MAIL_ID,
+          approvalToken,
+          { ...entryValues, direction: requestType },
+        );
+        await transaction.commit();
+        return res.status(201).json({
+          success: true,
+          message: "Material request submitted and sent to the approving officer.",
+          requestId,
+          approvalStatus: "Pending",
+          completionStatus: "Pending",
+        });
+      } catch (error) {
+        await transaction.rollback();
+        throw error;
+      }
+    } catch (error) {
+      console.error("Material entry form submission failed:", error);
+      return res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    } finally {
+      if (pool) await pool.close();
+    }
+});
+
+app.post("/api/upload-material", async (req, res) => {
+    const payload = req.body || {};
+    const config = materialRequestTypes[String(payload.materialType || "")];
+    const locationCode = String(payload.locationCode || "").trim();
+    const dateEntry = parseMaterialDate(payload.date);
+    const time = String(payload.time || "").trim();
+    const officerSelection = String(payload.issuerName || "").trim();
+    const hasMaterialEntryFormId =
+      payload.materialEntryFormId !== undefined &&
+      payload.materialEntryFormId !== null &&
+      String(payload.materialEntryFormId).trim() !== "";
+    const materialEntryFormId = hasMaterialEntryFormId
+      ? Number(payload.materialEntryFormId)
+      : null;
+    const autoApprove = materialEntryFormId !== null;
+    if (
+      !config ||
+      !locationCode ||
+      !dateEntry ||
+      !/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(time) ||
+      !officerSelection
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "A valid material type, location, date, time and officer are required.",
+      });
+    }
+    if (
+      hasMaterialEntryFormId &&
+      (!Number.isInteger(materialEntryFormId) || materialEntryFormId <= 0)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Select a valid source material request.",
+      });
+    }
+    const selectedInwardNo = String(payload.sourceInwardNo || "").trim();
+    let vehicleInwardId = null;
+    if (
+      config.register === "Material_Outward" &&
+      String(payload.type || "").trim().toLowerCase() === "vehicle" &&
+      !selectedInwardNo
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Select a pending vehicle inward for outward.",
+      });
+    }
+    if (selectedInwardNo) {
+      const parsedInwardId = Number(selectedInwardNo);
+      if (
+        config.register !== "Material_Outward" ||
+        String(payload.type || "").trim().toLowerCase() !== "vehicle" ||
+        !Number.isInteger(parsedInwardId) ||
+        parsedInwardId <= 0
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Select a valid pending vehicle inward for outward.",
+        });
+      }
+      vehicleInwardId = parsedInwardId;
+    }
+    if (
+      [
+        "fromLocation",
+        "toLocation",
+        "contractorName",
+        "contractorMobile",
+        "contractorAadhaar",
+        "contractorPerson",
+        "securityName",
+        "material",
+        "content",
+        "purpose",
+        "quantity",
+      ].some((field) => !String(payload[field] || "").trim())
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Complete all required material request fields.",
+      });
+    }
+
+    let pool;
+    let transaction;
+    try {
+      pool = await new sql.ConnectionPool(getSqlConfig()).connect();
+      const selectedOfficer = officerSelection.match(/^(.*?)\s*\(([^()]*)\)$/);
+      const officerName = selectedOfficer
+        ? selectedOfficer[1].trim()
+        : officerSelection;
+      const officerRequest = pool.request();
+      officerRequest.input("locationCode", sql.NVarChar(100), locationCode);
+      officerRequest.input("officerName", sql.NVarChar(200), officerName);
+      let officerQuery = `
+        SELECT TOP 1 OFFICER_NAME, MAIL_ID
+        FROM dbo.OfficerCredentials
+        WHERE LOCATION_CODE = @locationCode
+          AND UPPER(LTRIM(RTRIM(OFFICER_NAME))) = UPPER(@officerName)
+          AND UPPER(LTRIM(RTRIM([ROLE]))) IN ('ADMIN', 'SUPER_ADMIN')
+          AND UPPER(ISNULL([STATUS], 'ACTIVE')) <> 'INACTIVE'
+      `;
+      if (selectedOfficer) {
+        officerRequest.input("officerEmpId", sql.NVarChar(30), selectedOfficer[2].trim());
+        officerQuery += " AND Emp_ID = @officerEmpId";
+      }
+      const officerResult = await officerRequest.query(officerQuery);
+      const officer = officerResult.recordset?.[0];
+      if (!officer) {
+        return res.status(400).json({
+          success: false,
+          message: "The selected officer is not active for this location.",
+        });
+      }
+      if (!autoApprove && !isValidEmail(officer.MAIL_ID)) {
+        return res.status(400).json({
+          success: false,
+          message: "The selected officer has no valid active email for this location.",
+        });
+      }
+
+      let previousOutward = null;
+      let previousOutwardTable = null;
+      const hasOutwardSelection =
+        String(payload.outwardNo || "").trim() !== "";
+      const isReturnFromOutward =
+        config.incoming && payload.isReturnable === true && hasOutwardSelection;
+      if (
+        config.incoming &&
+        Boolean(payload.isReturnable) !== hasOutwardSelection
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Select a returnable outward record only for a returnable inward.",
+        });
+      }
+      if (isReturnFromOutward) {
+        const outwardId = Number(payload.outwardNo);
+        if (!Number.isInteger(outwardId) || outwardId <= 0) {
+          return res.status(400).json({
+            success: false,
+            message: "Select a valid returnable outward record.",
+          });
+        }
+        const returnTable =
+          config.materialType === "IOCL"
+            ? "Material_Iocl_Return"
+            : "Material_Contractor_Return";
+        previousOutwardTable = returnTable;
+        const outwardRequest = pool.request();
+        outwardRequest.input("outwardId", sql.Int, outwardId);
+        outwardRequest.input("locationCode", sql.NVarChar(100), locationCode);
+        const outwardResult = await outwardRequest.query(`
+          SELECT TOP 1 ID, Date_Entry, Time_OUT, Return_Status
+          FROM dbo.[${returnTable}]
+          WHERE ID = @outwardId
+            AND Location_Code = @locationCode
+            AND UPPER(LTRIM(RTRIM(Approval_Status))) = 'APPROVED'
+            AND UPPER(LTRIM(RTRIM(ISNULL(Return_Status, 'PENDING')))) <> 'RETURNED'
+        `);
+        previousOutward = outwardResult.recordset?.[0] || null;
+        if (!previousOutward) {
+          return res.status(409).json({
+            success: false,
+            message: "The selected outward record is not available for return.",
+          });
+        }
+      }
+
+      const commonValues = {
+        Date_Entry: dateEntry,
+        Location_Code: locationCode,
+        Vehicle_No: String(payload.vehicleNo || "").trim() || null,
+        From: String(payload.fromLocation).trim(),
+        To: String(payload.toLocation).trim(),
+        Contractor_Name: String(payload.contractorName).trim(),
+        Contractor_Aadhaar: String(payload.contractorAadhaar).trim(),
+        Contractor_Mobile: String(payload.contractorMobile).trim(),
+        Materials: String(payload.material).trim(),
+        Content: String(payload.content).trim(),
+        Purpose: String(payload.purpose).trim(),
+        Remarks: String(payload.remarks || "").trim(),
+        Quantity: String(payload.quantity).trim(),
+        Person_responsible: String(payload.contractorPerson).trim(),
+        Challan_No: String(payload.challanNo).trim(),
+        Officer_Name: officer.OFFICER_NAME,
+        Security_Name: String(payload.securityName).trim(),
+        Time_IN: config.direction === "IN" ? time : null,
+        Time_OUT: config.direction === "OUT" ? time : null,
+        Gate_Pass_No: null,
+        Person_OR_Vehicle: payload.personOrVehicle === "Vehicle" ? "Vehicle" : "Person",
+        Driver_Name: String(payload.driverName || "").trim() || null,
+        Helper_Name: String(payload.helperName || "").trim() || null,
+        Driver_Aadhaar: String(payload.driverAadhaar || "").trim() || null,
+        Driver_Mobile: String(payload.driverMobile || "").trim() || null,
+        Outward_No: previousOutward ? previousOutward.ID : null,
+        Outward_Date: previousOutward ? previousOutward.Date_Entry : null,
+        Outward_Time: previousOutward ? previousOutward.Time_OUT : null,
+        CREATED_AT: new Date(),
+        Driver_License: String(payload.driverLicense || "").trim() || null,
+        Type: String(payload.type || "").trim() || null,
+        Return_Status: config.returnable ? "Pending" : null,
+        Approval_Status: autoApprove ? "Approved" : "Pending",
+      };
+      if (config.register === "Material_Outward") {
+        commonValues.Inward_No = null;
+        commonValues.Inward_Date = null;
+      }
+      const mainRequiredColumns = [
+        "Date_Entry",
+        "Location_Code",
+        "Materials",
+        "Officer_Name",
+        "Approval_Status",
+        "Gate_Pass_No",
+        config.direction === "IN" ? "Time_IN" : "Time_OUT",
+      ];
+      const registerRequiredColumns = [
+        "Date_Entry",
+        "Location_Code",
+        "Materials",
+        "Type",
+        "Approval_Status",
+        "Gate_Pass_No",
+        config.direction === "IN" ? "Time_IN" : "Time_OUT",
+        ...(config.register === "Material_Outward"
+          ? ["Inward_No", "Inward_Date", "Time_IN"]
+          : []),
+      ];
+      transaction = new sql.Transaction(pool);
+      await transaction.begin();
+      try {
+        if (materialEntryFormId !== null) {
+          const sourceRequest = new sql.Request(transaction);
+          sourceRequest.input("id", sql.Int, materialEntryFormId);
+          sourceRequest.input("locationCode", sql.NVarChar(100), locationCode);
+          const sourceResult = await sourceRequest.query(`
+            SELECT TOP 1 ID
+            FROM dbo.Material_Entry_Form WITH (UPDLOCK, HOLDLOCK)
+            WHERE ID = @id
+              AND Location_Code = @locationCode
+              AND UPPER(LTRIM(RTRIM(Approval_Status))) = 'APPROVED'
+              AND UPPER(LTRIM(RTRIM(ISNULL(Completion_Status, '')))) = 'PENDING'
+          `);
+          if (!sourceResult.recordset?.length) {
+            throw new Error(
+              "The selected material request is no longer approved or pending completion.",
+            );
+          }
+        }
+
+        if (autoApprove && previousOutward) {
+          const outwardRequest = new sql.Request(transaction);
+          outwardRequest.input("outwardId", sql.Int, previousOutward.ID);
+          outwardRequest.input("locationCode", sql.NVarChar(100), locationCode);
+          const outwardResult = await outwardRequest.query(`
+            SELECT TOP 1 ID, Date_Entry, Time_OUT, Return_Status
+            FROM dbo.[${previousOutwardTable}] WITH (UPDLOCK, HOLDLOCK)
+            WHERE ID = @outwardId
+              AND Location_Code = @locationCode
+              AND UPPER(LTRIM(RTRIM(Approval_Status))) = 'APPROVED'
+              AND UPPER(LTRIM(RTRIM(ISNULL(Return_Status, 'PENDING')))) <> 'RETURNED'
+          `);
+          previousOutward = outwardResult.recordset?.[0] || null;
+          if (!previousOutward) {
+            throw new Error(
+              "The selected outward record is no longer available for return.",
+            );
+          }
+        }
+
+        if (vehicleInwardId) {
+          const inwardColumns = await getMaterialTableColumns(
+            transaction,
+            "Material_Inward",
+          );
+          const outwardNoColumn = resolveMaterialColumn(
+            inwardColumns,
+            "Outward_No",
+          );
+          if (!outwardNoColumn) {
+            throw new Error(
+              "The Material_Inward table is missing the Outward_No column.",
+            );
+          }
+          const sourceInwardRequest = new sql.Request(transaction);
+          sourceInwardRequest.input("inwardId", sql.Int, vehicleInwardId);
+          sourceInwardRequest.input(
+            "locationCode",
+            sql.NVarChar(100),
+            locationCode,
+          );
+          const sourceInwardResult = await sourceInwardRequest.query(`
+            SELECT TOP 1 ID, Date_Entry, Time_IN
+            FROM dbo.Material_Inward WITH (UPDLOCK, HOLDLOCK)
+            WHERE ID = @inwardId
+              AND Location_Code = @locationCode
+              AND [${outwardNoColumn}] IS NULL
+              AND UPPER(LTRIM(RTRIM(Type))) = 'VEHICLE'
+              AND UPPER(LTRIM(RTRIM(Approval_Status))) = 'APPROVED'
+          `);
+          const selectedVehicleInward = sourceInwardResult.recordset?.[0];
+          const inwardTime = formatMaterialReportTime(
+            selectedVehicleInward?.Time_IN,
+          );
+          if (
+            !selectedVehicleInward?.Date_Entry ||
+            !inwardTime
+          ) {
+            throw new Error(
+              "The selected pending vehicle inward is no longer available for outward.",
+            );
+          }
+          commonValues.Inward_No = String(selectedVehicleInward.ID);
+          commonValues.Inward_Date = selectedVehicleInward.Date_Entry;
+          commonValues.Time_IN = inwardTime;
+        }
+        commonValues.Gate_Pass_No = await getNextMaterialGatePassNo(
+          transaction,
+          config.register,
+        );
+        if (previousOutward) {
+          const registerColumns = await getMaterialTableColumns(
+            transaction,
+            config.register,
+          );
+          const outwardNoColumn = resolveMaterialColumn(
+            registerColumns,
+            "Outward_No",
+          );
+          if (!outwardNoColumn) {
+            throw new Error(
+              `The database table dbo.${config.register} is missing the Outward_No column.`,
+            );
+          }
+          const pendingRequest = new sql.Request(transaction);
+          pendingRequest.input("locationCode", sql.NVarChar(100), locationCode);
+          pendingRequest.input("outwardNo", sql.Int, previousOutward.ID);
+          pendingRequest.input("materialType", sql.NVarChar(50), config.materialType);
+          const pendingResult = await pendingRequest.query(`
+            SELECT TOP 1 ID
+            FROM dbo.[${config.register}]
+            WHERE Location_Code = @locationCode
+              AND [${outwardNoColumn}] = @outwardNo
+              AND UPPER(LTRIM(RTRIM(Type))) = UPPER(@materialType)
+              AND UPPER(LTRIM(RTRIM(Approval_Status))) = 'PENDING'
+          `);
+          if (pendingResult.recordset?.length) {
+            throw new Error(
+              "A pending inward request already exists for this outward record.",
+            );
+          }
+        }
+        const requestValues = { ...commonValues };
+        delete requestValues.Outward_No;
+        delete requestValues.Outward_Date;
+        delete requestValues.Outward_Time;
+        const registerValues = {
+          ...commonValues,
+          Outward_No: null,
+          Outward_Date: null,
+          Outward_Time: null,
+        };
+        const mainId = config.table
+          ? await insertMaterialRecord(
+              transaction,
+              config.table,
+              requestValues,
+              mainRequiredColumns,
+            )
+          : null;
+        const registerId = await insertMaterialRecord(
+          transaction,
+          config.register,
+          registerValues,
+          registerRequiredColumns,
+        );
+        if (materialEntryFormId !== null) {
+          const completionRequest = new sql.Request(transaction);
+          completionRequest.input("id", sql.Int, materialEntryFormId);
+          completionRequest.input("locationCode", sql.NVarChar(100), locationCode);
+          const completionResult = await completionRequest.query(`
+            UPDATE dbo.Material_Entry_Form
+            SET Completion_Status = 'Completed'
+            WHERE ID = @id
+              AND Location_Code = @locationCode
+              AND UPPER(LTRIM(RTRIM(Approval_Status))) = 'APPROVED'
+              AND UPPER(LTRIM(RTRIM(ISNULL(Completion_Status, '')))) = 'PENDING'
+          `);
+          if (completionResult.rowsAffected[0] !== 1) {
+            throw new Error(
+              "The selected material request could not be marked completed.",
+            );
+          }
+        }
+
+        if (autoApprove && previousOutward) {
+          const inwardColumns = await getMaterialTableColumns(
+            transaction,
+            "Material_Inward",
+          );
+          const outwardNoColumn = resolveMaterialColumn(
+            inwardColumns,
+            "Outward_No",
+          );
+          const outwardDateColumn = resolveMaterialColumn(
+            inwardColumns,
+            "Outward_Date",
+          );
+          const outwardTimeColumn = resolveMaterialColumn(
+            inwardColumns,
+            "Outward_Time",
+          );
+          if (!outwardNoColumn || !outwardDateColumn || !outwardTimeColumn) {
+            throw new Error(
+              "The Material_Inward table is missing one or more outward reference columns.",
+            );
+          }
+
+          const approvedInwardRequest = new sql.Request(transaction);
+          approvedInwardRequest.input(
+            "outwardId",
+            sql.Int,
+            previousOutward.ID,
+          );
+          approvedInwardRequest.input("locationCode", sql.NVarChar(100), locationCode);
+          approvedInwardRequest.input(
+            "materialType",
+            sql.NVarChar(50),
+            config.materialType,
+          );
+          approvedInwardRequest.input("currentInwardId", sql.Int, registerId);
+          const approvedInwardResult = await approvedInwardRequest.query(`
+            SELECT TOP 1 ID
+            FROM dbo.Material_Inward WITH (UPDLOCK, HOLDLOCK)
+            WHERE Location_Code = @locationCode
+              AND [${outwardNoColumn}] = @outwardId
+              AND UPPER(LTRIM(RTRIM(Type))) = UPPER(@materialType)
+              AND UPPER(LTRIM(RTRIM(Approval_Status))) = 'APPROVED'
+              AND ID <> @currentInwardId
+          `);
+          if (approvedInwardResult.recordset?.length) {
+            throw new Error(
+              "The outward material already has an approved inward record.",
+            );
+          }
+
+          const updateInwardOutwardReference = new sql.Request(transaction);
+          updateInwardOutwardReference.input("inwardId", sql.Int, registerId);
+          updateInwardOutwardReference.input(
+            "outwardId",
+            sql.Int,
+            previousOutward.ID,
+          );
+          updateInwardOutwardReference.input(
+            "locationCode",
+            sql.NVarChar(100),
+            locationCode,
+          );
+          const inwardReferenceResult =
+            await updateInwardOutwardReference.query(`
+              UPDATE inward
+              SET [${outwardNoColumn}] = @outwardId,
+                  [${outwardDateColumn}] = outward.Date_Entry,
+                  [${outwardTimeColumn}] = outward.Time_OUT
+              FROM dbo.Material_Inward AS inward
+              INNER JOIN dbo.[${previousOutwardTable}] AS outward
+                ON outward.ID = @outwardId
+               AND outward.Location_Code = @locationCode
+              WHERE inward.ID = @inwardId
+                AND inward.Location_Code = @locationCode
+                AND UPPER(LTRIM(RTRIM(inward.Approval_Status))) = 'APPROVED'
+            `);
+          if (inwardReferenceResult.rowsAffected[0] !== 1) {
+            throw new Error(
+              "Could not update the approved inward record with its outward reference.",
+            );
+          }
+
+          const updateOutward = new sql.Request(transaction);
+          updateOutward.input("outwardId", sql.Int, previousOutward.ID);
+          updateOutward.input("locationCode", sql.NVarChar(100), locationCode);
+          const returnResult = await updateOutward.query(`
+            UPDATE dbo.[${previousOutwardTable}]
+            SET Return_Status = 'Returned'
+            WHERE ID = @outwardId
+              AND Location_Code = @locationCode
+              AND UPPER(LTRIM(RTRIM(Approval_Status))) = 'APPROVED'
+              AND UPPER(LTRIM(RTRIM(ISNULL(Return_Status, 'PENDING')))) <> 'RETURNED'
+          `);
+          if (returnResult.rowsAffected[0] !== 1) {
+            throw new Error(
+              "The selected outward record is no longer available for return.",
+            );
+          }
+        }
+
+        if (autoApprove && vehicleInwardId) {
+          const inwardColumns = await getMaterialTableColumns(
+            transaction,
+            "Material_Inward",
+          );
+          const outwardNoColumn = resolveMaterialColumn(
+            inwardColumns,
+            "Outward_No",
+          );
+          const outwardDateColumn = resolveMaterialColumn(
+            inwardColumns,
+            "Outward_Date",
+          );
+          const outwardTimeColumn = resolveMaterialColumn(
+            inwardColumns,
+            "Outward_Time",
+          );
+          if (!outwardNoColumn || !outwardDateColumn || !outwardTimeColumn) {
+            throw new Error(
+              "The Material_Inward table is missing one or more outward reference columns.",
+            );
+          }
+
+          const updateInwardReference = new sql.Request(transaction);
+          updateInwardReference.input("inwardId", sql.Int, vehicleInwardId);
+          updateInwardReference.input("outwardId", sql.Int, registerId);
+          updateInwardReference.input("locationCode", sql.NVarChar(100), locationCode);
+          const updateResult = await updateInwardReference.query(`
+            UPDATE inward
+            SET [${outwardNoColumn}] = @outwardId,
+                [${outwardDateColumn}] = outward.Date_Entry,
+                [${outwardTimeColumn}] = outward.Time_OUT
+            FROM dbo.Material_Inward AS inward
+            INNER JOIN dbo.Material_Outward AS outward
+              ON outward.ID = @outwardId
+             AND outward.Location_Code = @locationCode
+            WHERE inward.ID = @inwardId
+              AND inward.Location_Code = @locationCode
+              AND inward.[${outwardNoColumn}] IS NULL
+              AND UPPER(LTRIM(RTRIM(inward.Type))) = 'VEHICLE'
+              AND UPPER(LTRIM(RTRIM(inward.Approval_Status))) = 'APPROVED'
+          `);
+          if (updateResult.rowsAffected[0] !== 1) {
+            throw new Error(
+              "The selected pending vehicle inward is no longer available for outward.",
+            );
+          }
+        }
+
+        if (!autoApprove) {
+          const approvalToken = createMaterialApprovalToken({
+            targets: config.table
+              ? [
+                  { table: config.table, id: mainId },
+                  { table: config.register, id: registerId },
+                ]
+              : [{ table: config.register, id: registerId }],
+            locationCode,
+            officerEmail: String(officer.MAIL_ID).trim().toLowerCase(),
+            officerName: officer.OFFICER_NAME,
+            ...(previousOutward
+              ? {
+                  returnedOutward: {
+                    table: previousOutwardTable,
+                    id: previousOutward.ID,
+                  },
+                }
+              : {}),
+            ...(vehicleInwardId
+              ? {
+                  vehicleOutward: {
+                    inwardId: vehicleInwardId,
+                  },
+                }
+              : {}),
+          });
+          await sendMaterialApprovalEmail(
+            officer.MAIL_ID,
+            approvalToken,
+            { ...commonValues, direction: config.direction },
+          );
+        }
+
+        await transaction.commit();
+        return res.status(201).json({
+          success: true,
+          message: autoApprove
+            ? "Gate pass generated and approved."
+            : "Material request submitted and sent to the approving officer.",
+          approvalStatus: autoApprove ? "Approved" : "Pending",
+          gatePassNo: commonValues.Gate_Pass_No,
+        });
+      } catch (error) {
+        await transaction.rollback();
+        throw error;
+      }
+    } catch (error) {
+      console.error("Material request submission failed:", error);
+      const statusCode =
+        error.message ===
+          "A pending inward request already exists for this outward record." ||
+        error.message ===
+          "The selected pending vehicle inward is no longer available for outward." ||
+        error.message ===
+          "The selected material request is no longer approved or pending completion." ||
+        error.message ===
+          "The selected material request could not be marked completed." ||
+        error.message ===
+          "The selected outward record is no longer available for return." ||
+        error.message ===
+          "The outward material already has an approved inward record." ||
+        error.message ===
+          "Could not update the approved inward record with its outward reference."
+          ? 409
+          : 500;
+      return res.status(statusCode).json({ success: false, message: error.message });
+    } finally {
+      if (pool) await pool.close();
+    }
+});
+
+app.get("/api/material-approval/:token", async (req, res) => {
+    let pool;
+    try {
+      const claims = readMaterialApprovalToken(req.params.token);
+      if (!claims) {
+        return res.status(400).json({ message: "This material approval link is invalid." });
+      }
+      pool = await new sql.ConnectionPool(getSqlConfig()).connect();
+      const records = [];
+      for (const target of claims.targets) {
+        const request = pool.request();
+        request.input("id", sql.Int, target.id);
+        request.input("locationCode", sql.NVarChar(100), claims.locationCode);
+        const result = await request.query(`
+          SELECT *
+          FROM dbo.[${target.table}]
+          WHERE ID = @id AND Location_Code = @locationCode
+        `);
+        if (!result.recordset?.length) {
+          return res.status(404).json({ message: "The material request was not found." });
+        }
+        records.push(result.recordset[0]);
+      }
+      const approvalStatus = records.every(
+        (record) =>
+          String(record.Approval_Status || "").toUpperCase() === "APPROVED",
+      )
+        ? "Approved"
+        : records.some(
+              (record) =>
+                String(record.Approval_Status || "").toUpperCase() !== "PENDING",
+            )
+          ? "Unavailable"
+          : "Pending";
+      return res.json({
+        approvalStatus,
+        officerName: claims.officerName,
+        record: records[0],
+      });
+    } catch (error) {
+      console.error("Material approval lookup failed:", error);
+      return res.status(500).json({ message: error.message });
+    } finally {
+      if (pool) await pool.close();
+    }
+});
+
+app.post("/api/material-approval/:token/approve", async (req, res) => {
+    let pool;
+    let transaction;
+    try {
+      const claims = readMaterialApprovalToken(req.params.token);
+      if (!claims) {
+        return res.status(400).json({ message: "This material approval link is invalid." });
+      }
+      pool = await new sql.ConnectionPool(getSqlConfig()).connect();
+      const officerRequest = pool.request();
+      officerRequest.input("email", sql.NVarChar(320), claims.officerEmail);
+      officerRequest.input("locationCode", sql.NVarChar(100), claims.locationCode);
+      const officerResult = await officerRequest.query(`
+        SELECT TOP 1 ID
+        FROM dbo.OfficerCredentials
+        WHERE LOWER(LTRIM(RTRIM(MAIL_ID))) = @email
+          AND LOCATION_CODE = @locationCode
+          AND UPPER(LTRIM(RTRIM([ROLE]))) IN ('ADMIN', 'SUPER_ADMIN')
+          AND UPPER(ISNULL([STATUS], 'ACTIVE')) <> 'INACTIVE'
+      `);
+      if (!officerResult.recordset?.length) {
+        return res.status(403).json({
+          message: "The approving officer is no longer active for this location.",
+        });
+      }
+
+      transaction = new sql.Transaction(pool);
+      await transaction.begin();
+      try {
+        for (const target of claims.targets) {
+          const request = new sql.Request(transaction);
+          request.input("id", sql.Int, target.id);
+          request.input("locationCode", sql.NVarChar(100), claims.locationCode);
+          const result = await request.query(`
+            UPDATE dbo.[${target.table}]
+            SET Approval_Status = 'Approved'
+            WHERE ID = @id
+              AND Location_Code = @locationCode
+              AND UPPER(LTRIM(RTRIM(Approval_Status))) = 'PENDING'
+          `);
+          if (result.rowsAffected[0] !== 1) {
+            throw new Error("The material request is no longer pending approval.");
+          }
+        }
+        if (claims.returnedOutward) {
+          const inwardTarget = claims.targets.find(
+            (target) => target.table === "Material_Inward",
+          );
+          const inwardColumns = await getMaterialTableColumns(
+            transaction,
+            "Material_Inward",
+          );
+          const outwardNoColumn = resolveMaterialColumn(
+            inwardColumns,
+            "Outward_No",
+          );
+          const outwardDateColumn = resolveMaterialColumn(
+            inwardColumns,
+            "Outward_Date",
+          );
+          const outwardTimeColumn = resolveMaterialColumn(
+            inwardColumns,
+            "Outward_Time",
+          );
+          if (!outwardNoColumn || !outwardDateColumn || !outwardTimeColumn) {
+            throw new Error(
+              "The Material_Inward table is missing one or more outward reference columns.",
+            );
+          }
+
+          const returnableOutward = new sql.Request(transaction);
+          returnableOutward.input(
+            "outwardId",
+            sql.Int,
+            claims.returnedOutward.id,
+          );
+          returnableOutward.input(
+            "locationCode",
+            sql.NVarChar(100),
+            claims.locationCode,
+          );
+          const outwardResult = await returnableOutward.query(`
+            SELECT Return_Status
+            FROM dbo.[${claims.returnedOutward.table}] WITH (UPDLOCK, HOLDLOCK)
+            WHERE ID = @outwardId
+              AND Location_Code = @locationCode
+              AND UPPER(LTRIM(RTRIM(Approval_Status))) = 'APPROVED'
+          `);
+          if (!outwardResult.recordset?.length) {
+            throw new Error(
+              "The selected outward record is no longer available for return.",
+            );
+          }
+
+          const approvedInwardRequest = new sql.Request(transaction);
+          approvedInwardRequest.input(
+            "outwardId",
+            sql.Int,
+            claims.returnedOutward.id,
+          );
+          approvedInwardRequest.input(
+            "locationCode",
+            sql.NVarChar(100),
+            claims.locationCode,
+          );
+          approvedInwardRequest.input(
+            "materialType",
+            sql.NVarChar(50),
+            claims.returnedOutward.table === "Material_Iocl_Return"
+              ? "IOCL"
+              : "Contractor",
+          );
+          approvedInwardRequest.input("currentInwardId", sql.Int, inwardTarget.id);
+          const approvedInwardResult = await approvedInwardRequest.query(`
+            SELECT TOP 1 ID
+            FROM dbo.Material_Inward WITH (UPDLOCK, HOLDLOCK)
+            WHERE Location_Code = @locationCode
+              AND [${outwardNoColumn}] = @outwardId
+              AND UPPER(LTRIM(RTRIM(Type))) = UPPER(@materialType)
+              AND UPPER(LTRIM(RTRIM(Approval_Status))) = 'APPROVED'
+              AND ID <> @currentInwardId
+          `);
+          if (approvedInwardResult.recordset?.length) {
+            throw new Error(
+              "The outward material already has an approved inward record.",
+            );
+          }
+
+          const updateInwardOutwardReference = new sql.Request(transaction);
+          updateInwardOutwardReference.input(
+            "inwardId",
+            sql.Int,
+            inwardTarget.id,
+          );
+          updateInwardOutwardReference.input(
+            "outwardId",
+            sql.Int,
+            claims.returnedOutward.id,
+          );
+          updateInwardOutwardReference.input(
+            "locationCode",
+            sql.NVarChar(100),
+            claims.locationCode,
+          );
+          const inwardReferenceResult =
+            await updateInwardOutwardReference.query(`
+              UPDATE inward
+              SET [${outwardNoColumn}] = @outwardId,
+                  [${outwardDateColumn}] = outward.Date_Entry,
+                  [${outwardTimeColumn}] = outward.Time_OUT
+              FROM dbo.Material_Inward AS inward
+              INNER JOIN dbo.[${claims.returnedOutward.table}] AS outward
+                ON outward.ID = @outwardId
+               AND outward.Location_Code = @locationCode
+              WHERE inward.ID = @inwardId
+                AND inward.Location_Code = @locationCode
+            `);
+          if (inwardReferenceResult.rowsAffected[0] !== 1) {
+            throw new Error(
+              "Could not update the approved inward record with its outward reference.",
+            );
+          }
+
+          const alreadyReturned =
+            String(outwardResult.recordset[0].Return_Status || "")
+              .trim()
+              .toUpperCase() === "RETURNED";
+          if (!alreadyReturned) {
+            const updateOutward = new sql.Request(transaction);
+            updateOutward.input(
+              "outwardId",
+              sql.Int,
+              claims.returnedOutward.id,
+            );
+            updateOutward.input(
+              "locationCode",
+              sql.NVarChar(100),
+              claims.locationCode,
+            );
+            const returnResult = await updateOutward.query(`
+              UPDATE dbo.[${claims.returnedOutward.table}]
+              SET Return_Status = 'Returned'
+              WHERE ID = @outwardId
+                AND Location_Code = @locationCode
+                AND UPPER(LTRIM(RTRIM(Approval_Status))) = 'APPROVED'
+                AND UPPER(LTRIM(RTRIM(ISNULL(Return_Status, 'PENDING')))) <> 'RETURNED'
+            `);
+            if (returnResult.rowsAffected[0] !== 1) {
+              throw new Error(
+                "The selected outward record is no longer available for return.",
+              );
+            }
+          }
+        }
+        if (claims.vehicleOutward) {
+          const outwardTarget = claims.targets.find(
+            (target) => target.table === "Material_Outward",
+          );
+          const inwardColumns = await getMaterialTableColumns(
+            transaction,
+            "Material_Inward",
+          );
+          const outwardNoColumn = resolveMaterialColumn(
+            inwardColumns,
+            "Outward_No",
+          );
+          const outwardDateColumn = resolveMaterialColumn(
+            inwardColumns,
+            "Outward_Date",
+          );
+          const outwardTimeColumn = resolveMaterialColumn(
+            inwardColumns,
+            "Outward_Time",
+          );
+          if (!outwardNoColumn || !outwardDateColumn || !outwardTimeColumn) {
+            throw new Error(
+              "The Material_Inward table is missing one or more outward reference columns.",
+            );
+          }
+
+          const sourceInwardRequest = new sql.Request(transaction);
+          sourceInwardRequest.input(
+            "inwardId",
+            sql.Int,
+            claims.vehicleOutward.inwardId,
+          );
+          sourceInwardRequest.input(
+            "locationCode",
+            sql.NVarChar(100),
+            claims.locationCode,
+          );
+          const sourceInwardResult = await sourceInwardRequest.query(`
+            SELECT TOP 1 ID
+            FROM dbo.Material_Inward WITH (UPDLOCK, HOLDLOCK)
+            WHERE ID = @inwardId
+              AND Location_Code = @locationCode
+              AND [${outwardNoColumn}] IS NULL
+              AND UPPER(LTRIM(RTRIM(Type))) = 'VEHICLE'
+              AND UPPER(LTRIM(RTRIM(Approval_Status))) = 'APPROVED'
+          `);
+          if (!sourceInwardResult.recordset?.length) {
+            throw new Error(
+              "The selected pending vehicle inward is no longer available for outward.",
+            );
+          }
+
+          const updateInwardReference = new sql.Request(transaction);
+          updateInwardReference.input(
+            "inwardId",
+            sql.Int,
+            claims.vehicleOutward.inwardId,
+          );
+          updateInwardReference.input(
+            "outwardId",
+            sql.Int,
+            outwardTarget.id,
+          );
+          updateInwardReference.input(
+            "locationCode",
+            sql.NVarChar(100),
+            claims.locationCode,
+          );
+          const updateResult = await updateInwardReference.query(`
+            UPDATE inward
+            SET [${outwardNoColumn}] = @outwardId,
+                [${outwardDateColumn}] = outward.Date_Entry,
+                [${outwardTimeColumn}] = outward.Time_OUT
+            FROM dbo.Material_Inward AS inward
+            INNER JOIN dbo.Material_Outward AS outward
+              ON outward.ID = @outwardId
+             AND outward.Location_Code = @locationCode
+            WHERE inward.ID = @inwardId
+              AND inward.Location_Code = @locationCode
+              AND inward.[${outwardNoColumn}] IS NULL
+              AND UPPER(LTRIM(RTRIM(inward.Type))) = 'VEHICLE'
+              AND UPPER(LTRIM(RTRIM(inward.Approval_Status))) = 'APPROVED'
+          `);
+          if (updateResult.rowsAffected[0] !== 1) {
+            throw new Error(
+              "The selected pending vehicle inward is no longer available for outward.",
+            );
+          }
+        }
+        await transaction.commit();
+        return res.json({ success: true, approvalStatus: "Approved" });
+      } catch (error) {
+        await transaction.rollback();
+        throw error;
+      }
+    } catch (error) {
+      console.error("Material approval decision failed:", error);
+      const statusCode =
+        error.message === "The material request is no longer pending approval." ||
+        error.message ===
+          "The selected outward record is no longer available for return." ||
+        error.message ===
+          "The outward material already has an approved inward record." ||
+        error.message ===
+          "The selected pending vehicle inward is no longer available for outward."
+          ? 409
+          : 500;
+      return res.status(statusCode).json({ message: error.message });
+    } finally {
+      if (pool) await pool.close();
+    }
+});
 
 app.post("/api/labour-pass-requests", async (req, res) => {
   const { locationCode, contractor, purpose, timeIn, approvingOfficer, mailID, labours } = req.body || {};
@@ -2458,7 +4929,6 @@ app.get("/api/labour-pass-reports", async (req, res) => {
     if (!rows.length) {
       return res.status(404).json({ error: "No approved labour records found for the selected filters." });
     }
-    console.log("Filtered rows for labour report:", rows);
     const pdf = format === "permission"
       ? await createLabourPermissionReport(rows)
       : await createLabourRegisterReport(rows);
@@ -2643,7 +5113,7 @@ async function sendApprovalEmail(officerEmail, labourDetails) {
     const applicationLink = `http://192.168.1.39:3001`;
   // 2. Define the email template using HTML
   const mailOptions = {
-    from: '"IOCL_Utility_App" <ioclcbe4149@gmail.com>',
+    from: '"IOCL_Utility_App" <no-reply>',
     to: officerEmail,
     subject: `Action Required: Approve Pass Request for ${CONTRACTOR}`,
     html: `
@@ -2723,6 +5193,7 @@ app.post("/api/upload-labour-pass",
     { name: "document2", maxCount: 1 },
     { name: "document3", maxCount: 1 },
   ]),
+  trimRequestBody,
   async (req, res) => {
     try {
       const bodyData = req.body || {};
@@ -3354,6 +5825,21 @@ refreshUtilityLocationsCache();
 setInterval(refreshUtilityLocationsCache, 5 * 60 * 1000);
 const ENABLE_PERMIT_SYNC = true;
 
+const MATERIAL_ENTRY_CLEANUP_CRON = '0 0 * * *';
+cron.schedule(MATERIAL_ENTRY_CLEANUP_CRON, async () => {
+  let pool;
+  try {
+    console.info('[material-entry-db] cleanup started');
+    pool = await new sql.ConnectionPool(sqlConfig).connect();
+    const result = await pool.request().query('DELETE FROM dbo.Material_Entry_Form');
+    console.info(`[material-entry-db] cleanup complete: deletedRows=${result.rowsAffected[0] || 0}, timezone=Asia/Kolkata`);
+  } catch (error) {
+    console.error('[material-entry-db] cleanup failed:', error);
+  } finally {
+    if (pool) await pool.close();
+  }
+}, { timezone: 'Asia/Kolkata' });
+console.info(`[material-entry-db] cleanup scheduled: cron=${MATERIAL_ENTRY_CLEANUP_CRON}, timezone=Asia/Kolkata`)
 if (ENABLE_PERMIT_SYNC) {
   syncPermitsToDatabase();
   setInterval(syncPermitsToDatabase, 10000);
@@ -3363,7 +5849,7 @@ if (ENABLE_PERMIT_SYNC) {
       pool = await new sql.ConnectionPool(sqlConfig).connect();
       const result = await pool.request().query('DELETE FROM dbo.PermitRecords');
       console.info(`[permit-db] midnight cleanup complete: deletedRows=${result.rowsAffected[0] || 0}, timezone=Asia/Kolkata`);
-    } catch (error) {PROCESS
+    } catch (error) {
       console.error('[permit-db] midnight cleanup failed:', error);
     } finally {
       if (pool) await pool.close();

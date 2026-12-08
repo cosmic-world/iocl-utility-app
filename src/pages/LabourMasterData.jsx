@@ -19,6 +19,14 @@ import AccordionSummary from "@mui/material/AccordionSummary";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 
+function toTitleCase(value) {
+  return String(value || "")
+    .replace(/\s+/g, " ")
+    .toLowerCase()
+    .replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
+
 export default function LabourMasterData({ handleSync }) {
   const dispatch = useDispatch();
   const {
@@ -412,7 +420,7 @@ export default function LabourMasterData({ handleSync }) {
                     options={
                       contractorList.length > 0
                         ? contractorList.map(
-                            (contractor) => contractor["CONTRACTOR_NAME"],
+                            (contractor) => toTitleCase(contractor["CONTRACTOR_NAME"].trim())
                           )
                         : []
                     }
@@ -574,7 +582,7 @@ export default function LabourMasterData({ handleSync }) {
         <Typography variant="h6" sx={{ mt: 2 }}>
           Workers for Selected Contractor
         </Typography>
-        <div className="ttes_table_view">
+        <div className="ttes_table_view permit-display-table-wrap">
           <Table bordered hover striped className="ttes_table">
             <thead className="table-head">
               <tr>

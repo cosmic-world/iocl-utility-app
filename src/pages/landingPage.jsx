@@ -16,12 +16,15 @@ import ModifyRecords from "./modifyRecords";
 import LabourApprovalDashboard from "./LabourApprovalDashboard";
 import LabourApprovalHistory from "./LabourApprovalHistory";
 import SignIn from "./SignIn";
+import MaterialGatePass from "./MaterialGatePass";
 
 export default function LandingPage({
   state,
   handleSyncContractor,
   handleSync,
   handleSyncOfficer,
+  handleSyncAllOfficer,
+  showEntryForm, setShowEntryForm
 }) {
   const navBarComponent = useSelector((state) => state.myApp.navBarComponent);
   return (
@@ -50,7 +53,8 @@ export default function LandingPage({
         <ContractorCredentials handleSyncContractor={handleSyncContractor} />
       ) : null}
       {navBarComponent === "officer_cred" ? (
-        <OfficerCredentials handleSyncOfficer={handleSyncOfficer} />
+        <OfficerCredentials handleSyncOfficer={handleSyncOfficer} 
+        handleSyncAllOfficer={handleSyncAllOfficer}/>
       ) : null}
       {navBarComponent === "contacts" ? <Contacts /> : null}
       {navBarComponent === "formControl" ? <FormControlPage /> : null}
@@ -59,7 +63,21 @@ export default function LandingPage({
         <LayoutDisplay state={state} />
       ) : null}
       {navBarComponent === "modifyRecords" ? <ModifyRecords /> : null}
-      {navBarComponent === "sign-in" ? <SignIn /> : null}
+      {navBarComponent === "sign-in" ? <SignIn showEntryForm={showEntryForm} 
+                setShowEntryForm={setShowEntryForm}/> : null}
+      {[
+        "iocl_incoming",
+        "iocl_returnable",
+        "iocl_non_return",
+        "contractor_incoming",
+        "contractor_return",
+        "contractor_non_return",
+        "inward",
+        "outward",
+      ].includes(navBarComponent) ? (
+        <MaterialGatePass showEntryForm={showEntryForm} 
+                setShowEntryForm={setShowEntryForm}/>
+      ) : null}
     </div>
   );
 }

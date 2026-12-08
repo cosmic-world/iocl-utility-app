@@ -1,6 +1,5 @@
 body {
   background: var(--color-white);
-  /* overflow-y: scroll; */
 }
 
 a {
@@ -30,10 +29,18 @@ h2 {
 h3 {
   font-size: var(--font-size-web-h3);
 }
+
+table th,
+table td,
+.MuiTableCell-root {
+  border-color: #000 !important;
+}
+
 html,
 body {
   height: 100%;
   background-color: #d4d4d4;
+  font-family: Lucida Sans, Calibri, 'Trebuchet MS', sans-serif;
 }
 p {
   font-size: var(--font-size-web-p);

@@ -287,12 +287,17 @@ export default function LayoutDisplay({ state }) {
             style={{ width: "20%", marginRight: "20px" }}
           >
             <Table
+              style={{
+                backgroundColor: "white",
+                marginBottom: "2rem",
+                borderCollapse: "collapse",
+                borderSpacing: 0,
+              }}
               bordered
               hover
-              style={{ backgroundColor: "white", marginBottom: "2rem" }}
-              className="legend-table"
+              className="ttes_table"
             >
-              <thead>
+              <thead className="table-head">
                 <tr>
                   <th style={{ textAlign: "center" }}>Color</th>
                   <th>Type of Permit</th>
@@ -300,59 +305,56 @@ export default function LayoutDisplay({ state }) {
               </thead>
               <tbody>
                 <tr>
-                  <td className="d-flex justify-content-center">
+                  <td style={{ textAlign: "center", verticalAlign: "middle" }}>
                     <div
                       style={{
                         width: 20,
                         height: 20,
                         borderRadius: "50%",
                         backgroundColor: "#e7028c",
-                        textAlign: "center",
+                        margin: "auto",
                       }}
                     ></div>
                   </td>
                   <td>Hot Work</td>
                 </tr>
                 <tr>
-                  <td className="d-flex justify-content-center">
+                  <td style={{ textAlign: "center", verticalAlign: "middle" }}>
                     <div
                       style={{
                         width: 20,
                         height: 20,
                         borderRadius: "50%",
                         backgroundColor: "#d9d90b",
-                        marginTop: 2,
-                        textAlign: "center",
+                        margin: "auto",
                       }}
                     ></div>
                   </td>
                   <td>Cold Work</td>
                 </tr>
                 <tr>
-                  <td className="d-flex justify-content-center">
+                  <td style={{ textAlign: "center", verticalAlign: "middle" }}>
                     <div
                       style={{
                         width: 20,
                         height: 20,
                         borderRadius: "50%",
                         backgroundColor: "#b9b5b5",
-                        marginTop: 2,
-                        textAlign: "center",
+                        margin: "auto",
                       }}
                     ></div>
                   </td>
                   <td>Height Work</td>
                 </tr>
                 <tr>
-                  <td className="d-flex justify-content-center">
+                  <td style={{ textAlign: "center", verticalAlign: "middle" }}>
                     <div
                       style={{
                         width: 20,
                         height: 20,
                         borderRadius: "50%",
-                        backgroundColor: "#6ccded",
-                        marginTop: 2,
-                        textAlign: "center",
+                        backgroundColor: "#3dad3d",
+                        margin: "auto",
                       }}
                     ></div>
                   </td>
@@ -499,7 +501,7 @@ export default function LayoutDisplay({ state }) {
                                 : val["Permit Type"] == "Cold Work"
                                   ? "#d9d90b"
                                   : val["Permit Type"] == "Electrical Work"
-                                    ? "#6ccded"
+                                    ? "#3dad3d"
                                     : val["Permit Type"] == "Height Work"
                                       ? "#b9b5b5"
                                       : "#ccc",

@@ -8,12 +8,9 @@ export default function NavbarWorkerEntry() {
   const dispatch = useDispatch();
   const { navBarComponent, userType } = useSelector((state) => state.myApp);
   return (
+    <div className="navbar">
     <div
-      className="d-flex flex-column flex-xxl-row justify-content-center align-items-center"
-      style={{
-        borderBottom: "1px solid black",
-        width: "100%",
-      }}
+    className="mm-nav mm-nav-centered"
     >
       <RoleRestrictedTooltip show={userType == "User"}>
         <Button
@@ -22,8 +19,9 @@ export default function NavbarWorkerEntry() {
           }
           color="warning"
           sx={{
-            my: 1,
-            mx: 5,
+            my: 0,
+          maxWidth: 320,
+          width: "100%",
             backgroundColor:
               navBarComponent === "labourPassDashboard" ? "null" : "white",
           }}
@@ -42,8 +40,9 @@ export default function NavbarWorkerEntry() {
         }
         color="warning"
         sx={{
-          my: 1,
-          mx: 5,
+          my: 0,
+          maxWidth: 320,
+          width: "100%",
           backgroundColor:
             navBarComponent === "labourPassApproval" ? "null" : "white",
         }}
@@ -60,8 +59,9 @@ export default function NavbarWorkerEntry() {
         }
         color="warning"
         sx={{
-          my: 1,
-          mx: 5,
+          my: 0,
+          maxWidth: 320,
+          width: "100%",
           backgroundColor:
             navBarComponent === "labourPassHistory" ? "null" : "white",
         }}
@@ -81,8 +81,9 @@ export default function NavbarWorkerEntry() {
           }
           color="warning"
           sx={{
-            my: 1,
-            mx: 5,
+            my: 0,
+          maxWidth: 320,
+          width: "100%",
             backgroundColor:
               navBarComponent === "contractor_masterData" ? "null" : "white",
           }}
@@ -101,8 +102,9 @@ export default function NavbarWorkerEntry() {
         }
         color="warning"
         sx={{
-          my: 1,
-          mx: 5,
+          my: 0,
+          maxWidth: 320,
+          width: "100%",
           backgroundColor:
             navBarComponent === "contractor_cred" ? "null" : "white",
           "&:disabled": {
@@ -119,6 +121,7 @@ export default function NavbarWorkerEntry() {
       >
         Contractor Master Data
       </Button>
+    </div>
     </div>
   );
 }

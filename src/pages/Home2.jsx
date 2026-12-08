@@ -30,14 +30,14 @@ export default function contacts() {
       dispatch(NavBarComponent("permitDisplay"));
     } else if (selectedCard === "Labour Entry") {
       userType != "User"
-        ? dispatch(SetSelectedApplication("Worker Entry Request"))
-        : dispatch(SetSelectedApplication("Worker Pass Approval Centre"));
-      userType != "User"
         ? dispatch(NavBarComponent("labourPassDashboard"))
         : dispatch(NavBarComponent("labourPassApproval"));
     } else if (selectedCard === "TT IN-OUT") {
       dispatch(SetSelectedApplication("TT In-Out"));
       dispatch(NavBarComponent("ttInOutDashboard"));
+    } else if (selectedCard === "Material Mangement") {
+      dispatch(SetSelectedApplication("IOCL Incoming"));
+      dispatch(NavBarComponent("iocl_incoming"));
     }
   };
 
@@ -138,7 +138,7 @@ export default function contacts() {
           style={{ width: 250, height: 200, cursor: "not-allowed", margin: 10 }}
         >
           <CardActionArea
-            disabled
+            // disabled
             onMouseDown={() => setSelectedCard("Material Mangement")}
             onClick={() => {
               handleSubmit();
@@ -159,8 +159,8 @@ export default function contacts() {
             <CardContent className="w-100 h-100 text-center">
               <Typography className="app-name">
                 <GridView color="primary" sx={{ zoom: 3, mb: 1 }} />
-                <span style={{ opacity: 0.7 }}>Material Mangement</span>
-                <span
+                <span>Material Mangement</span>
+                {/* <span
                   style={{
                     display: "block",
                     fontSize: "0.8rem",
@@ -169,7 +169,7 @@ export default function contacts() {
                   }}
                 >
                   Under Development
-                </span>
+                </span> */}
               </Typography>
             </CardContent>
           </CardActionArea>

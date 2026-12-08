@@ -16,6 +16,13 @@ import dayjs from "dayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import NavbarWorkerEntry from "../components/NavbarWorkerEntry";
 
+function toTitleCase(value) {
+  return String(value || "")
+    .replace(/\s+/g, " ")
+    .toLowerCase()
+    .replace(/\b\w/g, (character) => character.toUpperCase());
+}
+
 export default function LabourApprovalHistory() {
   const { locationCode, contractorList } = useSelector((state) => state.myApp);
   const [recordsLaborsEntry, setRecordsLaborsEntry] = useState([]);
@@ -152,7 +159,7 @@ export default function LabourApprovalHistory() {
                       ...new Set([
                         ...todayListedContractors,
                         ...contractorList.map((item) =>
-                          item["CONTRACTOR_NAME"].trim(),
+                          toTitleCase(item["CONTRACTOR_NAME"].trim())
                         ),
                       ]),
                     ]
@@ -294,7 +301,7 @@ export default function LabourApprovalHistory() {
         ) : null}
 
         <div
-          className="ttes_table_view"
+          className="ttes_table_view permit-display-table-wrap"
           style={{ flex: 1, minHeight: 0, height: "auto" }}
         >
           <Table bordered hover striped className="ttes_table">

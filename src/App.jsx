@@ -4,16 +4,20 @@ import { apiUrl } from "./api";
 import "react-bootstrap-table-next/dist/react-bootstrap-table2.min.css";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import "./App.css";
+import "./css/materialManagement.css"
+import "./css/page_layout.css"
 import Header from "./pages/Header";
 import LandingPage from "./pages/landingPage";
 import { useDispatch, useSelector } from "react-redux";
 import LabourApproval from "./pages/LabourApproval";
+import MaterialApproval from "./pages/MaterialApproval";
 import {
   NavBarComponent,
   SetPermitList,
   SetContractorMasterList,
   SetLabourMasterList,
   SetOfficerMasterList,
+  SetFullOfficerList
 } from "./action/userSlice";
 
 function isClearanceActive(clearanceTill) {
@@ -30,8 +34,7 @@ function App() {
     navBarComponent,
     selectedTerminal,
     PermitList,
-    officerList,
-    locationList,
+    fullOfficerList,
     locationCode,
   } = useSelector((state) => state.myApp);
 
@@ -153,6 +156,22 @@ function App() {
     }
   };
 
+    const handleSyncAllOfficer = async () => {
+    try {
+      const response = await fetch(
+        apiUrl(`/api/officer-master-data`),
+      );
+      if (!response.ok) {
+        throw new Error("Failed to load officer records");
+      }
+      const data = await response.json();
+      const officerRecords = Array.isArray(data) ? data : [];
+      dispatch(SetFullOfficerList(officerRecords));
+    } catch (error) {
+      console.error("Failed to fetch officer records", error);
+    }
+  };
+
   useEffect(() => {
     let intervalId;
     const fetchSheetData = async () => {
@@ -224,12 +243,16 @@ function App() {
 
   useEffect(() => {
     handleSyncOfficer();
+    handleSyncAllOfficer()
     handleSync();
     handleSyncContractor();
   }, [selectedTerminal, locationCode]);
 
   useEffect(() => {
-    if (window.location.pathname.startsWith("/approve-labour/")) {
+    if (
+      window.location.pathname.startsWith("/approve-labour/") ||
+      window.location.pathname.startsWith("/approve-material/")
+    ) {
       return;
     }
 
@@ -251,13 +274,17 @@ function App() {
       channel.close();
     };
   }, []);
-
+const [showEntryForm, setShowEntryForm] = useState(false);
   return (
     <div className="App d-flex flex-column vh-100 vw-100">
       <Header />
       <BrowserRouter>
         <Routes>
           <Route path="/approve-labour/:token" element={<LabourApproval />} />
+          <Route
+            path="/approve-material/:token"
+            element={<MaterialApproval />}
+          />
           <Route
             path="/"
             element={
@@ -266,6 +293,9 @@ function App() {
                 handleSyncContractor={handleSyncContractor}
                 handleSync={handleSync}
                 handleSyncOfficer={handleSyncOfficer}
+                handleSyncAllOfficer={handleSyncAllOfficer}
+                showEntryForm={showEntryForm} 
+                setShowEntryForm={setShowEntryForm}
               />
             }
           />
