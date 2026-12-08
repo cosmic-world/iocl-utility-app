@@ -866,7 +866,7 @@ export default function MaterialEntryFormModal({
           <FormSection
             number="04"
             title="Movement and vehicle"
-            description="Specify whether the request is for a person or a vehicle."
+            description="Specify whether the material is carried by person or vehicle."
           >
             <Col xs={12} md={6} lg={4}>
               <Form.Group controlId="material-entry-personOrVehicle">
