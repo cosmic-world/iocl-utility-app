@@ -664,7 +664,6 @@ function MaterialForm({
   const [saveLoader, setSaveLoader] = useState(false);
   const [securityName, setSecurityName] = useState("");
   const [challanNo, setChallanNo] = useState("");
-  const [outwardLoadError, setOutwardLoadError] = useState("");
   const [registerRows, setRegisterRows] = useState([]);
   const [registerLoading, setRegisterLoading] = useState(false);
   const [registerLoadingView, setRegisterLoadingView] = useState("");
@@ -680,8 +679,6 @@ function MaterialForm({
   const [formClearKey, setFormClearKey] = useState(0);
   const locationCode = useSelector((state) => state.myApp.locationCode);
   const userType = useSelector((state) => state.myApp.userType);
-  const userName = useSelector((state) => state.myApp.userName);
-
   useEffect(() => {
     registerRequestId.current += 1;
     setRegisterRows([]);
@@ -693,7 +690,6 @@ function MaterialForm({
 
   useEffect(() => {
     let active = true;
-    setOutwardLoadError("");
     const requestUrl =
       isIncoming && isReturnable
         ? apiUrl(
@@ -733,7 +729,7 @@ function MaterialForm({
         }
       })
       .catch((error) => {
-        if (active) setOutwardLoadError(error.message);
+        if (active) alert(error.message);
       });
 
     return () => {
@@ -1064,8 +1060,11 @@ function MaterialForm({
     if (issuerName == "") return alert("Please select Issuer Name");
     if (contractorName == "") return alert("Please enter Contractor Name");
     if (contractorMobile == "") return alert("Please enter Contractor Mobile");
-    if (contractorAadhaar == "")
-      return alert("Please enter Contractor Aadhaar");
+    if (!/^\d{10}$/.test(contractorMobile)) {
+      alert("Contractor mobile must contain exactly 10 digits.");
+      return;
+    }
+    if (!(contractorAadhaar=="" || contractorAadhaar == undefined) && !/^\d{12}$/.test(contractorAadhaar)) return alert("Contractor Aadhaar must contain exactly 12 digits.");
     if (contractorPerson == "") return alert("Please enter Contractor Person");
     if (securityName == "") return alert("Please enter Security Name");
     if (material == "") return alert("Please enter Material");
@@ -1075,7 +1074,8 @@ function MaterialForm({
       if (vehicleNo == "") return alert("Please enter Vehicle No");
       if (driverName == "") return alert("Please enter Driver Name");
       if (driverMobile == "") return alert("Please enter Driver Mobile");
-      if (driverAadhaar == "") return alert("Please enter Driver Aadhaar");
+      if (driverMobile.length != 10) return alert("Driver mobile must contain exactly 10 digits.");
+      if (!(driverAadhaar=="" || driverAadhaar == undefined) && !/^\d{12}$/.test(driverAadhaar)) return alert("Driver Aadhaar must contain exactly 12 digits.");
       if (driverLicense == "") return alert("Please enter Driver License");
     }
     if (quantity == "") return alert("Please enter Quantity");

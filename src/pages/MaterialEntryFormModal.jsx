@@ -246,7 +246,6 @@ export default function MaterialEntryFormModal({
       ["Approving officer", form.officerName],
       ["Contractor name", form.contractorName],
       ["Contractor mobile", form.contractorMobile],
-      ["Contractor Aadhaar", form.contractorAadhaar],
       ["Person responsible", form.personResponsible],
       ["Security name", form.securityName],
       ["Materials", form.materials],
@@ -313,16 +312,28 @@ export default function MaterialEntryFormModal({
       alert("Contractor mobile must contain exactly 10 digits.");
       return;
     }
-    if (!/^\d{12}$/.test(form.contractorAadhaar)) {
+    if ((form.contractorAadhaar=="" || form.contractorAadhaar == undefined) && !/^\d{12}$/.test(form.contractorAadhaar)) {
       alert("Contractor Aadhaar must contain exactly 12 digits.");
       return;
     }
-    if (form.driverMobile && !/^\d{10}$/.test(form.driverMobile)) {
+    if (form.personOrVehicle=='Vehicle' && (form.vehicleNo=="" || form.vehicleNo == undefined)) {
+      alert("Vehicle number is missing.");
+      return;
+    }
+    if (form.personOrVehicle=='Vehicle' && (form.driverName=="" || form.driverName == undefined)) {
+      alert("Driver name is missing.");
+      return;
+    }
+    if (form.personOrVehicle=='Vehicle' && !/^\d{10}$/.test(form.driverMobile)) {
       alert("Driver mobile must contain exactly 10 digits.");
       return;
     }
-    if (form.driverAadhaar && !/^\d{12}$/.test(form.driverAadhaar)) {
+    if (!(form.driverAadhaar=="" || form.driverAadhaar == undefined) && !/^\d{12}$/.test(form.driverAadhaar)) {
       alert("Driver Aadhaar must contain exactly 12 digits.");
+      return;
+    }
+    if (form.personOrVehicle=='Vehicle' && (form.driverLicense=="" || form.driverLicense == undefined)) {
+      alert("Driver license is missing.");
       return;
     }
 
@@ -666,8 +677,7 @@ export default function MaterialEntryFormModal({
             <Col xs={12} md={6} lg={4}>
               <Form.Group controlId="material-entry-contractorAadhaar">
                 <Form.Label>
-                  Contractor aadhaar (12-digit){" "}
-                  <span className="text-danger">*</span>
+                  Contractor aadhaar (12-digit)
                 </Form.Label>
                 <Autocomplete
                   className="w-100"
@@ -728,7 +738,6 @@ export default function MaterialEntryFormModal({
                     <TextField
                       {...params}
                       placeholder={"Select From Dropdown or Type For New..."}
-                      required
                       inputProps={{
                         ...params.inputProps,
                         inputMode: "numeric",
@@ -892,6 +901,7 @@ export default function MaterialEntryFormModal({
                   name="vehicleNo"
                   value={form.vehicleNo}
                   onChange={handleChange}
+                  required
                   maxLength={50}
                 />
                 <EntryField
@@ -899,6 +909,7 @@ export default function MaterialEntryFormModal({
                   name="driverName"
                   value={form.driverName}
                   onChange={handleChange}
+                  required
                   maxLength={50}
                 />
                 <EntryField
@@ -909,30 +920,32 @@ export default function MaterialEntryFormModal({
                   maxLength={50}
                 />
                 <EntryField
-                  label="Driver mobile"
+                  label="Driver mobile (10-digit)"
                   name="driverMobile"
                   value={form.driverMobile}
                   onChange={handleChange}
+                  required
                   maxLength={10}
                   inputMode="numeric"
                   pattern="([0-9]{10})?"
-                  title="Enter a 10-digit mobile number, or leave blank."
+                  placeholder="Enter a 10-digit mobile number"
                 />
                 <EntryField
-                  label="Driver Aadhaar"
+                  label="Driver Aadhaar (12-digit)"
                   name="driverAadhaar"
                   value={form.driverAadhaar}
                   onChange={handleChange}
                   maxLength={12}
                   inputMode="numeric"
                   pattern="([0-9]{12})?"
-                  title="Enter a 12-digit Aadhaar number, or leave blank."
+                  placeholder="Enter a 12-digit Aadhaar number, or leave blank."
                 />
                 <EntryField
                   label="Driver license"
                   name="driverLicense"
                   value={form.driverLicense}
                   onChange={handleChange}
+                  required
                   maxLength={50}
                 />
               </>
