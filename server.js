@@ -2058,6 +2058,42 @@ function drawReportCell(doc, text, x, y, width, height, options = {}) {
     });
 }
 
+function drawReportCellStrikeThrough(doc, text, x, y, width, fontSize, padding) {
+  const content = String(text ?? "");
+  const contentWidth = width - padding * 2;
+  if (!content.trim() || contentWidth <= 0) return;
+
+  doc.font("Helvetica").fontSize(fontSize);
+  const lines = [];
+  content.split(/\r?\n/).forEach((paragraph) => {
+    let line = "";
+    paragraph.split(/\s+/).filter(Boolean).forEach((word) => {
+      const candidate = line ? `${line} ${word}` : word;
+      if (line && doc.widthOfString(candidate) > contentWidth) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = candidate;
+      }
+    });
+    if (line) lines.push(line);
+  });
+
+  const lineHeight = doc.currentLineHeight(true);
+  const textTop = y + padding;
+  lines.forEach((line, index) => {
+    const lineWidth = Math.min(doc.widthOfString(line), contentWidth);
+    const lineX = x + padding + (contentWidth - lineWidth) / 2;
+    const lineY = textTop + index * lineHeight + fontSize * 0.55;
+    doc.save()
+      .lineWidth(0.8)
+      .moveTo(lineX, lineY)
+      .lineTo(lineX + lineWidth, lineY)
+      .stroke()
+      .restore();
+  });
+}
+
 function createLabourPermissionReport(rows) {
   rows = Array.isArray(rows) ? rows : [];
   const doc = new PDFDocument({ size: "A4", layout: "landscape", margin: 28, bufferPages: true });
@@ -2136,19 +2172,35 @@ function createLabourPermissionReport(rows) {
         const rowY = y + headerHeight + rowIndex * rowHeight;
         drawReportCell(doc, row ? pageIndex * rowsPerPage + rowIndex + 1 + group * 7 : "", x, rowY, 38, rowHeight, { fontSize: 9, align: "center" });
         const approverName = row?.APPROVED_BY || "";
+        const labourName = String(row?.LABOUR_NAME || "");
         drawReportCell(
           doc,
           row
             ? showApproverPerRow
-              ? `${row.LABOUR_NAME || ""} ${showTimeInPerRow ? `\nTime In: ${row.TIME_IN}` : ""}\nApproved by: ${approverName}\nApproved On: ${formatReportDate(row.APPROVED_AT)}`
-              : `${row.LABOUR_NAME || ""} ${showTimeInPerRow ? `\nTime In: ${row.TIME_IN}` : ""}`
+              ? `${labourName} ${showTimeInPerRow ? `\nTime In: ${row.TIME_IN}` : ""}\nApproved by: ${approverName}\nApproved On: ${formatReportDate(row.APPROVED_AT)}`
+              : `${labourName} ${showTimeInPerRow ? `\nTime In: ${row.TIME_IN}` : ""}`
             : "",
           x + 38,
           rowY,
           groupWidth - 88,
           rowHeight,
-          { fontSize: 9, padding: 3 },
+          {
+            fontSize: 9,
+            padding: 3,
+          },
         );
+        if (row && labourName && String(row.GATE_PASS_NO ?? "").trim() === "") {
+          doc.font("Helvetica").fontSize(9);
+          const nameWidth = Math.min(doc.widthOfString(labourName), groupWidth - 94);
+          const nameX = x + 41;
+          const strikeY = rowY + 3 + 9 * 0.55;
+          doc.save()
+            .lineWidth(0.8)
+            .moveTo(nameX, strikeY)
+            .lineTo(nameX + nameWidth, strikeY)
+            .stroke()
+            .restore();
+        }
         drawReportCell(doc, row?.GATE_PASS_NO || "", x + groupWidth - 50, rowY, 50, rowHeight, { fontSize: 9, align: "center" });
       }
     }
@@ -2257,7 +2309,8 @@ function createLabourRegisterReport(rows) {
       rowY = y + headerHeight;
     }
     let x = left;
-    (Array.isArray(columns) ? columns : []).forEach(([, columnWidth], columnIndex) => {
+    const shouldStrikeRow = String(row.GATE_PASS_NO ?? "").trim() === "";
+    (Array.isArray(columns) ? columns : []).forEach(([label, columnWidth], columnIndex) => {
       const scaledWidth = columnWidth * scale;
       drawReportCell(doc, values[columnIndex], x, rowY, scaledWidth, rowHeight, {
         fontSize: 9,
@@ -2265,6 +2318,17 @@ function createLabourRegisterReport(rows) {
         wrap: true,
         padding: cellPadding,
       });
+      if (shouldStrikeRow && label === "Name of the Worker") {
+        drawReportCellStrikeThrough(
+          doc,
+          values[columnIndex],
+          x,
+          rowY,
+          scaledWidth,
+          9,
+          cellPadding,
+        );
+      }
       x += scaledWidth;
     });
     rowY += rowHeight;
