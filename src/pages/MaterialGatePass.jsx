@@ -220,7 +220,7 @@ function FormField({
           ListboxProps={{
             sx: {
               "& .MuiAutocomplete-option": {
-                fontSize: "0.8rem",
+                fontSize: "0.875rem",
                 lineHeight: 1.4,
               },
             },
@@ -1242,7 +1242,7 @@ function MaterialForm({
               contractorList.length > 0
                 ? [
                     ...new Set(
-                      contractorList.map((item) =>
+                      contractorList.filter(item=>item.STATUS=='ACTIVE').map((item) =>
                         toTitleCase(item["CONTRACTOR_NAME"]),
                       ),
                     ),
@@ -1787,7 +1787,7 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
   const isIncoming =
     details.type === "ioc_incoming" || details.type === "contractor_incoming";
   const location_officerList = officerList.filter((item) =>
-    ["ADMIN", "SUPER_ADMIN"].includes(item.ROLE),
+    ["ADMIN", "SUPER_ADMIN"].includes(item.ROLE) && item.STATUS=='ACTIVE'
   );
   const checkIfOfficerListHasDuplicates =
     location_officerList.length !=
@@ -1804,7 +1804,7 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
       ]
     : [...new Set(location_officerList.map((item) => item["OFFICER_NAME"]))];
   const location_securityList = officerList.filter(
-    (item) => item.ROLE === "SECURITY",
+    (item) => item.ROLE === "SECURITY" && item.STATUS=='ACTIVE'
   );
   const checkIfSecurityListHasDuplicates =
     location_securityList.length !=

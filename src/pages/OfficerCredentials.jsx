@@ -48,6 +48,24 @@ const FREE_EMAIL_DOMAINS = new Set([
   "mail.com",
   "zoho.com",
 ]);
+
+function toTitleCase(value) {
+  return String(value || "")
+    .replace(/\s+/g, " ")
+    .replace(/\b\w+/g, (word) => {
+      if (/[A-Z]/.test(word.slice(1))) {
+        return word;
+      }
+      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    });
+}
+
+function toProperCase(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/\b[a-z]/g, (char) => char.toUpperCase());
+}
+
 const isValidEmail = (value) =>
   EMAIL_REGEX.test(
     String(value || "")
@@ -61,17 +79,6 @@ const isBusinessEmail = (value) => {
     .split("@")[1];
   return Boolean(domain) && !FREE_EMAIL_DOMAINS.has(domain);
 };
-
-function toTitleCase(value) {
-  return String(value || "")
-    .replace(/\s+/g, " ")
-    .replace(/\b\w+/g, (word) => {
-      if (/[A-Z]/.test(word.slice(1))) {
-        return word;
-      }
-      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
-    });
-}
 
 export default function OfficerCredentials({
   handleSyncOfficer,
@@ -607,10 +614,13 @@ export default function OfficerCredentials({
     }
     setEditingOfficerId(officer.ID);
     setEditDraft({
-      OFFICER_NAME: officer.OFFICER_NAME || "",
+      OFFICER_NAME: toProperCase(officer.OFFICER_NAME) || "",
+      DESIGNATION: toTitleCase(officer.DESIGNATION) || "",
       Emp_ID: officer.Emp_ID || "",
       MOBILE_NO: officer.MOBILE_NO || "",
-      MAIL_ID: officer.MAIL_ID || "",
+      MAIL_ID: officer.MAIL_ID?.toLowerCase() || "",
+      ROLE: officer.ROLE || "",
+      STATUS: officer.STATUS || ""
     });
     setEditOtp("");
     setEditOtpSent(false);
@@ -704,7 +714,6 @@ export default function OfficerCredentials({
       setEditOtpLoading(false);
     }
   };
-
   const handleUpdateOfficer = async (officer) => {
     const name = String(editDraft.OFFICER_NAME || "").trim();
     const designation = String(editDraft.DESIGNATION || "").trim();
@@ -964,7 +973,7 @@ export default function OfficerCredentials({
                   value={name}
                   style={{ backgroundColor: "white" }}
                   onChange={(e) =>
-                    setName(toTitleCase(e.target.value))
+                    setName(toProperCase(e.target.value))
                   }
                   sx={{
                     // 1. Increase font size of the placeholder/input text
@@ -1016,7 +1025,7 @@ export default function OfficerCredentials({
                   placeholder="required only for officer role"
                   style={{ backgroundColor: "white" }}
                   disabled={userType === "SECURITY" || role === "SECURITY"}
-                  onChange={(e) => setDesignation(e.target.value)}
+                  onChange={(e) => setDesignation(toTitleCase(e.target.value))}
                   sx={{
                     // 1. Increase font size of the placeholder/input text
                     "& .MuiInputBase-input": {
@@ -1070,7 +1079,7 @@ export default function OfficerCredentials({
                   error={Boolean(mailID) && !isValidEmail(mailID)}
                   style={{ backgroundColor: "white" }}
                   onChange={(e) => {
-                    setMailID(e.target.value || "");
+                    setMailID(e.target.value.toLowerCase() || "");
                     setOtpSent(false);
                     setOtpVerified(false);
                     setOtp("");
@@ -1217,7 +1226,7 @@ export default function OfficerCredentials({
                       onChange={(event) =>
                         setEditDraft((draft) => ({
                           ...draft,
-                          OFFICER_NAME: event.target.value,
+                          OFFICER_NAME: toProperCase(event.target.value),
                         }))
                       }
                       fullWidth
@@ -1234,7 +1243,7 @@ export default function OfficerCredentials({
                       onChange={(event) =>
                         setEditDraft((draft) => ({
                           ...draft,
-                          DESIGNATION: event.target.value,
+                          DESIGNATION: toTitleCase(event.target.value),
                         }))
                       }
                       fullWidth
@@ -1300,7 +1309,7 @@ export default function OfficerCredentials({
                           !isValidEmail(editDraft.MAIL_ID)
                         }
                         onChange={(event) => {
-                          const next = event.target.value;
+                          const next = event.target.value.toLowerCase();
                           setEditDraft((draft) => ({
                             ...draft,
                             MAIL_ID: next,

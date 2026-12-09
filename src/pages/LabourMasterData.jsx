@@ -10,6 +10,7 @@ import {
   Autocomplete,
   Typography,
   Box,
+  MenuItem,
 } from "@mui/material";
 import { Download, Edit, Save, Cancel, Delete, Add } from "@mui/icons-material";
 import { SetLabourMasterList } from "../action/userSlice";
@@ -29,6 +30,12 @@ function toTitleCase(value) {
       }
       return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
     });
+}
+
+function toProperCase(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/\b[a-z]/g, (char) => char.toUpperCase());
 }
 
 export default function LabourMasterData({ handleSync }) {
@@ -184,7 +191,7 @@ export default function LabourMasterData({ handleSync }) {
       address: record.ADDRESS || "",
     });
   };
-
+  
   const handleSaveLabour = async (record) => {
     if (
       !editingLabour?.contractor ||
@@ -216,7 +223,7 @@ export default function LabourMasterData({ handleSync }) {
       const updatedRecord = {
         ...record,
         CONTRACTOR: editingLabour.contractor,
-        LABOUR_NAME: toTitleCase(editingLabour.labourName),
+        LABOUR_NAME: toProperCase(editingLabour.labourName),
         MOBILE_NO: editingLabour.mobileNo,
         AADHAAR_NO: editingLabour.aadhaarNo.toUpperCase(),
         ADDRESS: editingLabour.address,
@@ -425,7 +432,7 @@ export default function LabourMasterData({ handleSync }) {
                     freeSolo
                     options={
                       contractorList.length > 0
-                        ? contractorList.map((contractor) =>
+                        ? contractorList.filter(item=>item.STATUS=='ACTIVE').map((contractor) =>
                             toTitleCase(contractor["CONTRACTOR_NAME"].trim()),
                           )
                         : []
@@ -475,7 +482,7 @@ export default function LabourMasterData({ handleSync }) {
                     value={labourName}
                     style={{ backgroundColor: "white" }}
                     onChange={(e) =>
-                      setLabourName(toTitleCase(e.target.value))
+                      setLabourName(toProperCase(e.target.value))
                     }
                     sx={{
                       // 1. Increase font size of the placeholder/input text
@@ -650,12 +657,34 @@ export default function LabourMasterData({ handleSync }) {
                             select
                             size="small"
                             value={editingLabour.contractor}
-                            SelectProps={{ native: true }}
+                            SelectProps={{
+                              MenuProps: {
+                                MenuListProps: {
+                                  sx: { py: 0 },
+                                },
+                                PaperProps: {
+                                  sx: {
+                                    maxHeight: 350,
+                                    "& .MuiMenuItem-root": {
+                                      minHeight: "auto",
+                                      py: 1,
+                                      cursor: "pointer",
+                                    },
+                                  },
+                                },
+                              },
+                            }}
                             sx={{
                               minWidth: 180,
                               "& .MuiInputBase-input": {
                                 textAlign: "center",
                                 backgroundColor: "#f5f5f5",
+                                cursor: "pointer",
+                                paddingTop: "10px !important",
+                                paddingBottom: "10px !important",
+                              },
+                              "& .MuiSelect-select": {
+                                cursor: "pointer",
                               },
                             }}
                             onChange={(e) =>
@@ -665,14 +694,31 @@ export default function LabourMasterData({ handleSync }) {
                               })
                             }
                           >
-                            {contractorList.map((contractorRecord) => (
-                              <option
-                                key={contractorRecord.ID}
-                                value={contractorRecord.CONTRACTOR_NAME}
-                              >
-                                {contractorRecord.CONTRACTOR_NAME}
-                              </option>
-                            ))}
+                            {[...contractorList].filter(item=>item.STATUS == 'ACTIVE')
+                              .sort((a, b) => {
+                                const aName = a.CONTRACTOR_NAME || "";
+                                const bName = b.CONTRACTOR_NAME || "";
+                                const aIsCurrent =
+                                  aName.toLowerCase() === editingLabour.contractor.toLowerCase();
+                                const bIsCurrent =
+                                  bName.toLowerCase() === editingLabour.contractor.toLowerCase();
+
+                                if (aIsCurrent !== bIsCurrent) {
+                                  return aIsCurrent ? -1 : 1;
+                                }
+                                return aName.localeCompare(bName, undefined, {
+                                  sensitivity: "base",
+                                });
+                              })
+                              .map((contractorRecord) => (
+                                <MenuItem
+                                  key={contractorRecord.ID}
+                                  value={contractorRecord.CONTRACTOR_NAME}
+                                  sx={{ borderBottom: "1px solid #222" }}
+                                >
+                                  {contractorRecord.CONTRACTOR_NAME}
+                                </MenuItem>
+                              ))}
                           </TextField>
                         ) : record ? (
                           record.CONTRACTOR

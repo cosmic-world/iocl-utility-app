@@ -191,7 +191,7 @@ export default function LabourApprovalDashboard() {
                   ? [
                       ...new Set([
                         ...todayListedContractors,
-                        ...contractorList.map((item) =>
+                        ...contractorList.filter(item=>item.STATUS=='ACTIVE').map((item) =>
                           toTitleCase(item["CONTRACTOR_NAME"].trim()),
                         ),
                       ]),

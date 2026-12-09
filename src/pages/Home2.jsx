@@ -160,16 +160,6 @@ export default function contacts() {
               <Typography className="app-name">
                 <GridView color="primary" sx={{ zoom: 3, mb: 1 }} />
                 <span>Material Mangement</span>
-                {/* <span
-                  style={{
-                    display: "block",
-                    fontSize: "0.8rem",
-                    color: "gray",
-                    opacity: 0.7,
-                  }}
-                >
-                  Under Development
-                </span> */}
               </Typography>
             </CardContent>
           </CardActionArea>

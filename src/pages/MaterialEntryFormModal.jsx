@@ -149,7 +149,9 @@ export default function MaterialEntryFormModal({
   };
   const [success, setSuccess] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const contractorNameOptions = contractorList.map((item) =>
+  const contractorNameOptions = contractorList
+  .filter(item=>item.STATUS=='ACTIVE')
+  .map((item) =>
     toTitleCase(item["CONTRACTOR_NAME"]),
   );
   const requestTypeList = [
@@ -198,7 +200,8 @@ export default function MaterialEntryFormModal({
   const selectedOfficerList = fullOfficerList.filter(
     (val) =>
       val["LOCATION_CODE"] == form.locationCode &&
-      ["ADMIN", "SUPER_ADMIN"].includes(val.ROLE),
+      ["ADMIN", "SUPER_ADMIN"].includes(val.ROLE) 
+      && val.STATUS=='ACTIVE'
   );
   const checkIfOfficerListHasDuplicates =
     selectedOfficerList.length !=
@@ -217,7 +220,7 @@ export default function MaterialEntryFormModal({
 
   const location_securityList = fullOfficerList.filter(
     (item) =>
-      item["LOCATION_CODE"] == form.locationCode && item.ROLE === "SECURITY",
+      item["LOCATION_CODE"] == form.locationCode && item.ROLE === "SECURITY" && item.STATUS=='ACTIVE'
   );
 
   const checkIfSecurityListHasDuplicates =

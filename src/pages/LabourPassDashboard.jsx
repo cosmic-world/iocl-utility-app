@@ -74,7 +74,7 @@ export default function LabourPassDashboard() {
     fetchLabourEntryRecords();
   }, []);
   const location_officerList = officerList.filter((item) =>
-    ["ADMIN", "SUPER_ADMIN"].includes(item.ROLE),
+    ["ADMIN", "SUPER_ADMIN"].includes(item.ROLE) && item.STATUS=='ACTIVE'
   );
   const checkIfOfficerListHasDuplicates =
     location_officerList.length !=
@@ -492,7 +492,7 @@ export default function LabourPassDashboard() {
               contractorList.length > 0
                 ? [
                     ...new Set(
-                      contractorList.map((item) =>
+                      contractorList.filter(item=>item.STATUS=='ACTIVE').map((item) =>
                         toTitleCase(item["CONTRACTOR_NAME"].trim()),
                       ),
                     ),
@@ -1060,7 +1060,7 @@ export default function LabourPassDashboard() {
               contractorList.length > 0
                 ? [
                     ...new Set(
-                      contractorList.map((item) =>
+                      contractorList.filter(item=>item.STATUS=='ACTIVE').map((item) =>
                         toTitleCase(item["CONTRACTOR_NAME"].trim()),
                       ),
                     ),

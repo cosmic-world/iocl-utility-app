@@ -609,6 +609,19 @@ const sanitizeValue = (val) => {
   return cleaned;
 };
 
+const toTitleCase = (value) =>
+  String(value || "")
+    .replace(/\s+/g, " ")
+    .replace(/\b\w+/g, (word) => {
+      if (/[A-Z]/.test(word.slice(1))) return word;
+      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    });
+
+const toProperCase = (value) =>
+  String(value || "")
+    .toLowerCase()
+    .replace(/\b[a-z]/g, (character) => character.toUpperCase());
+
 const normalizeOfficerEmpId = (value, role) => {
   const empId = sanitizeValue(value)?.toLowerCase();
   return role == 'SECURITY' ? empId.padStart(8, '0') : empId;
@@ -687,8 +700,8 @@ app.post('/api/upload-ttcrew-excel', uploadExcel.single('excel_file'), trimReque
     for (const row of sheetData) {
         try{
             const locationCode = authorizedLocationCode;
-                const crewName     = sanitizeValue(row['CREW NAME'])?.replace(/\s+/g, " ").toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase()) || "";
-                const vendor       = sanitizeValue(row['VENDOR'])?.replace(/\s+/g, " ").toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase()) || "";
+                const crewName     = toProperCase(sanitizeValue(row['CREW NAME'])?.replace(/\s+/g, " "));
+                const vendor       = toTitleCase(sanitizeValue(row['VENDOR']));
                 const crewType     = sanitizeValue(row['CREW TYPE']);
                 const ttNo         = sanitizeValue(row['TT NO'])?.toUpperCase();
                 const mobile         = sanitizeValue(row['MOBILE NO']);
@@ -824,7 +837,7 @@ app.post('/api/upload-labour-excel', uploadExcel.single('excel_file'), trimReque
     const unavailableContractors = new Set();
     for (const row of sheetData) {
       const locationCode = authorizedLocationCode;
-      const contractor = sanitizeValue(row['CONTRACTOR'])?.replace(/\s+/g, " ").toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase()) || "";
+      const contractor = toTitleCase(sanitizeValue(row['CONTRACTOR']));
       const contractorKey = `${locationCode}:${contractor.toLowerCase()}`;
       if (checkedContractors.has(contractorKey)) continue;
       checkedContractors.add(contractorKey);
@@ -856,8 +869,8 @@ app.post('/api/upload-labour-excel', uploadExcel.single('excel_file'), trimReque
     for (const row of sheetData) {
         try{
             const locationCode = authorizedLocationCode;
-                const labourName     = sanitizeValue(row['WORKER NAME'])?.replace(/\s+/g, " ").toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase()) || "";
-                const contractor       = sanitizeValue(row['CONTRACTOR'])?.replace(/\s+/g, " ").toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase()) || "";
+                const labourName     = toProperCase(sanitizeValue(row['WORKER NAME'])?.replace(/\s+/g, " "));
+                const contractor       = toTitleCase(sanitizeValue(row['CONTRACTOR']));
                 const mobile         = sanitizeValue(row['MOBILE NO']);
                 const aadhaar         = sanitizeValue(row['AADHAAR NO']);
                 const address = sanitizeValue(row['ADDRESS'])?.replace(/\s+/g, " ").toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase()) || "";
@@ -995,7 +1008,7 @@ app.post('/api/upload-contractor-excel', uploadExcel.single('excel_file'), trimR
       try {
         await pool.request()
           .input('locationCode', sql.NVarChar, authorizedLocationCode)
-          .input('contractorName', sql.NVarChar, sanitizeValue(row['CONTRACTOR NAME'])?.replace(/\s+/g, " ").toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase()) || "")
+          .input('contractorName', sql.NVarChar, toTitleCase(sanitizeValue(row['CONTRACTOR NAME'])))
           .input('mailID', sql.NVarChar, sanitizeValue(row['MAIL ID'])?.toLowerCase())
           .input('mobileNo', sql.NVarChar, sanitizeValue(row['MOBILE NO']))
           .query(`
@@ -1698,11 +1711,11 @@ app.post('/api/upload-officer-excel', uploadExcel.single('excel_file'), trimRequ
     for (const row of sheetData) {
         try{
             const locationCode = authorizedLocationCode;
-                const name     = (sanitizeValue(row['NAME']) || '')?.replace(/\s+/g, " ").toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase()) || "";
+                const name     = toProperCase(sanitizeValue(row['NAME'])?.replace(/\s+/g, " "));
                 const mobile         = sanitizeValue(row['MOBILE NO']);
                 const mailID       = (sanitizeValue(row['MAIL ID']) || '').toLocaleLowerCase();
                 const role = String(sanitizeValue(row['ROLE'])).toUpperCase();
-                const designation = (sanitizeValue(row['DESIGNATION']) || '')?.replace(/\s+/g, " ").toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase()) || "";
+                const designation = toTitleCase(sanitizeValue(row['DESIGNATION']));
 
                 if (!isValidEmail(mailID)) {
                   throw new Error(`Invalid email for officer ${name || '(unknown)'}.`);

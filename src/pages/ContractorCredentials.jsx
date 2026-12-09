@@ -336,7 +336,7 @@ export default function ContractorCredentials({ handleSyncContractor }) {
   };
 
   const handleSaveContractor = async (record) => {
-    if (!(userType == "User" || userType == "Contractor")) return;
+    if ((userType == "User" || userType == "Contractor")) return;
     if (
       !editingContractor?.contractorName ||
       !isValidEmail(editingContractor.mailID) ||

@@ -149,7 +149,22 @@ function App() {
         throw new Error("Failed to load officer records");
       }
       const data = await response.json();
-      const officerRecords = Array.isArray(data) ? data : [];
+      const officerRecords = Array.isArray(data)
+        ? [...data].sort((a, b) => {
+            const aIsSecurity =
+              String(a.ROLE || "").toUpperCase() === "SECURITY";
+            const bIsSecurity =
+              String(b.ROLE || "").toUpperCase() === "SECURITY";
+            if (aIsSecurity !== bIsSecurity) return aIsSecurity ? 1 : -1;
+            if (aIsSecurity) return 0;
+
+            const aEmpId = String(a.Emp_ID ?? "").trim();
+            const bEmpId = String(b.Emp_ID ?? "").trim();
+            const aSortId = aEmpId ? Number(aEmpId) : Number.POSITIVE_INFINITY;
+            const bSortId = bEmpId ? Number(bEmpId) : Number.POSITIVE_INFINITY;
+            return aSortId - bSortId;
+          })
+        : [];
       dispatch(SetOfficerMasterList(officerRecords));
     } catch (error) {
       console.error("Failed to fetch officer records", error);
@@ -163,7 +178,22 @@ function App() {
         throw new Error("Failed to load officer records");
       }
       const data = await response.json();
-      const officerRecords = Array.isArray(data) ? data : [];
+      const officerRecords = Array.isArray(data)
+        ? [...data].sort((a, b) => {
+            const aIsSecurity =
+              String(a.ROLE || "").toUpperCase() === "SECURITY";
+            const bIsSecurity =
+              String(b.ROLE || "").toUpperCase() === "SECURITY";
+            if (aIsSecurity !== bIsSecurity) return aIsSecurity ? 1 : -1;
+            if (aIsSecurity) return 0;
+
+            const aEmpId = String(a.Emp_ID ?? "").trim();
+            const bEmpId = String(b.Emp_ID ?? "").trim();
+            const aSortId = aEmpId ? Number(aEmpId) : Number.POSITIVE_INFINITY;
+            const bSortId = bEmpId ? Number(bEmpId) : Number.POSITIVE_INFINITY;
+            return aSortId - bSortId;
+          })
+        : [];
       dispatch(SetFullOfficerList(officerRecords));
     } catch (error) {
       console.error("Failed to fetch officer records", error);

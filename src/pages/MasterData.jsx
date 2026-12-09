@@ -24,6 +24,12 @@ function toTitleCase(value) {
     });
 }
 
+function toProperCase(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/\b[a-z]/g, (char) => char.toUpperCase());
+}
+
 export default function MasterData() {
   const { locationCode, selectedTerminal } = useSelector(
     (state) => state.myApp,
@@ -342,7 +348,7 @@ export default function MasterData() {
               value={crewName}
               style={{ backgroundColor: "white" }}
               onChange={(e) =>
-                setCrewName(toTitleCase(e.target.value))
+                setCrewName(toProperCase(e.target.value))
               }
               sx={{
                 // 1. Increase font size of the placeholder/input text
@@ -431,7 +437,7 @@ export default function MasterData() {
               value={drivingLicence}
               style={{ backgroundColor: "white" }}
               onChange={(e) =>
-                setDrivingLicence(toTitleCase(e.target.value))
+                setDrivingLicence(e.target.value.toUpperCase())
               }
               sx={{
                 // 1. Increase font size of the placeholder/input text
