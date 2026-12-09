@@ -3657,7 +3657,6 @@ app.post("/api/material-entry-form", async (req, res) => {
     const rawTime = String(payload.time || "").trim();
     const time = /^\d{2}:\d{2}$/.test(rawTime) ? `${rawTime}:00` : rawTime;
     const officerSelection = String(payload.officerName || "").trim();
-    const securitySelection = String(payload.securityName || "").trim();
     const personOrVehicleInput = String(payload.personOrVehicle || "").trim();
     const personOrVehicle = /^vehicle$/i.test(personOrVehicleInput)
       ? "Vehicle"
@@ -3714,7 +3713,6 @@ app.post("/api/material-entry-form", async (req, res) => {
       !dateEntry ||
       !/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(time) ||
       !officerSelection ||
-      !securitySelection ||
       !personOrVehicle ||
       requiredFieldMissing ||
       fieldTooLong ||
@@ -3763,25 +3761,6 @@ app.post("/api/material-entry-form", async (req, res) => {
         });
       }
 
-      const securityRequest = pool.request();
-      securityRequest.input("locationCode", sql.NVarChar(100), locationCode);
-      securityRequest.input("securityName", sql.NVarChar(200), securitySelection);
-      const securityResult = await securityRequest.query(`
-        SELECT TOP 1 OFFICER_NAME
-        FROM dbo.OfficerCredentials
-        WHERE LOCATION_CODE = @locationCode
-          AND UPPER(LTRIM(RTRIM(OFFICER_NAME))) = UPPER(@securityName)
-          AND UPPER(LTRIM(RTRIM([ROLE]))) = 'SECURITY'
-          AND UPPER(ISNULL([STATUS], 'ACTIVE')) <> 'INACTIVE'
-      `);
-      const security = securityResult.recordset?.[0];
-      if (!security) {
-        return res.status(400).json({
-          success: false,
-          message: "Select active security personnel for this location.",
-        });
-      }
-
       const entryValues = {
         Location_Code: locationCode,
         Type_Of_Request: requestType,
@@ -3794,7 +3773,6 @@ app.post("/api/material-entry-form", async (req, res) => {
         Contractor_Mobile: contractorMobile,
         Contractor_Aadhaar: contractorAadhaar || null,
         Person_responsible: String(payload.personResponsible).trim(),
-        Security_Name: security.OFFICER_NAME,
         Materials: String(payload.materials).trim(),
         Content: String(payload.content).trim(),
         Purpose: String(payload.purpose).trim(),
@@ -3822,7 +3800,6 @@ app.post("/api/material-entry-form", async (req, res) => {
         "Contractor_Name",
         "Contractor_Mobile",
         "Person_responsible",
-        "Security_Name",
         "Materials",
         "Content",
         "Purpose",

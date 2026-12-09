@@ -1,15 +1,13 @@
 import React, { useEffect, useState } from "react";
-import { Alert, Button, Col, Form, Modal, Row, Spinner } from "react-bootstrap";
+import { Button, Col, Form, Modal, Row, Spinner } from "react-bootstrap";
 import { apiUrl } from "../api";
 import ModalDialog from "react-bootstrap/ModalDialog";
 import Draggable from "react-draggable";
 import {
-  IconButton,
   TextField,
   Autocomplete,
-  CircularProgress,
 } from "@mui/material";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 
 class DraggableModalDialog extends React.Component {
   render() {
@@ -19,47 +17,6 @@ class DraggableModalDialog extends React.Component {
       </Draggable>
     );
   }
-}
-
-function getLocalDate() {
-  const date = new Date();
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
-function getLocalTime() {
-  return new Date().toTimeString().slice(0, 8);
-}
-
-function createInitialForm(requestType, contractorName) {
-  return {
-    requestType,
-    date: getLocalDate(),
-    time: getLocalTime(),
-    fromLocation: "",
-    toLocation: "",
-    officerName: "",
-    contractorName: contractorName || "",
-    contractorMobile: "",
-    contractorAadhaar: "",
-    personResponsible: "",
-    securityName: "",
-    materials: "",
-    content: "",
-    purpose: "",
-    remarks: "",
-    quantity: "",
-    challanNo: "",
-    personOrVehicle: "Person",
-    vehicleNo: "",
-    driverName: "",
-    helperName: "",
-    driverAadhaar: "",
-    driverMobile: "",
-    driverLicense: "",
-  };
 }
 
 function FormSection({ number, title, description, children }) {
@@ -97,7 +54,7 @@ function EntryField({
         <Form.Control
           name={name}
           type={type}
-          value={value}
+          value={value ?? ""}
           onChange={onChange}
           required={required}
           maxLength={maxLength}
@@ -184,7 +141,6 @@ export default function MaterialEntryFormModal({
       "toLocation",
       "driverName",
       "helperName",
-      "securityName",
       "locationName",
       "personResponsible",
     ].includes(name)
@@ -218,25 +174,6 @@ export default function MaterialEntryFormModal({
       ]
     : [...new Set(selectedOfficerList.map((item) => item["OFFICER_NAME"]))];
 
-  const location_securityList = fullOfficerList.filter(
-    (item) =>
-      item["LOCATION_CODE"] == form.locationCode && item.ROLE === "SECURITY" && item.STATUS=='ACTIVE'
-  );
-
-  const checkIfSecurityListHasDuplicates =
-    location_securityList.length !=
-    [...new Set(location_securityList.map((item) => item["OFFICER_NAME"]))]
-      .length;
-  const FinalSecurityList = checkIfSecurityListHasDuplicates
-    ? [
-        ...new Set(
-          location_securityList.map(
-            (item) => `${item["OFFICER_NAME"]}(${item["MOBILE_NO"]})`,
-          ),
-        ),
-      ]
-    : [...new Set(location_securityList.map((item) => item["OFFICER_NAME"]))];
-
   const handleSubmit = async (event) => {
     event.preventDefault();
     setSuccess("");
@@ -252,7 +189,6 @@ export default function MaterialEntryFormModal({
       ["Contractor name", form.contractorName],
       ["Contractor mobile", form.contractorMobile],
       ["Person responsible", form.personResponsible],
-      ["Security name", form.securityName],
       ["Materials", form.materials],
       ["Content", form.content],
       ["Purpose", form.purpose],
@@ -266,7 +202,6 @@ export default function MaterialEntryFormModal({
       alert(`${missingField[0]} is required.`);
       return;
     }
-
     const [year, month, day] = form.date.split("-").map(Number);
     const entryDate = new Date(year, month - 1, day);
     if (
@@ -282,7 +217,6 @@ export default function MaterialEntryFormModal({
       alert("Enter a valid entry time.");
       return;
     }
-
     const fieldLimits = [
       ["Location code", form.locationCode, 50],
       ["Type of request", form.requestType, 200],
@@ -291,7 +225,6 @@ export default function MaterialEntryFormModal({
       ["Approving officer", form.officerName, 50],
       ["Contractor name", form.contractorName, 50],
       ["Person responsible", form.personResponsible, 50],
-      ["Security name", form.securityName, 50],
       ["Materials", form.materials, 200],
       ["Content", form.content, 200],
       ["Purpose", form.purpose, 200],
@@ -312,7 +245,6 @@ export default function MaterialEntryFormModal({
       );
       return;
     }
-
     if (!/^\d{10}$/.test(form.contractorMobile)) {
       alert("Contractor mobile must contain exactly 10 digits.");
       return;
@@ -359,7 +291,6 @@ export default function MaterialEntryFormModal({
       alert("Driver license is missing.");
       return;
     }
-
     setSubmitting(true);
     try {
       const response = await fetch(apiUrl("/api/material-entry-form"), {
@@ -370,10 +301,11 @@ export default function MaterialEntryFormModal({
       const data = await response.json();
       if (!response.ok) {
         alert(data.message || "Unable to submit the material request.");
+        return;
       }
       setForm({});
       setSuccess(data.message || "Request submitted for approval.");
-      alert("Request submitted for approval.")
+      alert(data.message || "Request submitted for approval.");
     } catch (submitError) {
       alert(submitError.message || "Unable to submit the material request.");
     } finally {
@@ -432,7 +364,6 @@ export default function MaterialEntryFormModal({
                       locationName: selectedLocation?.value || "",
                       locationCode: selectedLocation?.label || "",
                       officerName: "",
-                      securityName: "",
                     }));
                   }}
                   ListboxProps={{
@@ -469,7 +400,7 @@ export default function MaterialEntryFormModal({
                 </Form.Label>
                 <Form.Select
                   name="requestType"
-                  value={form.requestType}
+                  value={form.requestType ?? ""}
                   onChange={handleChange}
                   required
                 >
@@ -530,7 +461,7 @@ export default function MaterialEntryFormModal({
                 </Form.Label>
                 <Form.Select
                   name="officerName"
-                  value={form.officerName}
+                  value={form.officerName ?? ""}
                   onChange={handleChange}
                   required
                 >
@@ -553,6 +484,7 @@ export default function MaterialEntryFormModal({
                   options={contractorNameOptions}
                   freeSolo
                   value={form.contractorName || null}
+                  inputValue={form.contractorName || ""}
                   getOptionLabel={(option) =>
                     typeof option === "string"
                       ? option
@@ -632,7 +564,7 @@ export default function MaterialEntryFormModal({
                   }
                   freeSolo
                   value={form.contractorMobile || null}
-                  inputValue={form.contractorMobile}
+                  inputValue={form.contractorMobile || ""}
                   getOptionLabel={(option) =>
                     typeof option === "string"
                       ? option
@@ -714,7 +646,7 @@ export default function MaterialEntryFormModal({
                   }
                   freeSolo
                   value={form.contractorAadhaar || null}
-                  inputValue={form.contractorAadhaar}
+                  inputValue={form.contractorAadhaar || ""}
                   getOptionLabel={(option) =>
                     typeof option === "string"
                       ? option
@@ -780,67 +712,6 @@ export default function MaterialEntryFormModal({
               required
               maxLength={50}
             />
-            <Col xs={12} md={6} lg={4}>
-              <Form.Group controlId="material-entry-securityName">
-                <Form.Label>
-                  Security name <span className="text-danger">*</span>
-                </Form.Label>
-                <Autocomplete
-                  className="w-100"
-                  options={FinalSecurityList.map((value) => toTitleCase(value))}
-                  freeSolo
-                  value={form.securityName || null}
-                  getOptionLabel={(option) =>
-            typeof option === "object" ? option.label : option
-          }
-                  isOptionEqualToValue={(option, value) => option === value}
-                  ListboxProps={{
-                    sx: {
-                      "& .MuiAutocomplete-option": {
-                        fontSize: "0.875rem",
-                        lineHeight: 1.4,
-                      },
-                    },
-                  }}
-                  onInputChange={(event, newValue, reason) => {
-                    newValue !== null
-                      ? setForm((current) => ({
-                          ...current,
-                          ["securityName"]: toTitleCase(newValue)
-                        }))
-                      : setForm((current) => ({
-                          ...current,
-                          ["securityName"]: "",
-                        }));
-                  }}
-                  onChange={(e, newValue) =>
-                    newValue !== null
-                      ? setForm((current) => ({
-                          ...current,
-                          ["securityName"]: toTitleCase(newValue),
-                        }))
-                      : setForm((current) => ({
-                          ...current,
-                          ["securityName"]: "",
-                        }))
-                  }
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      placeholder={"Select From Dropdown or Type For New..."}
-                      InputProps={{
-                        ...params.InputProps,
-                        style: {
-                          fontFamily: "inherit",
-                          fontSize: "0.9rem",
-                          height: "40px",
-                        },
-                      }}
-                    />
-                  )}
-                />
-              </Form.Group>
-            </Col>
           </FormSection>
 
           <FormSection
@@ -857,7 +728,7 @@ export default function MaterialEntryFormModal({
                   as="textarea"
                   rows={1}
                   name="materials"
-                  value={form.materials}
+                  value={form.materials ?? ""}
                   onChange={handleChange}
                   required
                   maxLength={200}
@@ -873,7 +744,7 @@ export default function MaterialEntryFormModal({
                   as="textarea"
                   rows={1}
                   name="content"
-                  value={form.content}
+                  value={form.content ?? ""}
                   onChange={handleChange}
                   required
                   maxLength={200}
@@ -889,7 +760,7 @@ export default function MaterialEntryFormModal({
                   as="textarea"
                   rows={1}
                   name="purpose"
-                  value={form.purpose}
+                  value={form.purpose ?? ""}
                   onChange={handleChange}
                   required
                   maxLength={200}
@@ -905,7 +776,7 @@ export default function MaterialEntryFormModal({
               maxLength={50}
             />
             <EntryField
-              label="Challan number"
+              label="Challan number / LR no"
               name="challanNo"
               value={form.challanNo}
               onChange={handleChange}
@@ -918,7 +789,7 @@ export default function MaterialEntryFormModal({
                   as="textarea"
                   rows={1}
                   name="remarks"
-                  value={form.remarks}
+                  value={form.remarks ?? ""}
                   onChange={handleChange}
                   maxLength={50}
                 />
@@ -938,7 +809,7 @@ export default function MaterialEntryFormModal({
                 </Form.Label>
                 <Form.Select
                   name="personOrVehicle"
-                  value={form.personOrVehicle}
+                  value={form.personOrVehicle ?? ""}
                   onChange={handleChange}
                   required
                 >

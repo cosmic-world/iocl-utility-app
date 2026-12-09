@@ -542,6 +542,9 @@ height: 26vh;
     height: calc(100vh - 2rem);
     max-height: calc(100vh - 2rem);
   }
+  .material-entry-modal .modal-header .btn-close {
+    display: none;
+  }
   .material-entry-modal .modal-header,
   .material-entry-modal .modal-body,
   .material-entry-modal .modal-footer {
