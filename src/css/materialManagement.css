@@ -7,7 +7,7 @@
   min-height: 0;
   height: 100%;
   flex: 1 1 0;
-  overflow: hidden;
+  overflow: auto;
   box-sizing: border-box;
   background: var(--mm-muted-surface);
 }
@@ -222,6 +222,7 @@
   box-sizing: border-box;
   height: 20vh;
   max-height: 20vh;
+    flex: 0 0 20vh;
   min-height: 0;
   min-width: 0;
   overflow: auto;
@@ -230,8 +231,13 @@
   border-radius: 6px;
 }
 
-.mm-import-table-wrap .ttes_table,
-.mm-register-table .ttes_table {
+.mm-register-table-wrap{
+height: 26vh;
+  max-height: 26vh;
+    flex: 0 0 26vh;
+}
+
+.mm-import-table-wrap .ttes_table {
   width: 100%;
   margin-bottom: 0;
   font-family: "Lucida Sans";
@@ -263,13 +269,10 @@
 }
 
 .mm-import-table-wrap .ttes_table th,
-.mm-import-table-wrap .ttes_table td,
-.mm-register-table .ttes_table th,
-.mm-register-table .ttes_table td {
+.mm-import-table-wrap .ttes_table td {
   vertical-align: middle;
 }
 
-.mm-register-table .table-head th,
 .mm-import-table-wrap .table-head th {
   position: sticky;
   top: 0;
@@ -323,8 +326,7 @@
   white-space: nowrap;
 }
 
-.mm-entry-table .mm-centered-column,
-.mm-register-table .mm-centered-column {
+.mm-entry-table .mm-centered-column {
   text-align: center;
   width: 160px;
 }
@@ -342,16 +344,6 @@
   margin: 0 14px;
 }
 
-.mm-register-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: center;
-  align-items: center;
-  gap: 8px 12px;
-  margin-bottom: 8px;
-}
-
 .mm-register-tools .mm-field {
   width: 112px;
   margin-right: 2px;
@@ -363,17 +355,8 @@
   min-height: 31px;
 }
 
-.mm-register-table {
-  box-sizing: border-box;
-  height: 28vh;
-  max-height: 28vh;
-  min-height: 0;
-  flex: 0 0 28vh;
-}
-
-.mm-register-table .mm-empty-row td {
-  height: 150px;
-  background: var(--mm-surface);
+.ttes_table > tbody > tr.mm-empty-row > td {
+  border: 0 !important;
 }
 
 .mm-import-error {
@@ -509,11 +492,6 @@
 }
 
 @media (max-width: 980px) {
-  .mm-toolbar {
-    min-height: 0;
-    justify-content: center;
-  }
-
   .mm-check {
     min-height: 0;
     padding: 0px 4px;
@@ -557,10 +535,6 @@
   .mm-register-area {
     margin: 0 8px;
   }
-
-  .mm-register-tools {
-    justify-content: flex-start;
-  }
 }
 
 @media (max-width: 575px) {
@@ -577,4 +551,24 @@
   .material-entry-modal .modal-content {
     height: 90%;
   }
+  .mm-nav {
+  display: grid;
+  flex: 1;
+  box-sizing: border-box;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 2px;
+}
+.navbar {
+  padding: 6px;
+}
+.mm-import-table-wrap {
+  height: 50vh;
+  max-height: 50vh;
+  flex: 0 0 50vh;
+}
+.mm-register-table-wrap {
+  height: 50vh;
+  max-height: 50vh;
+  flex: 0 0 50vh;
+}
 }

@@ -19,7 +19,7 @@ export default function NavbarMaterialManagement({
           size="small"
           sx={{
             my: 0,
-            minWidth: 180,
+            maxWidth: 180,
             width: "100%",
             backgroundColor: showEntryForm ? "null" : "white",
           }}
@@ -35,7 +35,7 @@ export default function NavbarMaterialManagement({
           size="small"
           sx={{
             my: 0,
-            minWidth: 180,
+            maxWidth: 180,
             width: "100%",
             backgroundColor:
               navBarComponent === "iocl_incoming" ? "null" : "white",
@@ -55,7 +55,7 @@ export default function NavbarMaterialManagement({
           size="small"
           sx={{
             my: 0,
-            minWidth: 180,
+            maxWidth: 180,
             width: "100%",
             backgroundColor:
               navBarComponent === "iocl_non_return" ? "null" : "white",
@@ -75,7 +75,7 @@ export default function NavbarMaterialManagement({
           size="small"
           sx={{
             my: 0,
-            minWidth: 180,
+            maxWidth: 180,
             width: "100%",
             backgroundColor:
               navBarComponent === "iocl_returnable" ? "null" : "white",
@@ -95,7 +95,7 @@ export default function NavbarMaterialManagement({
           size="small"
           sx={{
             my: 0,
-            minWidth: 180,
+            maxWidth: 180,
             width: "100%",
             backgroundColor:
               navBarComponent === "contractor_incoming" ? "null" : "white",
@@ -117,7 +117,7 @@ export default function NavbarMaterialManagement({
           size="small"
           sx={{
             my: 0,
-            minWidth: 180,
+            maxWidth: 180,
             width: "100%",
             backgroundColor:
               navBarComponent === "contractor_non_return" ? "null" : "white",
@@ -137,7 +137,7 @@ export default function NavbarMaterialManagement({
           size="small"
           sx={{
             my: 0,
-            minWidth: 180,
+            maxWidth: 180,
             width: "100%",
             backgroundColor:
               navBarComponent === "contractor_return" ? "null" : "white",
@@ -155,7 +155,7 @@ export default function NavbarMaterialManagement({
           size="small"
           sx={{
             my: 0,
-            minWidth: 180,
+            maxWidth: 180,
             width: "100%",
             backgroundColor: navBarComponent === "inward" ? "null" : "white",
           }}
@@ -172,7 +172,7 @@ export default function NavbarMaterialManagement({
           size="small"
           sx={{
             my: 0,
-            minWidth: 180,
+            maxWidth: 180,
             width: "100%",
             backgroundColor: navBarComponent === "outward" ? "null" : "white",
           }}

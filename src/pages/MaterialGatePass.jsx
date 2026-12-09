@@ -441,7 +441,9 @@ function RegisterTable({
   }, [someRowsSelected]);
 
   return (
-    <div className={`mm-table-wrap ${className} permit-display-table-wrap`}>
+    <div 
+    className="mm-import-table-wrap mm-register-table-wrap permit-display-table-wrap"
+    >
       <TableSearchBar
         value={tableSearch}
         onChange={setTableSearch}
@@ -1550,10 +1552,8 @@ function MaterialForm({
             setInsertedMaterialEntryId(null);
           }}
         />
-      </section>
 
-      <section className="mm-register-area" aria-label="Register records">
-        <div className="mm-register-tools">
+          <div className="mm-actions">
           <label
             className={`mm-field`}
             style={{ flexDirection: "row", alignItems: "center", width: 250 }}
@@ -1738,7 +1738,6 @@ function MaterialForm({
           ]}
 
           rows={registerRows}
-          className="mm-register-table"
           selectedRowIds={selectedRegisterRowIds}
           onToggleRow={toggleRegisterRow}
           onSelectAllRows={selectAllRegisterRows}
@@ -1822,7 +1821,7 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
     : [...new Set(location_securityList.map((item) => item["OFFICER_NAME"]))];
 
   return (
-    <div className="mm-page d-flex flex-column justify-content-start w-100">
+    <div className="mm-page d-flex flex-column align-items-start justify-content-start w-100">
       <NavbarMaterialManagement
         onOpenEntryForm={() => setShowEntryForm(true)}
         showEntryForm={showEntryForm}
