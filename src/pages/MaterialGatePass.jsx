@@ -789,6 +789,7 @@ function MaterialForm({
     const requestId = importRequestId.current + 1;
     importRequestId.current = requestId;
     setImportLoading(true);
+    setImportRows([]);
     setSelectedImportRow(null);
     setInsertedMaterialEntryId(null);
     try {

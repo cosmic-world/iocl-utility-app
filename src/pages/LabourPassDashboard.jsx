@@ -97,9 +97,9 @@ export default function LabourPassDashboard() {
       ? checkIfOfficerListHasDuplicates
         ? officerList.find(
             (item) =>
-              item.OFFICER_NAME === approvingOfficer.split("(")[0].trim(),
+              item.OFFICER_NAME.toLowerCase().trim() === approvingOfficer.split("(")[0].toLowerCase().trim(),
           )?.MAIL_ID || ""
-        : officerList.find((item) => item.OFFICER_NAME === approvingOfficer)
+        : officerList.find((item) => item.OFFICER_NAME.toLowerCase().trim() === approvingOfficer.toLowerCase().trim())
             ?.MAIL_ID || ""
       : "";
 
@@ -114,12 +114,11 @@ export default function LabourPassDashboard() {
       ? checkIfOfficerListHasDuplicates
         ? officerList.find(
             (item) =>
-              item.OFFICER_NAME === approvingOfficer_1.split("(")[0].trim(),
+              item.OFFICER_NAME.toLowerCase().trim() === approvingOfficer_1.split("(")[0].toLowerCase().trim(),
           )?.MAIL_ID || ""
-        : officerList.find((item) => item.OFFICER_NAME === approvingOfficer_1)
+        : officerList.find((item) => item.OFFICER_NAME.toLowerCase().trim() === approvingOfficer_1.toLowerCase().trim())
             ?.MAIL_ID || ""
       : "";
-
   const toggleLabourSelection = (record) => {
     setSelectedLabourIds((current) =>
       current.includes(record.ID)
@@ -225,6 +224,10 @@ export default function LabourPassDashboard() {
       selectedLabourIds.includes(record.ID),
     );
     if (!selectedLabours.length) return alert("Select at least one labour.");
+    console.log('multiPurpose',multiPurpose,'multiTimeIn',multiTimeIn,'selectedOfficerName',
+      selectedOfficerName,'selectedOfficerMail',selectedOfficerMail
+    );
+    
     if (
       !multiPurpose ||
       !multiTimeIn ||

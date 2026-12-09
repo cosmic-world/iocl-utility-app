@@ -234,7 +234,6 @@ export default function MaterialEntryFormModal({
   const handleSubmit = async (event) => {
     event.preventDefault();
     setSuccess("");
-
     const requiredFields = [
       ["Location name", form.locationName],
       ["Location code", form.locationCode],
@@ -368,6 +367,7 @@ export default function MaterialEntryFormModal({
       }
       setForm({});
       setSuccess(data.message || "Request submitted for approval.");
+      alert("Request submitted for approval.")
     } catch (submitError) {
       alert(submitError.message || "Unable to submit the material request.");
     } finally {
@@ -565,9 +565,7 @@ export default function MaterialEntryFormModal({
                     newValue !== null
                       ? setForm((current) => ({
                           ...current,
-                          ["contractorName"]: newValue
-                            .toLocaleUpperCase()
-                            .trim(),
+                          ["contractorName"]: toTitleCase(newValue)
                         }))
                       : setForm((current) => ({
                           ...current,
@@ -578,7 +576,7 @@ export default function MaterialEntryFormModal({
                     newValue !== null
                       ? setForm((current) => ({
                           ...current,
-                          ["contractorName"]: newValue,
+                          ["contractorName"]: toTitleCase(newValue),
                         }))
                       : setForm((current) => ({
                           ...current,
