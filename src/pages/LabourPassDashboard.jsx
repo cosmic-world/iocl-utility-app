@@ -15,6 +15,8 @@ import {
   Radio,
   RadioGroup,
   Box,
+  IconButton,
+  InputAdornment,
 } from "@mui/material";
 import { DemoItem } from "@mui/x-date-pickers/internals/demo";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
@@ -22,12 +24,17 @@ import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import dayjs from "dayjs";
 import { TimePicker } from "@mui/x-date-pickers/TimePicker";
 import NavbarWorkerEntry from "../components/NavbarWorkerEntry";
+import { Close, Search } from "@mui/icons-material";
 
 function toTitleCase(value) {
   return String(value || "")
     .replace(/\s+/g, " ")
-    .toLowerCase()
-    .replace(/\b\w/g, (character) => character.toUpperCase());
+    .replace(/\b\w+/g, (word) => {
+      if (/[A-Z]/.test(word.slice(1))) {
+        return word;
+      }
+      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    });
 }
 
 export default function LabourPassDashboard() {
@@ -53,6 +60,7 @@ export default function LabourPassDashboard() {
   const [purpose, setPurpose] = useState("");
   const [timeIn, setTimeIn] = useState("");
   const [searchContractor, setSearchContractor] = useState("");
+  const [tableSearch, setTableSearch] = useState("");
   const [approvingOfficer_1, setApprovingOfficer_1] = useState("");
   const [multiPurpose, setMultiPurpose] = useState("");
   const [multiTimeIn, setMultiTimeIn] = useState("");
@@ -72,6 +80,17 @@ export default function LabourPassDashboard() {
     location_officerList.length !=
     [...new Set(location_officerList.map((item) => item["OFFICER_NAME"]))]
       .length;
+  const normalizedTableSearch = tableSearch.trim().toLowerCase();
+  const tableRecords = records.filter((record) => {
+    if (!normalizedTableSearch) return true;
+    const request = recordsLaborsEntry.find(
+      (item) => item.AADHAAR_NO === record.AADHAAR_NO,
+    );
+    return [...Object.values(record), request?.APPROVING_OFFICER, request?.REQUEST_STATUS]
+      .some((value) =>
+        String(value ?? "").toLowerCase().includes(normalizedTableSearch),
+      );
+  });
 
   const FinalOfficerList = checkIfOfficerListHasDuplicates
     ? [
@@ -713,6 +732,72 @@ export default function LabourPassDashboard() {
         <Table bordered hover striped className="ttes_table">
           <thead className="table-head">
             <tr>
+              <th
+                colSpan={8}
+                style={{
+                  border: 0,
+                  padding: "10px 12px",
+                  backgroundColor: "#f8fafc",
+                }}
+              >
+                <div className="d-flex align-items-center justify-content-start flex-wrap gap-2">
+                  <TextField
+                    value={tableSearch}
+                    onChange={(event) => setTableSearch(event.target.value)}
+                    placeholder="Search contractor, worker, mobile, Aadhaar..."
+                    aria-label="Search labour pass records"
+                    size="small"
+                    variant="outlined"
+                    sx={{
+                      width: "min(100%, 480px)",
+                      "& .MuiOutlinedInput-root": {
+                        borderRadius: "10px",
+                        backgroundColor: "#fff",
+                        boxShadow: "0 1px 3px rgba(15, 23, 42, 0.08)",
+                      },
+                      "& .MuiInputBase-input": {
+                        fontFamily: "Lucida Sans",
+                        fontSize: "0.875rem",
+                        padding: "10px 8px",
+                      },
+                      "& .MuiInputBase-input::placeholder": {
+                        opacity: 0.7,
+                        fontSize: "0.8rem",
+                      },
+                    }}
+                    InputProps={{
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <Search fontSize="small" color="action" />
+                        </InputAdornment>
+                      ),
+                      endAdornment: tableSearch ? (
+                        <InputAdornment position="end">
+                          <IconButton
+                            size="small"
+                            aria-label="Clear table search"
+                            onClick={() => setTableSearch("")}
+                            edge="end"
+                          >
+                            <Close fontSize="small" />
+                          </IconButton>
+                        </InputAdornment>
+                      ) : null,
+                    }}
+                  />
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    sx={{ fontWeight: 600, whiteSpace: "nowrap" }}
+                  >
+                    {normalizedTableSearch
+                      ? `${tableRecords.length} matching ${tableRecords.length === 1 ? "record" : "records"}`
+                      : `${tableRecords.length} ${tableRecords.length === 1 ? "record" : "records"}`}
+                  </Typography>
+                </div>
+              </th>
+            </tr>
+            <tr>
               <th style={{ width: 250 }}>CONTRACTOR</th>
               <th style={{ width: 120 }}>
                 SELECT
@@ -769,9 +854,33 @@ export default function LabourPassDashboard() {
           </thead>
           <tbody>
             {Array.from(
-              { length: records.length > 0 ? records.length : 8 },
+              {
+                length:
+                  tableRecords.length > 0
+                    ? tableRecords.length
+                    : normalizedTableSearch
+                      ? 1
+                      : 6,
+              },
               (_, i) => {
-                const record = records[i];
+                if (normalizedTableSearch && tableRecords.length === 0) {
+                  return (
+                    <tr key="no-matches">
+                      <td
+                        colSpan={8}
+                        style={{
+                          padding: "24px",
+                          textAlign: "center",
+                          color: "#64748b",
+                        }}
+                      >
+                        No records match “{tableSearch.trim()}”.
+                      </td>
+                    </tr>
+                  );
+                }
+
+                const record = tableRecords[i];
                 const requestStatus = record
                   ? recordsLaborsEntry.find(
                       (item) => item.AADHAAR_NO === record.AADHAAR_NO,
@@ -973,12 +1082,7 @@ export default function LabourPassDashboard() {
             }
             onInputChange={(event, newValue, reason) => {
               newValue !== null
-                ? setContractor(
-                    newValue
-                      ?.replace(/\s+/g, " ")
-                      .toLowerCase()
-                      .replace(/\b\w/g, (char) => char.toUpperCase()) || "",
-                  )
+                ? setContractor(toTitleCase(newValue))
                 : setContractor("");
             }}
             onChange={(e, newValue) =>
@@ -1032,12 +1136,7 @@ export default function LabourPassDashboard() {
             isOptionEqualToValue={(option, value) => option === value}
             onInputChange={(event, newValue, reason) => {
               newValue !== null
-                ? setLabourName(
-                    newValue
-                      ?.replace(/\s+/g, " ")
-                      .toLowerCase()
-                      .replace(/\b\w/g, (char) => char.toUpperCase()) || "",
-                  )
+                ? setLabourName(toTitleCase(newValue))
                 : setLabourName("");
             }}
             onChange={(event, newValue) => {

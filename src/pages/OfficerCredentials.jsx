@@ -25,6 +25,7 @@ import Accordion from "@mui/material/Accordion";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import TableSearchBar from "../components/TableSearchBar";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const FREE_EMAIL_DOMAINS = new Set([
@@ -61,6 +62,17 @@ const isBusinessEmail = (value) => {
   return Boolean(domain) && !FREE_EMAIL_DOMAINS.has(domain);
 };
 
+function toTitleCase(value) {
+  return String(value || "")
+    .replace(/\s+/g, " ")
+    .replace(/\b\w+/g, (word) => {
+      if (/[A-Z]/.test(word.slice(1))) {
+        return word;
+      }
+      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    });
+}
+
 export default function OfficerCredentials({
   handleSyncOfficer,
   handleSyncAllOfficer,
@@ -96,12 +108,21 @@ export default function OfficerCredentials({
   const [editOtpVerified, setEditOtpVerified] = useState(false);
   const [editOtpLoading, setEditOtpLoading] = useState(false);
   const [designation, setDesignation] = useState("");
+  const [tableSearch, setTableSearch] = useState("");
   const editOtpCooldown = useOtpCooldown();
   const otpCooldown = useOtpCooldown();
   const verificationOtpCooldown = useOtpCooldown();
 
   const locationName = selectedTerminal[selectedTerminal.length - 1];
   const officersForLocation = officerList;
+  const normalizedTableSearch = tableSearch.trim().toLowerCase();
+  const tableRecords = officersForLocation.filter(
+    (officer) =>
+      !normalizedTableSearch ||
+      Object.values(officer).some((value) =>
+        String(value ?? "").toLowerCase().includes(normalizedTableSearch),
+      ),
+  );
 
   const fileInputRef = useRef(null);
 
@@ -943,12 +964,7 @@ export default function OfficerCredentials({
                   value={name}
                   style={{ backgroundColor: "white" }}
                   onChange={(e) =>
-                    setName(
-                      e.target.value
-                        ?.replace(/\s+/g, " ")
-                        .toLowerCase()
-                        .replace(/\b\w/g, (char) => char.toUpperCase()) || "",
-                    )
+                    setName(toTitleCase(e.target.value))
                   }
                   sx={{
                     // 1. Increase font size of the placeholder/input text
@@ -1155,6 +1171,17 @@ export default function OfficerCredentials({
         >
           <thead className="table-head">
             <tr>
+              <th colSpan={8} style={{ border: 0, padding: 0 }}>
+                <TableSearchBar
+                  value={tableSearch}
+                  onChange={setTableSearch}
+                  placeholder="Search name, designation, employee ID, email..."
+                  ariaLabel="Search officers"
+                  resultCount={tableRecords.length}
+                />
+              </th>
+            </tr>
+            <tr>
               <th style={{ width: 200 }}>NAME</th>
               <th style={{ width: 200 }}>DESIGNATION</th>
               <th style={{ width: 100 }}>EMP ID</th>
@@ -1166,7 +1193,21 @@ export default function OfficerCredentials({
             </tr>
           </thead>
           <tbody>
-            {officersForLocation.map((officer) => (
+            {tableRecords.length === 0 && normalizedTableSearch ? (
+              <tr>
+                <td
+                  colSpan={8}
+                  style={{
+                    padding: "24px",
+                    textAlign: "center",
+                    color: "#64748b",
+                  }}
+                >
+                  No records match “{tableSearch.trim()}”.
+                </td>
+              </tr>
+            ) : null}
+            {tableRecords.map((officer) => (
               <tr key={officer.ID}>
                 <td>
                   {editingOfficerId === officer.ID ? (

@@ -18,6 +18,7 @@ import Accordion from "@mui/material/Accordion";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import TableSearchBar from "../components/TableSearchBar";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const isValidEmail = (value) =>
@@ -26,6 +27,17 @@ const isValidEmail = (value) =>
       .trim()
       .toLowerCase(),
   );
+
+  function toTitleCase(value) {
+  return String(value || "")
+    .replace(/\s+/g, " ")
+    .replace(/\b\w+/g, (word) => {
+      if (/[A-Z]/.test(word.slice(1))) {
+        return word;
+      }
+      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    });
+}
 
 export default function ContractorCredentials({ handleSyncContractor }) {
   const dispatch = useDispatch();
@@ -37,6 +49,7 @@ export default function ContractorCredentials({ handleSyncContractor }) {
   const [file, setFile] = useState(null);
   const [mailID, setMailID] = useState("");
   const [contractorName, setContractorName] = useState("");
+  const [selectedStatus, setSelectedStatus] = useState({});
   const [mobileNo, setMobileNo] = useState("");
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
@@ -44,6 +57,7 @@ export default function ContractorCredentials({ handleSyncContractor }) {
   const [otpLoading, setOtpLoading] = useState(false);
   const [editingContractorId, setEditingContractorId] = useState(null);
   const [editingContractor, setEditingContractor] = useState(null);
+  const [tableSearch, setTableSearch] = useState("");
   const [editOtp, setEditOtp] = useState("");
   const [editOtpSent, setEditOtpSent] = useState(false);
   const [editOtpVerified, setEditOtpVerified] = useState(false);
@@ -52,7 +66,14 @@ export default function ContractorCredentials({ handleSyncContractor }) {
   const editOtpCooldown = useOtpCooldown();
   const locationName = selectedTerminal[selectedTerminal.length - 1];
   const fileInputRef = useRef(null);
-  const isSuperUser = userType === "SUPER_ADMIN";
+  const normalizedTableSearch = tableSearch.trim().toLowerCase();
+  const tableRecords = contractorList.filter(
+    (contractor) =>
+      !normalizedTableSearch ||
+      Object.values(contractor).some((value) =>
+        String(value ?? "").toLowerCase().includes(normalizedTableSearch),
+      ),
+  );
 
   const handleExcelChange = (e) => {
     setFile(e.target.files[0]);
@@ -315,7 +336,7 @@ export default function ContractorCredentials({ handleSyncContractor }) {
   };
 
   const handleSaveContractor = async (record) => {
-    if (!isSuperUser) return;
+    if (!(userType == "User" || userType == "Contractor")) return;
     if (
       !editingContractor?.contractorName ||
       !isValidEmail(editingContractor.mailID) ||
@@ -360,11 +381,7 @@ export default function ContractorCredentials({ handleSyncContractor }) {
             item.ID === record.ID
               ? {
                   ...item,
-                  CONTRACTOR_NAME: editingContractor.contractorName
-                    .trim()
-                    .replace(/\s+/g, " ")
-                    .toLowerCase()
-                    .replace(/\b\w/g, (char) => char.toUpperCase()),
+                  CONTRACTOR_NAME: toTitleCase(editingContractor.contractorName),
                   MAIL_ID: editingContractor.mailID.trim().toLowerCase(),
                   MOBILE_NO: editingContractor.mobileNo,
                 }
@@ -387,7 +404,6 @@ export default function ContractorCredentials({ handleSyncContractor }) {
 
   const handleDeleteContractor = async (record) => {
     if (
-      !isSuperUser ||
       !window.confirm("Are you sure you want to delete this contractor?")
     ) {
       return;
@@ -423,6 +439,56 @@ export default function ContractorCredentials({ handleSyncContractor }) {
       setSaveLoader(false);
     }
   };
+
+    const handleChangeStatus = async (contractor, newStatus) => { 
+      const currentStatus = String(contractor.STATUS).toUpperCase();
+      if (!newStatus || newStatus === currentStatus) return;
+      if (!["ACTIVE", "INACTIVE"].includes(newStatus)) {
+        alert("Status must be ACTIVE or INACTIVE.");
+        return;
+      }
+      setSaveLoader(true);
+      try {
+        const response = await fetch(
+          apiUrl(`/api/contractor-master-data/${contractor.ID}/status`),
+          {
+            method: "PATCH",
+            headers: {
+              "Content-Type": "application/json",
+              "x-user-role": userType,
+            },
+            body: JSON.stringify({ status: newStatus }),
+          },
+        );
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || "Failed to change contractor status.");
+        }
+  
+        setSelectedStatus((current) => {
+          const next = { ...current };
+          delete next[contractor.ID];
+          return next;
+        });
+        dispatch(
+          SetContractorMasterList(
+            contractorList.map((item) =>
+              item.ID === contractor.ID
+                ? {
+                    ...item,
+                    STATUS: newStatus,
+                  }
+                : item,
+            ),
+          ),
+        );
+        alert("Contractor status changed successfully.");
+      } catch (error) {
+        alert("Error: " + error.message);
+      } finally {
+        setSaveLoader(false);
+      }
+    };
 
   return (
     <div
@@ -559,12 +625,7 @@ export default function ContractorCredentials({ handleSyncContractor }) {
                     value={contractorName}
                     style={{ backgroundColor: "white" }}
                     onChange={(e) =>
-                      setContractorName(
-                        e.target.value
-                          ?.replace(/\s+/g, " ")
-                          .toLowerCase()
-                          .replace(/\b\w/g, (char) => char.toUpperCase()) || "",
-                      )
+                      setContractorName(toTitleCase(e.target.value))
                     }
                     sx={{
                       // 1. Increase font size of the placeholder/input text
@@ -726,20 +787,58 @@ export default function ContractorCredentials({ handleSyncContractor }) {
           <Table bordered hover striped className="ttes_table">
             <thead className="table-head">
               <tr>
+                <th
+                  colSpan={!(userType == "User" || userType == "Contractor") ? 5 : 4}
+                  style={{ border: 0, padding: 0 }}
+                >
+                  <TableSearchBar
+                    value={tableSearch}
+                    onChange={setTableSearch}
+                    placeholder="Search contractor, email, mobile..."
+                    ariaLabel="Search contractors"
+                    resultCount={tableRecords.length}
+                  />
+                </th>
+              </tr>
+              <tr>
                 <th>CONTRACTOR NAME</th>
                 <th>MAIL ID</th>
                 <th>MOBILE NO (10-digit)</th>
-                {isSuperUser ? <th>ACTION</th> : null}
+                <th>STATUS</th>
+                {!(userType == "User" || userType == "Contractor") ? <th>ACTION</th> : null}
               </tr>
             </thead>
             <tbody>
               {Array.from(
                 {
-                  length: contractorList.length > 0 ? contractorList.length : 7,
+                  length:
+                    tableRecords.length > 0
+                      ? tableRecords.length
+                      : normalizedTableSearch
+                        ? 1
+                        : 7,
                 },
                 (_, i) => {
-                  const record = contractorList[i];
-                  const isEditing = editingContractorId === record.ID;
+                  if (normalizedTableSearch && tableRecords.length === 0) {
+                    return (
+                      <tr key="no-matches">
+                        <td
+                          colSpan={!(userType == "User" || userType == "Contractor") ? 5 : 4}
+                          style={{
+                            padding: "24px",
+                            textAlign: "center",
+                            color: "#64748b",
+                          }}
+                        >
+                          No records match “{tableSearch.trim()}”.
+                        </td>
+                      </tr>
+                    );
+                  }
+                  const record = tableRecords[i];
+                  const isEditing = record
+                    ? editingContractorId === record.ID
+                    : false;
                   return (
                     <tr key={record ? record.ID : i}>
                       <td>
@@ -900,8 +999,44 @@ export default function ContractorCredentials({ handleSyncContractor }) {
                           ""
                         )}
                       </td>
-                      {isSuperUser && record ? (
+                      <td>
+                        <TextField
+                          select
+                          size="small"
+                          value={
+                            selectedStatus[record.ID] ||
+                            String(record.STATUS || "ACTIVE").toUpperCase()
+                          }
+                          onChange={(event) =>
+                            setSelectedStatus((current) => ({
+                              ...current,
+                              [record.ID]: event.target.value,
+                            }))
+                          }
+                          disabled={saveLoader}
+                          fullWidth
+                          SelectProps={{ native: true }}
+                        >
+                          <option value="ACTIVE">ACTIVE</option>
+                          <option value="INACTIVE">INACTIVE</option>
+                        </TextField>
+                      </td>
+                      {!(userType == "User" || userType == "Contractor") && record ? (
                         <td>
+                                                        <Button
+                                color="warning"
+                                variant="outlined"
+                                onClick={() =>
+                                  handleChangeStatus(record, selectedStatus[record.ID])
+                                }
+                                disabled={
+                                  saveLoader ||
+                                  !selectedStatus[record.ID]
+                                }
+                                sx={{ width: 200 }}
+                              >
+                                Change Status
+                              </Button>
                           {isEditing ? (
                             <>
                               <Button

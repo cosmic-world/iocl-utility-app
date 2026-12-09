@@ -133,6 +133,8 @@ function App() {
         throw new Error("Failed to load records");
       }
       const data = await response.json();
+      console.log('data',data);
+      
       const zlist = Array.isArray(data) ? data : [];
       dispatch(SetLabourMasterList(zlist));
     } catch (error) {

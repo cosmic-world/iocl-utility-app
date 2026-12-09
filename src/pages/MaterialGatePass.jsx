@@ -20,6 +20,7 @@ import customParseFormat from "dayjs/plugin/customParseFormat";
 import { TimePicker } from "@mui/x-date-pickers/TimePicker";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import PrintIcon from "@mui/icons-material/Print";
+import TableSearchBar from "../components/TableSearchBar";
 
 dayjs.extend(customParseFormat);
 
@@ -55,65 +56,15 @@ const entryColumns = [
   "Approval_Status",
 ];
 
-function DateField({ label, type = "text", className = "", value, ...props }) {
-  return (
-    <label
-      className={`mm-field ${className}`}
-      style={{ flexDirection: "row", alignItems: "center", width: 250 }}
-    >
-      <span
-        className="mm-field-label"
-        style={{
-          width: 100,
-          height: "36.5px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: "#1976d2",
-          color: "#fff",
-          borderRadius: "0px",
-        }}
-      >
-        {label}
-      </span>
-      <LocalizationProvider dateAdapter={AdapterDayjs}>
-        <DemoItem>
-          <DatePicker
-            value={value ? dayjs(value, "DD-MM-YYYY") : null}
-            onChange={props.onChange}
-            format="DD-MM-YYYY"
-            slotProps={{
-              textField: {
-                fullWidth: true,
-                InputLabelProps: { shrink: true },
-                sx: {
-                  "& .MuiInputBase-input": {
-                    fontSize: "0.875rem",
-                    padding: "4px !important",
-                    fontFamily: "Lucida Sans",
-                    color: "black",
-                    height: "29px",
-                  },
-                  "& input::placeholder": {
-                    fontFamily: "Lucida Sans",
-                    fontSize: "0.8rem", // Optional: adjust placeholder size
-                    fontStyle: "italic", // Optional: make placeholder italicized
-                  },
-                },
-              },
-            }}
-          />
-        </DemoItem>
-      </LocalizationProvider>
-    </label>
-  );
-}
-
 function toTitleCase(value) {
   return String(value || "")
     .replace(/\s+/g, " ")
-    .toLowerCase()
-    .replace(/\b\w/g, (character) => character.toUpperCase());
+    .replace(/\b\w+/g, (word) => {
+      if (/[A-Z]/.test(word.slice(1))) {
+        return word;
+      }
+      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    });
 }
 
 function FormField({
@@ -351,8 +302,25 @@ function ImportTable({
   selectedRowId,
   onSelectRow,
 }) {
+  const [tableSearch, setTableSearch] = useState("");
+  const normalizedTableSearch = tableSearch.trim().toLowerCase();
+  const filteredRows = rows.filter(
+    (record) =>
+      !normalizedTableSearch ||
+      Object.values(record).some((value) =>
+        String(value ?? "").toLowerCase().includes(normalizedTableSearch),
+      ),
+  );
+
   return (
     <div className="mm-import-table-wrap permit-display-table-wrap">
+      <TableSearchBar
+        value={tableSearch}
+        onChange={setTableSearch}
+        placeholder="Search pending entries..."
+        ariaLabel="Search pending material entries"
+        resultCount={filteredRows.length}
+      />
       <Table bordered hover className="ttes_table">
         <thead className="table-head">
           <tr>
@@ -384,8 +352,8 @@ function ImportTable({
           </tr>
         </thead>
         <tbody>
-          {rows.length ? (
-            rows.map((record, index) => {
+          {filteredRows.length ? (
+            filteredRows.map((record, index) => {
               const isSelected =
                 String(record.ID ?? index) === String(selectedRowId ?? "");
               return (
@@ -425,7 +393,9 @@ function ImportTable({
           ) : (
             <tr className="mm-empty-row">
               <td colSpan={columns.length + 2}>
-                {loading
+                {normalizedTableSearch
+                  ? `No records match “${tableSearch.trim()}”.`
+                  : loading
                   ? "Loading pending entries..."
                   : "No pending entries to display"}
               </td>
@@ -447,6 +417,15 @@ function RegisterTable({
   onPrintRow,
   printing = false,
 }) {
+  const [tableSearch, setTableSearch] = useState("");
+  const normalizedTableSearch = tableSearch.trim().toLowerCase();
+  const filteredRows = rows.filter(
+    (row) =>
+      !normalizedTableSearch ||
+      Object.values(row).some((value) =>
+        String(value ?? "").toLowerCase().includes(normalizedTableSearch),
+      ),
+  );
   const hasSelectionColumn = className !== "mm-entry-table";
   const selectAllRef = useRef(null);
   const selectedCount = rows.filter((row) =>
@@ -463,6 +442,13 @@ function RegisterTable({
 
   return (
     <div className={`mm-table-wrap ${className} permit-display-table-wrap`}>
+      <TableSearchBar
+        value={tableSearch}
+        onChange={setTableSearch}
+        placeholder="Search register..."
+        ariaLabel="Search material register"
+        resultCount={filteredRows.length}
+      />
       <Table bordered hover className="ttes_table">
         <thead className="table-head">
           <tr>
@@ -508,8 +494,8 @@ function RegisterTable({
           </tr>
         </thead>
         <tbody>
-          {rows.length ? (
-            rows.map((row, index) => {
+          {filteredRows.length ? (
+            filteredRows.map((row, index) => {
               const isSelected = selectedRowIds.includes(String(row.ID));
               const selectedCellStyle = isSelected
                 ? { backgroundColor: "#eaf4ff" }
@@ -575,7 +561,9 @@ function RegisterTable({
           ) : (
             <tr className="mm-empty-row">
               <td colSpan={columns.length + (hasSelectionColumn ? 2 : 0)}>
-                No records to display
+                {normalizedTableSearch
+                  ? `No records match “${tableSearch.trim()}”.`
+                  : "No records to display"}
               </td>
             </tr>
           )}
@@ -1199,30 +1187,14 @@ function MaterialForm({
             label="From Location"
             value={fromLocation}
             onChange={(e) =>
-              setFromLocation(
-                e.target.value?.toLowerCase().replace(/\b\w/g, (char) =>
-                  char
-                    .trim()
-                    .replace(/\s+/g, " ")
-                    .toLowerCase()
-                    .replace(/\b\w/g, (char) => char.toUpperCase()),
-                ) || "",
-              )
+              setFromLocation(toTitleCase(e.target.value))
             }
           />
           <FormField
             label="To Location"
             value={toLocation}
             onChange={(e) =>
-              setToLocation(
-                e.target.value?.toLowerCase().replace(/\b\w/g, (char) =>
-                  char
-                    .trim()
-                    .replace(/\s+/g, " ")
-                    .toLowerCase()
-                    .replace(/\b\w/g, (char) => char.toUpperCase()),
-                ) || "",
-              )
+              setToLocation(toTitleCase(e.target.value))
             }
           />
           <FormField
@@ -1264,7 +1236,6 @@ function MaterialForm({
             key={`contractor-name-${formClearKey}`}
             label="Contractor Name"
             type="select"
-            disabled={userType === "Contractor"}
             options={
               contractorList.length > 0
                 ? [
@@ -1378,25 +1349,28 @@ function MaterialForm({
             label="Contractor Person"
             value={contractorPerson}
             onChange={(e) =>
-              setContractorPerson(
-                e.target.value?.toLowerCase().replace(/\b\w/g, (char) =>
-                  char
-                    .trim()
-                    .replace(/\s+/g, " ")
-                    .toLowerCase()
-                    .replace(/\b\w/g, (char) => char.toUpperCase()),
-                ) || "",
-              )
+              setContractorPerson(toTitleCase(e.target.value))
             }
           />
           <FormField
+            key={`security-name-${formClearKey}`}
             label="Security Name"
             type="select"
             options={FinalSecurityList.map((val) => toTitleCase(val))}
-            value={toTitleCase(securityName)}
-            onChange={(e, newValue) =>
-              setSecurityName(newValue?.value || newValue || "")
+            value={toTitleCase(securityName) || null}
+            inputValue={toTitleCase(securityName)}
+            freeSolo
+            isOptionEqualToValue={(option, value) =>
+              String(option).toLowerCase() === String(value).toLowerCase()
             }
+            onInputChange={(event, newValue, reason) => {
+              if (reason === "input") {
+                setSecurityName(toTitleCase(newValue));
+              } else if (reason === "clear") {
+                setSecurityName("");
+              }
+            }}
+            onChange={(e, newValue) => setSecurityName(toTitleCase(newValue))}
           />
           <FormField
             label={"Material"}
@@ -1466,30 +1440,14 @@ function MaterialForm({
                 label="Driver Name"
                 value={driverName}
                 onChange={(e) =>
-                  setDriverName(
-                    e.target.value?.toLowerCase().replace(/\b\w/g, (char) =>
-                      char
-                        .trim()
-                        .replace(/\s+/g, " ")
-                        .toLowerCase()
-                        .replace(/\b\w/g, (char) => char.toUpperCase()),
-                    ) || "",
-                  )
+                  setDriverName(toTitleCase(e.target.value))
                 }
               />
               <FormField
                 label="Helper Name"
                 value={helperName}
                 onChange={(e) =>
-                  setHelperName(
-                    e.target.value?.toLowerCase().replace(/\b\w/g, (char) =>
-                      char
-                        .trim()
-                        .replace(/\s+/g, " ")
-                        .toLowerCase()
-                        .replace(/\b\w/g, (char) => char.toUpperCase()),
-                    ) || "",
-                  )
+                  setHelperName(toTitleCase(e.target.value))
                 }
               />
               <FormField

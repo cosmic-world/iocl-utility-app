@@ -133,6 +133,17 @@ function SignIn({ showEntryForm, setShowEntryForm }) {
   const registrationOtpCooldown = useOtpCooldown();
   const changeOtpCooldown = useOtpCooldown();
 
+  function toTitleCase(value) {
+  return String(value || "")
+    .replace(/\s+/g, " ")
+    .replace(/\b\w+/g, (word) => {
+      if (/[A-Z]/.test(word.slice(1))) {
+        return word;
+      }
+      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    });
+}
+
   const handleGetAllLocations = async () => {
     try {
       const response = await fetch(apiUrl("/api/locations-master"));
@@ -929,10 +940,7 @@ function SignIn({ showEntryForm, setShowEntryForm }) {
                     setSuperUserDetail({
                       ...superUserDetail,
                       name:
-                        e.target.value
-                          ?.replace(/\s+/g, " ")
-                          .toLowerCase()
-                          .replace(/\b\w/g, (char) => char.toUpperCase()) || "",
+                        toTitleCase(e.target.value)
                     })
                   }
                   sx={{

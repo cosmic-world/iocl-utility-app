@@ -15,12 +15,17 @@ import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import dayjs from "dayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import NavbarWorkerEntry from "../components/NavbarWorkerEntry";
+import TableSearchBar from "../components/TableSearchBar";
 
 function toTitleCase(value) {
   return String(value || "")
     .replace(/\s+/g, " ")
-    .toLowerCase()
-    .replace(/\b\w/g, (character) => character.toUpperCase());
+    .replace(/\b\w+/g, (word) => {
+      if (/[A-Z]/.test(word.slice(1))) {
+        return word;
+      }
+      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    });
 }
 
 export default function LabourApprovalHistory() {
@@ -33,9 +38,18 @@ export default function LabourApprovalHistory() {
   const tbody_rows_count = Math.floor(($table_height - $thead_height) / 45);
   const [saveLoader, setSaveLoader] = useState(false);
   const [searchContractor, setSearchContractor] = useState("");
+  const [tableSearch, setTableSearch] = useState("");
   const getTodayLabel = () =>
     new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
   const [creation_date, setCreation_date] = useState(getTodayLabel());
+  const normalizedTableSearch = tableSearch.trim().toLowerCase();
+  const tableRecords = recordsLaborsEntry.filter(
+    (record) =>
+      !normalizedTableSearch ||
+      Object.values(record).some((value) =>
+        String(value ?? "").toLowerCase().includes(normalizedTableSearch),
+      ),
+  );
 
   const handleFetch = async () => {
     try {
@@ -136,12 +150,7 @@ export default function LabourApprovalHistory() {
               value={searchContractor !== "" ? searchContractor : null}
               onInputChange={(event, newValue, reason) => {
                 newValue !== null
-                  ? setSearchContractor(
-                      newValue
-                        ?.replace(/\s+/g, " ")
-                        .toLowerCase()
-                        .replace(/\b\w/g, (char) => char.toUpperCase()) || "",
-                    )
+                  ? setSearchContractor(toTitleCase(newValue))
                   : setSearchContractor("");
               }}
               onChange={(event, newValue) => {
@@ -307,6 +316,17 @@ export default function LabourApprovalHistory() {
           <Table bordered hover striped className="ttes_table">
             <thead className="table-head">
               <tr>
+                <th colSpan={9} style={{ border: 0, padding: 0 }}>
+                  <TableSearchBar
+                    value={tableSearch}
+                    onChange={setTableSearch}
+                    placeholder="Search contractor, worker, mobile, Aadhaar..."
+                    ariaLabel="Search labour approval history"
+                    resultCount={tableRecords.length}
+                  />
+                </th>
+              </tr>
+              <tr>
                 <th style={{ width: 100 }}>SL NO</th>
                 <th style={{ width: 150 }}>DATE</th>
                 <th style={{ width: 250 }}>CONTRACTOR NAME</th>
@@ -321,10 +341,28 @@ export default function LabourApprovalHistory() {
             <tbody>
               {Array.from(
                 {
-                  length: Math.max(recordsLaborsEntry.length, tbody_rows_count),
+                  length: normalizedTableSearch
+                    ? Math.max(tableRecords.length, 1)
+                    : Math.max(tableRecords.length, tbody_rows_count),
                 },
                 (_, i) => {
-                  const record = recordsLaborsEntry[i];
+                  if (normalizedTableSearch && tableRecords.length === 0) {
+                    return (
+                      <tr key="no-matches">
+                        <td
+                          colSpan={9}
+                          style={{
+                            padding: "24px",
+                            textAlign: "center",
+                            color: "#64748b",
+                          }}
+                        >
+                          No records match “{tableSearch.trim()}”.
+                        </td>
+                      </tr>
+                    );
+                  }
+                  const record = tableRecords[i];
                   return (
                     <tr key={i}>
                       <td style={{ textAlign: "center" }}>

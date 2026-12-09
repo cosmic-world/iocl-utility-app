@@ -13,6 +13,17 @@ import {
 import { Download } from "@mui/icons-material";
 import NavbarTemporaryPass from "../components/NavbarTemporaryPass";
 
+function toTitleCase(value) {
+  return String(value || "")
+    .replace(/\s+/g, " ")
+    .replace(/\b\w+/g, (word) => {
+      if (/[A-Z]/.test(word.slice(1))) {
+        return word;
+      }
+      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    });
+}
+
 export default function MasterData() {
   const { locationCode, selectedTerminal } = useSelector(
     (state) => state.myApp,
@@ -309,12 +320,7 @@ export default function MasterData() {
               value={vendor}
               style={{ backgroundColor: "white" }}
               onChange={(e) =>
-                setVendor(
-                  e.target.value
-                    ?.replace(/\s+/g, " ")
-                    .toLowerCase()
-                    .replace(/\b\w/g, (char) => char.toUpperCase()) || "",
-                )
+                setVendor(toTitleCase(e.target.value))
               }
               sx={{
                 // 1. Increase font size of the placeholder/input text
@@ -336,12 +342,7 @@ export default function MasterData() {
               value={crewName}
               style={{ backgroundColor: "white" }}
               onChange={(e) =>
-                setCrewName(
-                  e.target.value
-                    ?.replace(/\s+/g, " ")
-                    .toLowerCase()
-                    .replace(/\b\w/g, (char) => char.toUpperCase()) || "",
-                )
+                setCrewName(toTitleCase(e.target.value))
               }
               sx={{
                 // 1. Increase font size of the placeholder/input text
@@ -430,12 +431,7 @@ export default function MasterData() {
               value={drivingLicence}
               style={{ backgroundColor: "white" }}
               onChange={(e) =>
-                setDrivingLicence(
-                  e.target.value
-                    ?.replace(/\s+/g, " ")
-                    .toLowerCase()
-                    .replace(/\b\w/g, (char) => char.toUpperCase()) || "",
-                )
+                setDrivingLicence(toTitleCase(e.target.value))
               }
               sx={{
                 // 1. Increase font size of the placeholder/input text

@@ -111,10 +111,13 @@ function EntryField({
 function toTitleCase(value) {
   return String(value || "")
     .replace(/\s+/g, " ")
-    .toLowerCase()
-    .replace(/\b\w/g, (character) => character.toUpperCase());
+    .replace(/\b\w+/g, (word) => {
+      if (/[A-Z]/.test(word.slice(1))) {
+        return word;
+      }
+      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    });
 }
-
 function formatOfficerOption(value) {
   const match = String(value || "").match(/^(.*?)\(([^()]*)\)$/);
   return match ? `${toTitleCase(match[1])}(${match[2]})` : toTitleCase(value);
@@ -779,21 +782,60 @@ export default function MaterialEntryFormModal({
                 <Form.Label>
                   Security name <span className="text-danger">*</span>
                 </Form.Label>
-                <Form.Select
-                  name="securityName"
-                  value={form.securityName}
-                  onChange={handleChange}
-                  required
-                >
-                  <option value="">Select security personnel</option>
-                  {FinalSecurityList.map((value) => toTitleCase(value)).map(
-                    (security, index) => (
-                      <option key={index} value={security}>
-                        {security}
-                      </option>
-                    ),
+                <Autocomplete
+                  className="w-100"
+                  options={FinalSecurityList.map((value) => toTitleCase(value))}
+                  freeSolo
+                  value={form.securityName || null}
+                  getOptionLabel={(option) =>
+            typeof option === "object" ? option.label : option
+          }
+                  isOptionEqualToValue={(option, value) => option === value}
+                  ListboxProps={{
+                    sx: {
+                      "& .MuiAutocomplete-option": {
+                        fontSize: "0.875rem",
+                        lineHeight: 1.4,
+                      },
+                    },
+                  }}
+                  onInputChange={(event, newValue, reason) => {
+                    newValue !== null
+                      ? setForm((current) => ({
+                          ...current,
+                          ["securityName"]: toTitleCase(newValue)
+                        }))
+                      : setForm((current) => ({
+                          ...current,
+                          ["securityName"]: "",
+                        }));
+                  }}
+                  onChange={(e, newValue) =>
+                    newValue !== null
+                      ? setForm((current) => ({
+                          ...current,
+                          ["securityName"]: toTitleCase(newValue),
+                        }))
+                      : setForm((current) => ({
+                          ...current,
+                          ["securityName"]: "",
+                        }))
+                  }
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      placeholder={"Select From Dropdown or Type For New..."}
+                      InputProps={{
+                        ...params.InputProps,
+                        style: {
+                          fontFamily: "inherit",
+                          fontSize: "0.9rem",
+                          height: "40px",
+                        },
+                      }}
+                    />
                   )}
-                </Form.Select>
+                />
               </Form.Group>
             </Col>
           </FormSection>

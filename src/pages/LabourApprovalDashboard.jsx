@@ -14,12 +14,17 @@ import { useDispatch, useSelector } from "react-redux";
 import { apiUrl } from "../api";
 import Table from "react-bootstrap/Table";
 import NavbarWorkerEntry from "../components/NavbarWorkerEntry";
+import TableSearchBar from "../components/TableSearchBar";
 
 function toTitleCase(value) {
   return String(value || "")
     .replace(/\s+/g, " ")
-    .toLowerCase()
-    .replace(/\b\w/g, (character) => character.toUpperCase());
+    .replace(/\b\w+/g, (word) => {
+      if (/[A-Z]/.test(word.slice(1))) {
+        return word;
+      }
+      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    });
 }
 
 export default function LabourApprovalDashboard() {
@@ -34,11 +39,20 @@ export default function LabourApprovalDashboard() {
   const tbody_rows_count = Math.floor(($table_height - $thead_height) / 45);
   const [saveLoader, setSaveLoader] = useState(false);
   const [searchContractor, setSearchContractor] = useState("");
+  const [tableSearch, setTableSearch] = useState("");
   const [approvingId, setApprovingId] = useState(null);
   const [editingGatePassId, setEditingGatePassId] = useState(null);
   const getTodayLabel = () =>
     new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
   const [gatePassNo, setGatePassNo] = useState({});
+  const normalizedTableSearch = tableSearch.trim().toLowerCase();
+  const tableRecords = recordsLaborsEntry.filter(
+    (record) =>
+      !normalizedTableSearch ||
+      Object.values(record).some((value) =>
+        String(value ?? "").toLowerCase().includes(normalizedTableSearch),
+      ),
+  );
 
   const handleSubmit = async () => {
     try {
@@ -160,12 +174,7 @@ export default function LabourApprovalDashboard() {
               value={searchContractor !== "" ? searchContractor : null}
               onInputChange={(event, newValue, reason) => {
                 newValue !== null
-                  ? setSearchContractor(
-                      newValue
-                        ?.replace(/\s+/g, " ")
-                        .toLowerCase()
-                        .replace(/\b\w/g, (char) => char.toUpperCase()) || "",
-                    )
+                  ? setSearchContractor(toTitleCase(newValue))
                   : setSearchContractor("");
               }}
               onChange={(event, newValue) => {
@@ -267,6 +276,17 @@ export default function LabourApprovalDashboard() {
           <Table bordered hover striped className="ttes_table">
             <thead className="table-head">
               <tr>
+                <th colSpan={10} style={{ border: 0, padding: 0 }}>
+                  <TableSearchBar
+                    value={tableSearch}
+                    onChange={setTableSearch}
+                    placeholder="Search contractor, worker, mobile, Aadhaar..."
+                    ariaLabel="Search labour approval records"
+                    resultCount={tableRecords.length}
+                  />
+                </th>
+              </tr>
+              <tr>
                 <th style={{ width: 100 }}>SL NO</th>
                 <th style={{ width: 250 }}>CONTRACTOR NAME</th>
                 <th style={{ width: 250 }}>WORKER NAME</th>
@@ -282,10 +302,28 @@ export default function LabourApprovalDashboard() {
             <tbody>
               {Array.from(
                 {
-                  length: Math.max(recordsLaborsEntry.length, tbody_rows_count),
+                  length: normalizedTableSearch
+                    ? Math.max(tableRecords.length, 1)
+                    : Math.max(tableRecords.length, tbody_rows_count),
                 },
                 (_, i) => {
-                  const record = recordsLaborsEntry[i];
+                  if (normalizedTableSearch && tableRecords.length === 0) {
+                    return (
+                      <tr key="no-matches">
+                        <td
+                          colSpan={10}
+                          style={{
+                            padding: "24px",
+                            textAlign: "center",
+                            color: "#64748b",
+                          }}
+                        >
+                          No records match “{tableSearch.trim()}”.
+                        </td>
+                      </tr>
+                    );
+                  }
+                  const record = tableRecords[i];
                   const isApproved = record?.REQUEST_STATUS === "APPROVED";
                   const id = record?.ID ?? record?.id;
                   const hasGatePass = Boolean(record?.GATE_PASS_NO);

@@ -6,6 +6,7 @@ import {
   GridActionsCellItem,
   GridToolbarContainer,
   GridToolbarExport,
+  GridToolbarQuickFilter
 } from "@mui/x-data-grid";
 import { styled } from "@mui/material/styles";
 import {
@@ -91,6 +92,7 @@ function EditToolbar({ requestFrom, requestTill }) {
           />
         )}
       </Box>
+      <GridToolbarQuickFilter sx={{ marginLeft: 5 }} />
     </GridToolbarContainer>
   );
 }
@@ -449,15 +451,7 @@ export default function ExportCustomToolbar({}) {
 
   const handleFilterModelChange = (model) => {
     setFilterModel(model);
-    if (model.items.length === 0) {
-      setHigherLimit(100);
-    } else {
-      setHigherLimit(model.items[0].value ? ParentList.length : 100);
-    }
   };
-
-  const getTodayLabel = () =>
-    new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
 
   const fetchRecords = async (e, type) => {
     setSaveLoader(true);

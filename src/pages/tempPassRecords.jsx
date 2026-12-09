@@ -11,6 +11,7 @@ import {
   Typography,
   IconButton,
   ButtonGroup,
+  InputAdornment,
 } from "@mui/material";
 import { DemoItem } from "@mui/x-date-pickers/internals/demo";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
@@ -23,9 +24,22 @@ import {
   UploadFile,
   History,
   PhotoCamera,
+  Search,
+  Close,
 } from "@mui/icons-material";
 import { SetMasterList } from "../action/userSlice";
 import CameraModal from "./CameraModal";
+
+function toTitleCase(value) {
+  return String(value || "")
+    .replace(/\s+/g, " ")
+    .replace(/\b\w+/g, (word) => {
+      if (/[A-Z]/.test(word.slice(1))) {
+        return word;
+      }
+      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    });
+}
 
 export default function tempPassDashboard() {
   const dispatch = useDispatch();
@@ -49,6 +63,7 @@ export default function tempPassDashboard() {
   const [requestEnd, setRequestEnd] = useState("");
   const [searchTT, setSearchTT] = useState("");
   const [searchVendor, setSearchVendor] = useState("");
+  const [tableSearch, setTableSearch] = useState("");
   const [syncing, setSyncing] = useState(false);
   const [seaching, setSearching] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -437,6 +452,14 @@ export default function tempPassDashboard() {
       record["tt_no"] &&
       record["tt_no"].toLowerCase().includes(searchTT.toLowerCase()),
   );
+  const normalizedTableSearch = tableSearch.trim().toLowerCase();
+  const tableRecords = filteredRecords.filter(
+    (record) =>
+      !normalizedTableSearch ||
+      Object.values(record).some((value) =>
+        String(value ?? "").toLowerCase().includes(normalizedTableSearch),
+      ),
+  );
   const [isNew, setIsNew] = useState(false);
 
   return (
@@ -566,12 +589,7 @@ export default function tempPassDashboard() {
               value={vendor !== "" ? vendor : null}
               onInputChange={(event, newValue, reason) => {
                 newValue !== null
-                  ? setVendor(
-                      newValue
-                        ?.replace(/\s+/g, " ")
-                        .toLowerCase()
-                        .replace(/\b\w/g, (char) => char.toUpperCase()) || "",
-                    )
+                  ? setVendor(toTitleCase(newValue))
                   : setVendor("");
                 if (reason === "input") {
                   newValue !== null
@@ -654,12 +672,7 @@ export default function tempPassDashboard() {
               value={crewName !== "" ? crewName : null}
               onInputChange={(event, newValue, reason) => {
                 newValue !== null
-                  ? setCrewName(
-                      newValue
-                        ?.replace(/\s+/g, " ")
-                        .toLowerCase()
-                        .replace(/\b\w/g, (char) => char.toUpperCase()) || "",
-                    )
+                  ? setCrewName(toTitleCase(newValue))
                   : setCrewName("");
                 if (reason === "input") {
                   newValue !== null
@@ -1428,6 +1441,72 @@ export default function tempPassDashboard() {
         <Table bordered hover striped className="ttes_table">
           <thead className="table-head">
             <tr>
+              <th
+                colSpan={17}
+                style={{
+                  border: 0,
+                  padding: "10px 12px",
+                  backgroundColor: "#f8fafc",
+                }}
+              >
+                <div className="d-flex align-items-center justify-content-start flex-wrap gap-2">
+                  <TextField
+                    value={tableSearch}
+                    onChange={(event) => setTableSearch(event.target.value)}
+                    placeholder="Search name, vendor, TT, mobile, ID..."
+                    aria-label="Search temporary pass records"
+                    size="small"
+                    variant="outlined"
+                    sx={{
+                      width: "min(100%, 480px)",
+                      "& .MuiOutlinedInput-root": {
+                        borderRadius: "10px",
+                        backgroundColor: "#fff",
+                        boxShadow: "0 1px 3px rgba(15, 23, 42, 0.08)",
+                      },
+                      "& .MuiInputBase-input": {
+                        fontFamily: "Lucida Sans",
+                        fontSize: "0.875rem",
+                        padding: "10px 8px",
+                      },
+                      "& .MuiInputBase-input::placeholder": {
+                        opacity: 0.7,
+                        fontSize: "0.8rem",
+                      },
+                    }}
+                    InputProps={{
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <Search fontSize="small" color="action" />
+                        </InputAdornment>
+                      ),
+                      endAdornment: tableSearch ? (
+                        <InputAdornment position="end">
+                          <IconButton
+                            size="small"
+                            aria-label="Clear table search"
+                            onClick={() => setTableSearch("")}
+                            edge="end"
+                          >
+                            <Close fontSize="small" />
+                          </IconButton>
+                        </InputAdornment>
+                      ) : null,
+                    }}
+                  />
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    sx={{ fontWeight: 600, whiteSpace: "nowrap" }}
+                  >
+                    {normalizedTableSearch
+                      ? `${tableRecords.length} matching ${tableRecords.length === 1 ? "record" : "records"}`
+                      : `${tableRecords.length} ${tableRecords.length === 1 ? "record" : "records"}`}
+                  </Typography>
+                </div>
+              </th>
+            </tr>
+            <tr>
               <th style={{ width: 100 }}>DATE</th>
               <th style={{ width: 100 }}>CREW TYPE</th>
               <th style={{ width: 150 }}>CREW NAME</th>
@@ -1450,10 +1529,32 @@ export default function tempPassDashboard() {
           <tbody>
             {Array.from(
               {
-                length: filteredRecords.length > 0 ? filteredRecords.length : 7,
+                length:
+                  tableRecords.length > 0
+                    ? tableRecords.length
+                    : normalizedTableSearch
+                      ? 1
+                      : 7,
               },
               (_, i) => {
-                const record = filteredRecords[i];
+                if (normalizedTableSearch && tableRecords.length === 0) {
+                  return (
+                    <tr key="no-matches">
+                      <td
+                        colSpan={17}
+                        style={{
+                          padding: "24px",
+                          textAlign: "center",
+                          color: "#64748b",
+                        }}
+                      >
+                        No records match “{tableSearch.trim()}”.
+                      </td>
+                    </tr>
+                  );
+                }
+
+                const record = tableRecords[i];
                 const getLink = (value) => {
                   if (!value) return "-";
                   const url = value.startsWith("http")

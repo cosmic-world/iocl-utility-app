@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { apiUrl } from "../api";
 import { useDispatch, useSelector } from "react-redux";
 import Table from "react-bootstrap/Table";
@@ -14,6 +14,7 @@ import {
 import { Download, Edit, Save, Cancel, Delete, Add } from "@mui/icons-material";
 import { SetLabourMasterList } from "../action/userSlice";
 import NavbarWorkerEntry from "../components/NavbarWorkerEntry";
+import TableSearchBar from "../components/TableSearchBar";
 import Accordion from "@mui/material/Accordion";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import AccordionDetails from "@mui/material/AccordionDetails";
@@ -22,8 +23,12 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 function toTitleCase(value) {
   return String(value || "")
     .replace(/\s+/g, " ")
-    .toLowerCase()
-    .replace(/\b\w/g, (character) => character.toUpperCase());
+    .replace(/\b\w+/g, (word) => {
+      if (/[A-Z]/.test(word.slice(1))) {
+        return word;
+      }
+      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    });
 }
 
 export default function LabourMasterData({ handleSync }) {
@@ -48,8 +53,8 @@ export default function LabourMasterData({ handleSync }) {
   const [address, setAddress] = useState("");
   const [editingLabourId, setEditingLabourId] = useState(null);
   const [editingLabour, setEditingLabour] = useState(null);
+  const [tableSearch, setTableSearch] = useState("");
   const fileInputRef = useRef(null);
-  const isSuperUser = userType === "SUPER_ADMIN";
 
   const handleExcelChange = (e) => {
     setFile(e.target.files[0]);
@@ -181,7 +186,6 @@ export default function LabourMasterData({ handleSync }) {
   };
 
   const handleSaveLabour = async (record) => {
-    // if (!isSuperUser) return;
     if (
       !editingLabour?.contractor ||
       !editingLabour.labourName ||
@@ -212,11 +216,7 @@ export default function LabourMasterData({ handleSync }) {
       const updatedRecord = {
         ...record,
         CONTRACTOR: editingLabour.contractor,
-        LABOUR_NAME: editingLabour.labourName
-          .trim()
-          .replace(/\s+/g, " ")
-          .toLowerCase()
-          .replace(/\b\w/g, (char) => char.toUpperCase()),
+        LABOUR_NAME: toTitleCase(editingLabour.labourName),
         MOBILE_NO: editingLabour.mobileNo,
         AADHAAR_NO: editingLabour.aadhaarNo.toUpperCase(),
         ADDRESS: editingLabour.address,
@@ -240,7 +240,6 @@ export default function LabourMasterData({ handleSync }) {
 
   const handleDeleteLabour = async (record) => {
     if (
-      !isSuperUser ||
       !window.confirm("Are you sure you want to delete this worker?")
     ) {
       return;
@@ -283,6 +282,14 @@ export default function LabourMasterData({ handleSync }) {
           (item) => item.CONTRACTOR.toLowerCase() === userName.toLowerCase(),
         )
       : labour_masterList;
+  const normalizedTableSearch = tableSearch.trim().toLowerCase();
+  const tableRecords = selected_labour_masterList.filter(
+    (record) =>
+      !normalizedTableSearch ||
+      Object.values(record).some((value) =>
+        String(value ?? "").toLowerCase().includes(normalizedTableSearch),
+      ),
+  );
 
   return (
     <div
@@ -468,15 +475,7 @@ export default function LabourMasterData({ handleSync }) {
                     value={labourName}
                     style={{ backgroundColor: "white" }}
                     onChange={(e) =>
-                      setLabourName(
-                        e.target.value?.toLowerCase().replace(/\b\w/g, (char) =>
-                          char
-                            .trim()
-                            .replace(/\s+/g, " ")
-                            .toLowerCase()
-                            .replace(/\b\w/g, (char) => char.toUpperCase()),
-                        ) || "",
-                      )
+                      setLabourName(toTitleCase(e.target.value))
                     }
                     sx={{
                       // 1. Increase font size of the placeholder/input text
@@ -585,6 +584,20 @@ export default function LabourMasterData({ handleSync }) {
           <Table bordered hover striped className="ttes_table">
             <thead className="table-head">
               <tr>
+                <th
+                  colSpan={userType !== "Contractor" && userType !== "User" ? 6 : 5}
+                  style={{ border: 0, padding: 0 }}
+                >
+                  <TableSearchBar
+                    value={tableSearch}
+                    onChange={setTableSearch}
+                    placeholder="Search contractor, worker, mobile, Aadhaar..."
+                    ariaLabel="Search labour master data"
+                    resultCount={tableRecords.length}
+                  />
+                </th>
+              </tr>
+              <tr>
                 <th>CONTRACTOR</th>
                 <th>WORKER NAME</th>
                 <th>MOBILE NO</th>
@@ -599,12 +612,34 @@ export default function LabourMasterData({ handleSync }) {
               {Array.from(
                 {
                   length:
-                    selected_labour_masterList.length > 0
-                      ? selected_labour_masterList.length
-                      : 7,
+                    tableRecords.length > 0
+                      ? tableRecords.length
+                      : normalizedTableSearch
+                        ? 1
+                        : 7,
                 },
                 (_, i) => {
-                  const record = selected_labour_masterList[i];
+                  if (normalizedTableSearch && tableRecords.length === 0) {
+                    return (
+                      <tr key="no-matches">
+                        <td
+                          colSpan={
+                            userType !== "Contractor" && userType !== "User"
+                              ? 6
+                              : 5
+                          }
+                          style={{
+                            padding: "24px",
+                            textAlign: "center",
+                            color: "#64748b",
+                          }}
+                        >
+                          No records match “{tableSearch.trim()}”.
+                        </td>
+                      </tr>
+                    );
+                  }
+                  const record = tableRecords[i];
                   const isEditing =
                     editingLabourId === (record ? record.ID : i);
                   return (

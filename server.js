@@ -1115,6 +1115,41 @@ app.patch("/api/contractor-master-data/:id", async (req, res) => {
   }
 });
 
+app.patch("/api/contractor-master-data/:id/status", async (req, res) => {
+  try {
+    if ((String(req.get("x-user-role") || "").toUpperCase() !== "SUPER_ADMIN")
+      && (String(req.get("x-user-role") || "").toUpperCase() !== "ADMIN")
+    && (String(req.get("x-user-role") || "").toUpperCase() !== "SECURITY")) {
+      return res.status(403).json({ error: "Only a admin or security user can change contractor status." });
+    }
+
+    const contractorId = Number(req.params.id);
+    const status = String(req.body?.status || "").trim().toUpperCase();
+    if (!Number.isInteger(contractorId) || contractorId <= 0) {
+      return res.status(400).json({ error: "Invalid contractor id." });
+    }
+    if (!["ACTIVE", "INACTIVE"].includes(status)) {
+      return res.status(400).json({ error: "Invalid contractor status." });
+    }
+
+    await sql.connect(sqlConfig);
+    const request = new sql.Request();
+    request.input("id", sql.Int, contractorId);
+    request.input("status", sql.NVarChar, status);
+    const result = await request.query(
+      "UPDATE dbo.ContractorCredentials SET [STATUS] = @status WHERE ID = @id"
+    );
+    if (result.rowsAffected[0] === 0) {
+      return res.status(404).json({ error: "Contractor record not found." });
+    }
+
+    return res.status(200).json({ success: true, id: contractorId, status });
+  } catch (error) {
+    console.error("Contractor status update error:", error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
 app.delete("/api/contractor-master-data/:id", async (req, res) => {
   try {
     if (String(req.get("x-user-role") || "").toUpperCase() !== "SUPER_ADMIN") {
