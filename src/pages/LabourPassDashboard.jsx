@@ -223,11 +223,7 @@ export default function LabourPassDashboard() {
     const selectedLabours = records.filter((record) =>
       selectedLabourIds.includes(record.ID),
     );
-    if (!selectedLabours.length) return alert("Select at least one labour.");
-    console.log('multiPurpose',multiPurpose,'multiTimeIn',multiTimeIn,'selectedOfficerName',
-      selectedOfficerName,'selectedOfficerMail',selectedOfficerMail
-    );
-    
+    if (!selectedLabours.length) return alert("Select at least one labour.");   
     if (
       !multiPurpose ||
       !multiTimeIn ||
