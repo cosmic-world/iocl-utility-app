@@ -455,8 +455,9 @@ function RegisterTable({
         ariaLabel="Search material register"
         resultCount={filteredRows.length}
       />
-      <Table bordered hover className="ttes_table">
-        <thead className="table-head">
+      <div className="mm-register-scroll">
+        <Table bordered hover className="ttes_table">
+          <thead className="table-head">
           <tr>
             {hasSelectionColumn ? (
               <th
@@ -498,8 +499,8 @@ function RegisterTable({
               <th style={{ textAlign: "center", width: "160px" }}>Print</th>
             )}
           </tr>
-        </thead>
-        <tbody>
+          </thead>
+          <tbody>
           {filteredRows.length ? (
             filteredRows.map((row, index) => {
               const isSelected = selectedRowIds.includes(String(row.ID));
@@ -573,8 +574,9 @@ function RegisterTable({
               </td>
             </tr>
           )}
-        </tbody>
-      </Table>
+          </tbody>
+        </Table>
+      </div>
     </div>
   );
 }
@@ -1189,7 +1191,7 @@ function MaterialForm({
         className="mm-form-area"
         aria-label={`${details.title} entry form`}
       >
-        <div className="mm-form-grid">
+        <div className="mm-form-grid sec-1">
           <FormField
             label="From Location"
             value={fromLocation}
@@ -1528,7 +1530,7 @@ function MaterialForm({
           />
         </div>
 
-        <div className="mm-actions">
+        <div className="mm-actions sec-2">
           <ActionButton type="button" onClick={handleClear}>
             CLEAR
           </ActionButton>
@@ -1592,7 +1594,7 @@ function MaterialForm({
           }}
         />
 
-        <div className="mm-actions">
+        <div className="mm-actions sec-3">
           <label
             className={`mm-field`}
             style={{ flexDirection: "row", alignItems: "center", width: 250 }}
