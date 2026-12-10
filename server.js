@@ -3723,7 +3723,7 @@ function createMaterialRegisterReport(
   const logoPath = path.join(__dirname, "public", "iocl.png");
   const title =
     sourceType === "outward" || sourceType === "inward"
-      ? "EMPTY VEHICLE REGISTER"
+      ? "VEHICLE IN/OUT REGISTER"
       : `${sourceTitle} MATERIAL REGISTER`;
   const columns =
     sourceType === "outward" || sourceType === "inward"
@@ -4779,8 +4779,8 @@ app.post("/api/material-entry-form", async (req, res) => {
     "Contractor Incoming",
     "Contractor Non-Return",
     "Contractor Returnable",
-    "Empty Vehicle Inward",
-    "Empty Vehicle Outward",
+    "Vehicle Inward",
+    "Vehicle Outward",
   ]);
   const fieldLimits = {
     fromLocation: 50,

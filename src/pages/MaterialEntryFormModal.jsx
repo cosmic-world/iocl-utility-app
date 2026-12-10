@@ -113,8 +113,8 @@ export default function MaterialEntryFormModal({
     "Contractor Incoming",
     "Contractor Non-Return",
     "Contractor Returnable",
-    "Empty Vehicle Inward",
-    "Empty Vehicle Outward",
+    "Vehicle Inward",
+    "Vehicle Outward",
   ];
   useEffect(() => {
     if (show) {

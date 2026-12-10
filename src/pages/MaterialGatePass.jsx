@@ -1017,7 +1017,7 @@ function MaterialForm({
       await openPdfReport(
         apiUrl(`/api/material-register?${params.toString()}`),
         details.type === "outward"
-          ? "Unable to create the empty vehicle register PDF."
+          ? "Unable to create the vehicle in/out register PDF."
           : "Unable to create the material register PDF.",
       );
     } catch (error) {
@@ -1709,7 +1709,7 @@ function MaterialForm({
               disabled={pdfLoading}
               onClick={handlePrintRegister}
             >
-              {pdfLoading ? "GENERATING..." : "PRINT EMPTY VEHICLE REGISTER"}
+              {pdfLoading ? "GENERATING..." : "PRINT VEHICLE IN/OUT REGISTER"}
             </ActionButton>
           ) : null}
         </div>

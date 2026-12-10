@@ -837,7 +837,7 @@ function SignIn({ showEntryForm, setShowEntryForm }) {
               size="small"
               onClick={() => setShowEntryForm(true)}
             >
-              Material and Empty Vehicle Gate-Pass Form
+              Material and Vehicle Gate-Pass Form
             </Button>
             <Divider
               sx={{
@@ -1383,7 +1383,7 @@ function SignIn({ showEntryForm, setShowEntryForm }) {
             size="small"
             onClick={() => setShowEntryForm(true)}
           >
-            Material and Empty Vehicle Gate-Pass Form
+            Material and Vehicle Gate-Pass Form
           </Button>
           <Divider
             sx={{
