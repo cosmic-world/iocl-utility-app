@@ -2748,7 +2748,7 @@ function createMaterialRegisterReport(rows, sourceType, sourceTitle, config, fro
       : [
     ["SL No", 0.45, (row, index) => index + 1],
     ["Date Entry", 0.75, (row) => formatMaterialReportDate(row.Date_Entry)],
-    ["Vehicle No", 0.85, (row) => row.Vehicle_No],
+    ["Vehicle No", 0.85, (row) => row.Vehicle_No || "By Hand"],
     ["From", 0.65, (row) => row.From],
     ["To", 0.65, (row) => row.To],
     ["Contractor Name", 1.15, (row) => row.Contractor_Name],
@@ -3216,7 +3216,7 @@ async function sendMaterialApprovalEmail(officerEmail, token, details) {
       ["Responsible person", details.Person_responsible],
       ["Challan No / LR No", details.Challan_No],
       ["Gate pass No", details.Gate_Pass_No],
-      ["Vehicle No", details.Vehicle_No],
+      ["Vehicle No", details.Vehicle_No || "By Hand"],
       ["By Person or By vehicle", details.Person_OR_Vehicle],
       ["Driver", details.Driver_Name],
       ["Driver mobile", details.Driver_Mobile],
