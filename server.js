@@ -2209,6 +2209,7 @@ app.post("/api/auth/login", async (req, res) => {
           FROM ContractorCredentials
           WHERE LOWER(LTRIM(RTRIM(MAIL_ID))) = @email
             AND LOCATION_CODE = @locationCode
+            AND STATUS = "ACTIVE"
         `);
       userName = contractorResult.recordset?.[0]?.CONTRACTOR_NAME || "";
     }
