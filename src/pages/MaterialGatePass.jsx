@@ -40,8 +40,8 @@ const pageDetails = {
     title: "Contractor Non-Returnable",
     type: "contractor_non_return",
   },
-  inward: { title: "Inward", type: "inward" },
-  outward: { title: "Outward", type: "outward" },
+  inward: { title: "Vehicle Inward", type: "inward" },
+  outward: { title: "Vehicle Outward", type: "outward" },
 };
 
 const entryColumns = [
@@ -70,18 +70,15 @@ function toTitleCase(value) {
 function FormField({
   label,
   type = "text",
-  className = "",
-  date,
-  setDate,
-  time,
-  setTime,
   value,
   inputValue,
   options,
   issuerName,
-  setIssuerName,
+  insertedMaterialEntryId,
   ...props
 }) {
+  const {userName} = useSelector((state) => state.myApp);
+ 
   return (
     <label className={`mm-field`}>
       <span className="mm-field-label">{label}</span>
@@ -91,6 +88,7 @@ function FormField({
           multiline
           variant="outlined"
           value={value}
+          disabled={insertedMaterialEntryId && issuerName.trim().toLowerCase()!=userName.trim().toLowerCase()}
           {...props}
           style={{ backgroundColor: "white" }}
           inputProps={{
@@ -131,6 +129,7 @@ function FormField({
               value={value ? dayjs(value, "DD-MM-YYYY") : null}
               format="DD-MM-YYYY"
               onChange={props.onChange}
+              disabled={insertedMaterialEntryId && issuerName.trim().toLowerCase()!=userName.trim().toLowerCase()}
               slotProps={{
                 textField: {
                   fullWidth: true,
@@ -160,6 +159,7 @@ function FormField({
               value={value ? dayjs(value, "HH:mm:ss") : null}
               format="HH:mm:ss"
               onChange={props.onChange}
+              disabled={insertedMaterialEntryId}
               slotProps={{
                 textField: {
                   fullWidth: true,
@@ -188,6 +188,7 @@ function FormField({
           {...props}
           name="Issuer"
           inputValue={inputValue}
+          disabled={insertedMaterialEntryId && issuerName.trim().toLowerCase()!=userName.trim().toLowerCase()}
           value={
             props.freeSolo
               ? value || null
@@ -252,6 +253,7 @@ function FormField({
           fullWidth
           variant="outlined"
           value={value}
+          disabled={insertedMaterialEntryId && issuerName.trim().toLowerCase()!=userName.trim().toLowerCase()}
           {...props}
           style={{ backgroundColor: "white" }}
           inputProps={{
@@ -616,7 +618,6 @@ function MaterialForm({
   toDate,
   setToDate,
   isReturnable,
-  setIsReturnable,
   isIncoming,
   fromLocation,
   setFromLocation,
@@ -639,7 +640,6 @@ function MaterialForm({
   quantity,
   setQuantity,
   setOutwardOptions,
-  pendingTTListForOutward,
   setPendingTTListForOutward,
   listRefreshKey,
   outwardNo,
@@ -679,8 +679,11 @@ function MaterialForm({
   const [insertedMaterialEntryId, setInsertedMaterialEntryId] = useState(null);
   const [isByVehicle, setIsByVehicle] = useState(false);
   const [formClearKey, setFormClearKey] = useState(0);
-  const locationCode = useSelector((state) => state.myApp.locationCode);
-  const userType = useSelector((state) => state.myApp.userType);
+    const {
+      locationCode,
+      userName,
+      userType,
+    } = useSelector((state) => state.myApp);
   useEffect(() => {
     registerRequestId.current += 1;
     setRegisterRows([]);
@@ -1190,17 +1193,23 @@ function MaterialForm({
           <FormField
             label="From Location"
             value={fromLocation}
+            insertedMaterialEntryId={insertedMaterialEntryId}
+            issuerName={issuerName}
             onChange={(e) => setFromLocation(toTitleCase(e.target.value))}
           />
           <FormField
             label="To Location"
             value={toLocation}
+            insertedMaterialEntryId={insertedMaterialEntryId}
+            issuerName={issuerName}
             onChange={(e) => setToLocation(toTitleCase(e.target.value))}
           />
           <FormField
             label="Date"
             type="date"
             value={date}
+            insertedMaterialEntryId={insertedMaterialEntryId}
+            issuerName={issuerName}
             onChange={(e) => {
               if (e) {
                 setDate(e.format("DD-MM-YYYY"));
@@ -1214,6 +1223,8 @@ function MaterialForm({
             label={isOutward ? "Time Out" : "Time"}
             type="time"
             value={time}
+            insertedMaterialEntryId={insertedMaterialEntryId}
+            issuerName={issuerName}
             onChange={(e) => {
               if (e) {
                 setTime(e.format("HH:mm:ss"));
@@ -1228,6 +1239,8 @@ function MaterialForm({
             disabled={importRows.length != 0}
             options={FinalOfficerList.map((val) => toTitleCase(val))}
             value={toTitleCase(issuerName)}
+            insertedMaterialEntryId={insertedMaterialEntryId}
+            issuerName={issuerName}
             onChange={(e, newValue) =>
               setIssuerName(newValue?.value || newValue || "")
             }
@@ -1236,6 +1249,8 @@ function MaterialForm({
             key={`contractor-name-${formClearKey}`}
             label="Contractor Name"
             type="select"
+            insertedMaterialEntryId={insertedMaterialEntryId}
+            issuerName={issuerName}
             options={
               contractorList.length > 0
                 ? [
@@ -1267,6 +1282,8 @@ function MaterialForm({
             key={`contractor-mobile-${formClearKey}`}
             label="Contractor Mobile (10-digit)"
             type="select"
+            insertedMaterialEntryId={insertedMaterialEntryId}
+            issuerName={issuerName}
             options={
               contractorList.length > 0
                 ? [
@@ -1308,6 +1325,8 @@ function MaterialForm({
             key={`contractor-aadhaar-${formClearKey}`}
             label="Contractor Aadhaar (12-digit)"
             type="select"
+            insertedMaterialEntryId={insertedMaterialEntryId}
+            issuerName={issuerName}
             options={
               contractorList.length > 0
                 ? [
@@ -1348,6 +1367,8 @@ function MaterialForm({
           <FormField
             label="Contractor Person"
             value={contractorPerson}
+            insertedMaterialEntryId={insertedMaterialEntryId}
+            issuerName={issuerName}
             onChange={(e) => setContractorPerson(toTitleCase(e.target.value))}
           />
           <FormField
@@ -1375,6 +1396,8 @@ function MaterialForm({
             type="textarea"
             className="mm-wide-field mm-centered-wide-field"
             value={material}
+            insertedMaterialEntryId={insertedMaterialEntryId}
+            issuerName={issuerName}
             onChange={(e) => setMaterial(e.target.value)}
           />
           <FormField
@@ -1382,6 +1405,8 @@ function MaterialForm({
             type="textarea"
             className="mm-wide-field mm-centered-wide-field"
             value={content}
+            insertedMaterialEntryId={insertedMaterialEntryId}
+            issuerName={issuerName}
             onChange={(e) => setContent(e.target.value)}
           />
           <FormField
@@ -1389,6 +1414,8 @@ function MaterialForm({
             type="textarea"
             className="mm-wide-field"
             value={purpose}
+            insertedMaterialEntryId={insertedMaterialEntryId}
+            issuerName={issuerName}
             onChange={(e) => setPurpose(e.target.value)}
           />
           <FormField
@@ -1396,6 +1423,8 @@ function MaterialForm({
             type="textarea"
             className="mm-wide-field"
             value={remarks}
+            insertedMaterialEntryId={insertedMaterialEntryId}
+            issuerName={issuerName}
             onChange={(e) => setRemarks(e.target.value)}
           />
           {!(details.type === "inward" || details.type === "outward") ? (
@@ -1406,6 +1435,7 @@ function MaterialForm({
                   type="radio"
                   name="mm-entry-mode"
                   value="By Person"
+                  disabled={insertedMaterialEntryId && issuerName.trim().toLowerCase()!=userName.trim().toLowerCase()}
                   checked={isByVehicle === false}
                   onChange={() => setIsByVehicle(false)}
                 />{" "}
@@ -1416,6 +1446,7 @@ function MaterialForm({
                   type="radio"
                   name="mm-entry-mode"
                   value="By Vehicle"
+                  disabled={insertedMaterialEntryId && issuerName.trim().toLowerCase()!=userName.trim().toLowerCase()}
                   checked={isByVehicle === true}
                   onChange={() => setIsByVehicle(true)}
                 />{" "}
@@ -1430,6 +1461,8 @@ function MaterialForm({
               <FormField
                 label="Vehicle No"
                 value={vehicleNo}
+                insertedMaterialEntryId={insertedMaterialEntryId}
+                issuerName={issuerName}
                 onChange={(e) =>
                   setVehicleNo(e.target.value?.toUpperCase() || "")
                 }
@@ -1437,17 +1470,23 @@ function MaterialForm({
               <FormField
                 label="Driver Name"
                 value={driverName}
+                insertedMaterialEntryId={insertedMaterialEntryId}
+                issuerName={issuerName}
                 onChange={(e) => setDriverName(toTitleCase(e.target.value))}
               />
               <FormField
                 label="Helper Name"
                 value={helperName}
+                insertedMaterialEntryId={insertedMaterialEntryId}
+                issuerName={issuerName}
                 onChange={(e) => setHelperName(toTitleCase(e.target.value))}
               />
               <FormField
                 label="Driver Mobile"
                 type="tel"
                 value={driverMobile}
+                insertedMaterialEntryId={insertedMaterialEntryId}
+                issuerName={issuerName}
                 onChange={(e) =>
                   setDriverMobile(e.target.value.replace(/\D/g, ""))
                 }
@@ -1455,6 +1494,8 @@ function MaterialForm({
               <FormField
                 label="Driver Aadhaar"
                 value={driverAadhaar}
+                insertedMaterialEntryId={insertedMaterialEntryId}
+                issuerName={issuerName}
                 onChange={(e) =>
                   setDriverAadhaar(e.target.value.replace(/\D/g, ""))
                 }
@@ -1462,6 +1503,8 @@ function MaterialForm({
               <FormField
                 label="Driver License"
                 value={driverLicense}
+                insertedMaterialEntryId={insertedMaterialEntryId}
+                issuerName={issuerName}
                 onChange={(e) =>
                   setDriverLicense(e.target.value?.toUpperCase() || "")
                 }
@@ -1472,11 +1515,15 @@ function MaterialForm({
           <FormField
             label="Quantity"
             value={quantity}
+            insertedMaterialEntryId={insertedMaterialEntryId}
+            issuerName={issuerName}
             onChange={(e) => setQuantity(e.target.value)}
           />
           <FormField
             label="Challan No / LR No"
             value={challanNo}
+            insertedMaterialEntryId={insertedMaterialEntryId}
+            issuerName={issuerName}
             onChange={(e) => setChallanNo(e.target.value)}
           />
         </div>
@@ -1995,7 +2042,6 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
         toDate={toDate}
         setToDate={setToDate}
         isReturnable={isReturnable}
-        setIsReturnable={setIsReturnable}
         isIncoming={isIncoming}
         fromLocation={fromLocation}
         setFromLocation={setFromLocation}
@@ -2018,7 +2064,6 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
         quantity={quantity}
         setQuantity={setQuantity}
         setOutwardOptions={setOutwardOptions}
-        pendingTTListForOutward={pendingTTListForOutward}
         setPendingTTListForOutward={setPendingTTListForOutward}
         listRefreshKey={listRefreshKey}
         outwardNo={outwardNo}

@@ -4782,56 +4782,11 @@ app.post("/api/material-entry-form", async (req, res) => {
     "Vehicle Inward",
     "Vehicle Outward",
   ]);
-  const fieldLimits = {
-    fromLocation: 50,
-    toLocation: 50,
-    contractorName: 50,
-    personResponsible: 50,
-    materials: 200,
-    content: 200,
-    purpose: 200,
-    quantity: 50,
-  };
-  const requiredFieldMissing = Object.keys(fieldLimits).some(
-    (field) => !String(payload[field] || "").trim(),
-  );
-  const fieldTooLong = Object.entries(fieldLimits).some(
-    ([field, maxLength]) =>
-      String(payload[field] || "").trim().length > maxLength,
-  );
+  
   const contractorMobile = String(payload.contractorMobile || "").trim();
   const contractorAadhaar = String(payload.contractorAadhaar || "").trim();
   const driverMobile = String(payload.driverMobile || "").trim();
   const driverAadhaar = String(payload.driverAadhaar || "").trim();
-  const optionalFields = [
-    ["remarks", 50],
-    ["vehicleNo", 50],
-    ["driverName", 50],
-    ["helperName", 50],
-    ["driverLicense", 50],
-    ["challanNo", 50],
-  ];
-  const optionalFieldTooLong = optionalFields.some(
-    ([field, maxLength]) =>
-      String(payload[field] || "").trim().length > maxLength,
-  );
-  console.log(
-    "check",
-    !locationCode,
-    locationCode.length > 50,
-    !allowedRequestTypes.has(requestType),
-    !dateEntry,
-    !/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(time),
-    !officerSelection,
-    !personOrVehicle,
-    requiredFieldMissing,
-    fieldTooLong,
-    optionalFieldTooLong,
-    !/^\d{10}$/.test(contractorMobile),
-    contractorAadhaar && !/^\d{12}$/.test(contractorAadhaar),
-    driverMobile && !/^\d{10}$/.test(driverMobile),
-    driverAadhaar && !/^\d{12}$/.test(driverAadhaar),
-  );
 
   const sendValidationError = (message) => {
     return res.status(400).json({
@@ -4868,22 +4823,6 @@ app.post("/api/material-entry-form", async (req, res) => {
 
   if (!personOrVehicle) {
     return sendValidationError("Person or vehicle details are required.");
-  }
-
-  if (requiredFieldMissing) {
-    return sendValidationError("Please fill in all mandatory fields.");
-  }
-
-  if (fieldTooLong) {
-    return sendValidationError(
-      "One or more mandatory fields exceed the maximum allowed length.",
-    );
-  }
-
-  if (optionalFieldTooLong) {
-    return sendValidationError(
-      "One or more optional fields exceed the maximum allowed length.",
-    );
   }
 
   if (!/^\d{10}$/.test(contractorMobile)) {
@@ -5106,25 +5045,61 @@ app.post("/api/upload-material", async (req, res) => {
     }
     vehicleInwardId = parsedInwardId;
   }
-  if (
-    [
-      "fromLocation",
-      "toLocation",
-      "contractorName",
-      "contractorMobile",
-      "contractorAadhaar",
-      "contractorPerson",
-      "securityName",
-      "material",
-      "content",
-      "purpose",
-      "quantity",
-    ].some((field) => !String(payload[field] || "").trim())
-  ) {
+    const sendValidationError = (message) => {
     return res.status(400).json({
       success: false,
-      message: "Complete all required material request fields.",
+      message,
     });
+  };
+
+  if (!locationCode) {
+    return sendValidationError("Location code is required.");
+  }
+
+  if (locationCode.length > 50) {
+    return sendValidationError("Location code cannot exceed 50 characters.");
+  }
+
+  if (!dateEntry) {
+    return sendValidationError("Date entry is required.");
+  }
+
+  if (!/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(time)) {
+    return sendValidationError(
+      "Invalid time. Please enter time in HH:mm:ss format.",
+    );
+  }
+
+  if (!officerSelection) {
+    return sendValidationError("Please select an officer.");
+  }
+
+  if (!payload.personOrVehicle) {
+    return sendValidationError("Person or vehicle details are required.");
+  }
+
+  if (!/^\d{10}$/.test(payload.contractorMobile)) {
+    return sendValidationError(
+      "Contractor mobile number must contain exactly 10 digits.",
+    );
+  }
+
+  if (payload.contractorAadhaar && !/^\d{12}$/.test(payload.contractorAadhaar)) {
+    return sendValidationError(
+      "Contractor Aadhaar number must contain exactly 12 digits.",
+    );
+  }
+
+  if (payload.driverMobile && !/^\d{10}$/.test(payload.driverMobile)) {
+    return sendValidationError(
+      "Driver mobile number must contain exactly 10 digits.",
+    );
+  }
+
+  if (payload.driverAadhaar && !/^\d{12}$/.test(payload.driverAadhaar)) {
+    return sendValidationError(
+      "Driver Aadhaar number must contain exactly 12 digits.",
+    );
   }
 
   let pool;
