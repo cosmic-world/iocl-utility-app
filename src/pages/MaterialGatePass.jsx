@@ -1735,7 +1735,16 @@ function MaterialForm({
           >
             PRINT GATEPASS
           </ActionButton>
-          <ActionButton>CLEAR GRIDVIEW</ActionButton>
+          <ActionButton
+          onClick={()=>{
+            setRegisterRows([])
+            setRegisterView("details");
+            setRegisterLoadingView('')
+            setSelectedRegisterRowIds([]);
+          }}
+          >
+            CLEAR GRIDVIEW
+            </ActionButton>
           {details.type === "ioc_returnable" ||
           details.type === "contractor_returnable" ? (
             <ActionButton
