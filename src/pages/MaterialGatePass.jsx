@@ -308,7 +308,9 @@ function ImportTable({
     (record) =>
       !normalizedTableSearch ||
       Object.values(record).some((value) =>
-        String(value ?? "").toLowerCase().includes(normalizedTableSearch),
+        String(value ?? "")
+          .toLowerCase()
+          .includes(normalizedTableSearch),
       ),
   );
 
@@ -396,8 +398,8 @@ function ImportTable({
                 {normalizedTableSearch
                   ? `No records match “${tableSearch.trim()}”.`
                   : loading
-                  ? "Loading pending entries..."
-                  : "No pending entries to display"}
+                    ? "Loading pending entries..."
+                    : "No pending entries to display"}
               </td>
             </tr>
           )}
@@ -423,7 +425,9 @@ function RegisterTable({
     (row) =>
       !normalizedTableSearch ||
       Object.values(row).some((value) =>
-        String(value ?? "").toLowerCase().includes(normalizedTableSearch),
+        String(value ?? "")
+          .toLowerCase()
+          .includes(normalizedTableSearch),
       ),
   );
   const hasSelectionColumn = className !== "mm-entry-table";
@@ -441,9 +445,7 @@ function RegisterTable({
   }, [someRowsSelected]);
 
   return (
-    <div 
-    className="mm-import-table-wrap mm-register-table-wrap permit-display-table-wrap"
-    >
+    <div className="mm-import-table-wrap mm-register-table-wrap permit-display-table-wrap">
       <TableSearchBar
         value={tableSearch}
         onChange={setTableSearch}
@@ -1188,16 +1190,12 @@ function MaterialForm({
           <FormField
             label="From Location"
             value={fromLocation}
-            onChange={(e) =>
-              setFromLocation(toTitleCase(e.target.value))
-            }
+            onChange={(e) => setFromLocation(toTitleCase(e.target.value))}
           />
           <FormField
             label="To Location"
             value={toLocation}
-            onChange={(e) =>
-              setToLocation(toTitleCase(e.target.value))
-            }
+            onChange={(e) => setToLocation(toTitleCase(e.target.value))}
           />
           <FormField
             label="Date"
@@ -1242,9 +1240,9 @@ function MaterialForm({
               contractorList.length > 0
                 ? [
                     ...new Set(
-                      contractorList.filter(item=>item.STATUS=='ACTIVE').map((item) =>
-                        toTitleCase(item["CONTRACTOR_NAME"]),
-                      ),
+                      contractorList
+                        .filter((item) => item.STATUS == "ACTIVE")
+                        .map((item) => toTitleCase(item["CONTRACTOR_NAME"])),
                     ),
                   ]
                 : []
@@ -1350,9 +1348,7 @@ function MaterialForm({
           <FormField
             label="Contractor Person"
             value={contractorPerson}
-            onChange={(e) =>
-              setContractorPerson(toTitleCase(e.target.value))
-            }
+            onChange={(e) => setContractorPerson(toTitleCase(e.target.value))}
           />
           <FormField
             key={`security-name-${formClearKey}`}
@@ -1441,16 +1437,12 @@ function MaterialForm({
               <FormField
                 label="Driver Name"
                 value={driverName}
-                onChange={(e) =>
-                  setDriverName(toTitleCase(e.target.value))
-                }
+                onChange={(e) => setDriverName(toTitleCase(e.target.value))}
               />
               <FormField
                 label="Helper Name"
                 value={helperName}
-                onChange={(e) =>
-                  setHelperName(toTitleCase(e.target.value))
-                }
+                onChange={(e) => setHelperName(toTitleCase(e.target.value))}
               />
               <FormField
                 label="Driver Mobile"
@@ -1553,7 +1545,7 @@ function MaterialForm({
           }}
         />
 
-          <div className="mm-actions">
+        <div className="mm-actions">
           <label
             className={`mm-field`}
             style={{ flexDirection: "row", alignItems: "center", width: 250 }}
@@ -1786,8 +1778,9 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
   const details = pageDetails[navBarComponent] || pageDetails.iocl_incoming;
   const isIncoming =
     details.type === "ioc_incoming" || details.type === "contractor_incoming";
-  const location_officerList = officerList.filter((item) =>
-    ["ADMIN", "SUPER_ADMIN"].includes(item.ROLE) && item.STATUS=='ACTIVE'
+  const location_officerList = officerList.filter(
+    (item) =>
+      ["ADMIN", "SUPER_ADMIN"].includes(item.ROLE) && item.STATUS == "ACTIVE",
   );
   const checkIfOfficerListHasDuplicates =
     location_officerList.length !=
@@ -1804,7 +1797,7 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
       ]
     : [...new Set(location_officerList.map((item) => item["OFFICER_NAME"]))];
   const location_securityList = officerList.filter(
-    (item) => item.ROLE === "SECURITY" && item.STATUS=='ACTIVE'
+    (item) => item.ROLE === "SECURITY" && item.STATUS == "ACTIVE",
   );
   const checkIfSecurityListHasDuplicates =
     location_securityList.length !=

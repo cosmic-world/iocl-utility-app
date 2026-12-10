@@ -47,7 +47,9 @@ export default function LabourApprovalHistory() {
     (record) =>
       !normalizedTableSearch ||
       Object.values(record).some((value) =>
-        String(value ?? "").toLowerCase().includes(normalizedTableSearch),
+        String(value ?? "")
+          .toLowerCase()
+          .includes(normalizedTableSearch),
       ),
   );
 
@@ -167,9 +169,11 @@ export default function LabourApprovalHistory() {
                   ? [
                       ...new Set([
                         ...todayListedContractors,
-                        ...contractorList.filter(item=>item.STATUS=='ACTIVE').map((item) =>
-                          toTitleCase(item["CONTRACTOR_NAME"].trim()),
-                        ),
+                        ...contractorList
+                          .filter((item) => item.STATUS == "ACTIVE")
+                          .map((item) =>
+                            toTitleCase(item["CONTRACTOR_NAME"].trim()),
+                          ),
                       ]),
                     ]
                   : []

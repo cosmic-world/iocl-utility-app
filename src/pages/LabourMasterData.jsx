@@ -191,7 +191,7 @@ export default function LabourMasterData({ handleSync }) {
       address: record.ADDRESS || "",
     });
   };
-  
+
   const handleSaveLabour = async (record) => {
     if (
       !editingLabour?.contractor ||
@@ -246,9 +246,7 @@ export default function LabourMasterData({ handleSync }) {
   };
 
   const handleDeleteLabour = async (record) => {
-    if (
-      !window.confirm("Are you sure you want to delete this worker?")
-    ) {
+    if (!window.confirm("Are you sure you want to delete this worker?")) {
       return;
     }
 
@@ -294,7 +292,9 @@ export default function LabourMasterData({ handleSync }) {
     (record) =>
       !normalizedTableSearch ||
       Object.values(record).some((value) =>
-        String(value ?? "").toLowerCase().includes(normalizedTableSearch),
+        String(value ?? "")
+          .toLowerCase()
+          .includes(normalizedTableSearch),
       ),
   );
 
@@ -432,9 +432,11 @@ export default function LabourMasterData({ handleSync }) {
                     freeSolo
                     options={
                       contractorList.length > 0
-                        ? contractorList.filter(item=>item.STATUS=='ACTIVE').map((contractor) =>
-                            toTitleCase(contractor["CONTRACTOR_NAME"].trim()),
-                          )
+                        ? contractorList
+                            .filter((item) => item.STATUS == "ACTIVE")
+                            .map((contractor) =>
+                              toTitleCase(contractor["CONTRACTOR_NAME"].trim()),
+                            )
                         : []
                     }
                     sx={{
@@ -592,7 +594,9 @@ export default function LabourMasterData({ handleSync }) {
             <thead className="table-head">
               <tr>
                 <th
-                  colSpan={userType !== "Contractor" && userType !== "User" ? 6 : 5}
+                  colSpan={
+                    userType !== "Contractor" && userType !== "User" ? 6 : 5
+                  }
                   style={{ border: 0, padding: 0 }}
                 >
                   <TableSearchBar
@@ -694,14 +698,17 @@ export default function LabourMasterData({ handleSync }) {
                               })
                             }
                           >
-                            {[...contractorList].filter(item=>item.STATUS == 'ACTIVE')
+                            {[...contractorList]
+                              .filter((item) => item.STATUS == "ACTIVE")
                               .sort((a, b) => {
                                 const aName = a.CONTRACTOR_NAME || "";
                                 const bName = b.CONTRACTOR_NAME || "";
                                 const aIsCurrent =
-                                  aName.toLowerCase() === editingLabour.contractor.toLowerCase();
+                                  aName.toLowerCase() ===
+                                  editingLabour.contractor.toLowerCase();
                                 const bIsCurrent =
-                                  bName.toLowerCase() === editingLabour.contractor.toLowerCase();
+                                  bName.toLowerCase() ===
+                                  editingLabour.contractor.toLowerCase();
 
                                 if (aIsCurrent !== bIsCurrent) {
                                   return aIsCurrent ? -1 : 1;

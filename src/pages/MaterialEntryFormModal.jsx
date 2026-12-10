@@ -3,10 +3,7 @@ import { Button, Col, Form, Modal, Row, Spinner } from "react-bootstrap";
 import { apiUrl } from "../api";
 import ModalDialog from "react-bootstrap/ModalDialog";
 import Draggable from "react-draggable";
-import {
-  TextField,
-  Autocomplete,
-} from "@mui/material";
+import { TextField, Autocomplete } from "@mui/material";
 import { useSelector } from "react-redux";
 
 class DraggableModalDialog extends React.Component {
@@ -107,10 +104,8 @@ export default function MaterialEntryFormModal({
   const [success, setSuccess] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const contractorNameOptions = contractorList
-  .filter(item=>item.STATUS=='ACTIVE')
-  .map((item) =>
-    toTitleCase(item["CONTRACTOR_NAME"]),
-  );
+    .filter((item) => item.STATUS == "ACTIVE")
+    .map((item) => toTitleCase(item["CONTRACTOR_NAME"]));
   const requestTypeList = [
     "IOCL Incoming",
     "IOCL Non-Returnable",
@@ -156,8 +151,8 @@ export default function MaterialEntryFormModal({
   const selectedOfficerList = fullOfficerList.filter(
     (val) =>
       val["LOCATION_CODE"] == form.locationCode &&
-      ["ADMIN", "SUPER_ADMIN"].includes(val.ROLE) 
-      && val.STATUS=='ACTIVE'
+      ["ADMIN", "SUPER_ADMIN"].includes(val.ROLE) &&
+      val.STATUS == "ACTIVE",
   );
   const checkIfOfficerListHasDuplicates =
     selectedOfficerList.length !=
@@ -503,7 +498,7 @@ export default function MaterialEntryFormModal({
                     newValue !== null
                       ? setForm((current) => ({
                           ...current,
-                          ["contractorName"]: toTitleCase(newValue)
+                          ["contractorName"]: toTitleCase(newValue),
                         }))
                       : setForm((current) => ({
                           ...current,

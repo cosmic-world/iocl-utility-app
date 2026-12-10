@@ -134,15 +134,15 @@ function SignIn({ showEntryForm, setShowEntryForm }) {
   const changeOtpCooldown = useOtpCooldown();
 
   function toTitleCase(value) {
-  return String(value || "")
-    .replace(/\s+/g, " ")
-    .replace(/\b\w+/g, (word) => {
-      if (/[A-Z]/.test(word.slice(1))) {
-        return word;
-      }
-      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
-    });
-}
+    return String(value || "")
+      .replace(/\s+/g, " ")
+      .replace(/\b\w+/g, (word) => {
+        if (/[A-Z]/.test(word.slice(1))) {
+          return word;
+        }
+        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+      });
+  }
 
   const handleGetAllLocations = async () => {
     try {
@@ -939,8 +939,7 @@ function SignIn({ showEntryForm, setShowEntryForm }) {
                   onChange={(e) =>
                     setSuperUserDetail({
                       ...superUserDetail,
-                      name:
-                        toTitleCase(e.target.value)
+                      name: toTitleCase(e.target.value),
                     })
                   }
                   sx={{

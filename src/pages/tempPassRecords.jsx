@@ -457,7 +457,9 @@ export default function tempPassDashboard() {
     (record) =>
       !normalizedTableSearch ||
       Object.values(record).some((value) =>
-        String(value ?? "").toLowerCase().includes(normalizedTableSearch),
+        String(value ?? "")
+          .toLowerCase()
+          .includes(normalizedTableSearch),
       ),
   );
   const [isNew, setIsNew] = useState(false);

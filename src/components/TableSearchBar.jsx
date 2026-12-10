@@ -1,5 +1,10 @@
 import React from "react";
-import { IconButton, InputAdornment, TextField, Typography } from "@mui/material";
+import {
+  IconButton,
+  InputAdornment,
+  TextField,
+  Typography,
+} from "@mui/material";
 import { Close, Search } from "@mui/icons-material";
 
 export default function TableSearchBar({

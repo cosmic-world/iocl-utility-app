@@ -127,7 +127,9 @@ export default function OfficerCredentials({
     (officer) =>
       !normalizedTableSearch ||
       Object.values(officer).some((value) =>
-        String(value ?? "").toLowerCase().includes(normalizedTableSearch),
+        String(value ?? "")
+          .toLowerCase()
+          .includes(normalizedTableSearch),
       ),
   );
 
@@ -620,7 +622,7 @@ export default function OfficerCredentials({
       MOBILE_NO: officer.MOBILE_NO || "",
       MAIL_ID: officer.MAIL_ID?.toLowerCase() || "",
       ROLE: officer.ROLE || "",
-      STATUS: officer.STATUS || ""
+      STATUS: officer.STATUS || "",
     });
     setEditOtp("");
     setEditOtpSent(false);
@@ -972,9 +974,7 @@ export default function OfficerCredentials({
                   variant="outlined"
                   value={name}
                   style={{ backgroundColor: "white" }}
-                  onChange={(e) =>
-                    setName(toProperCase(e.target.value))
-                  }
+                  onChange={(e) => setName(toProperCase(e.target.value))}
                   sx={{
                     // 1. Increase font size of the placeholder/input text
                     "& .MuiInputBase-input": {

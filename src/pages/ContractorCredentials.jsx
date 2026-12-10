@@ -28,7 +28,7 @@ const isValidEmail = (value) =>
       .toLowerCase(),
   );
 
-  function toTitleCase(value) {
+function toTitleCase(value) {
   return String(value || "")
     .replace(/\s+/g, " ")
     .replace(/\b\w+/g, (word) => {
@@ -71,7 +71,9 @@ export default function ContractorCredentials({ handleSyncContractor }) {
     (contractor) =>
       !normalizedTableSearch ||
       Object.values(contractor).some((value) =>
-        String(value ?? "").toLowerCase().includes(normalizedTableSearch),
+        String(value ?? "")
+          .toLowerCase()
+          .includes(normalizedTableSearch),
       ),
   );
 
@@ -336,7 +338,7 @@ export default function ContractorCredentials({ handleSyncContractor }) {
   };
 
   const handleSaveContractor = async (record) => {
-    if ((userType == "User" || userType == "Contractor")) return;
+    if (userType == "User" || userType == "Contractor") return;
     if (
       !editingContractor?.contractorName ||
       !isValidEmail(editingContractor.mailID) ||
@@ -381,7 +383,9 @@ export default function ContractorCredentials({ handleSyncContractor }) {
             item.ID === record.ID
               ? {
                   ...item,
-                  CONTRACTOR_NAME: toTitleCase(editingContractor.contractorName),
+                  CONTRACTOR_NAME: toTitleCase(
+                    editingContractor.contractorName,
+                  ),
                   MAIL_ID: editingContractor.mailID.trim().toLowerCase(),
                   MOBILE_NO: editingContractor.mobileNo,
                 }
@@ -403,9 +407,7 @@ export default function ContractorCredentials({ handleSyncContractor }) {
   };
 
   const handleDeleteContractor = async (record) => {
-    if (
-      !window.confirm("Are you sure you want to delete this contractor?")
-    ) {
+    if (!window.confirm("Are you sure you want to delete this contractor?")) {
       return;
     }
 
@@ -440,55 +442,55 @@ export default function ContractorCredentials({ handleSyncContractor }) {
     }
   };
 
-    const handleChangeStatus = async (contractor, newStatus) => { 
-      const currentStatus = String(contractor.STATUS).toUpperCase();
-      if (!newStatus || newStatus === currentStatus) return;
-      if (!["ACTIVE", "INACTIVE"].includes(newStatus)) {
-        alert("Status must be ACTIVE or INACTIVE.");
-        return;
-      }
-      setSaveLoader(true);
-      try {
-        const response = await fetch(
-          apiUrl(`/api/contractor-master-data/${contractor.ID}/status`),
-          {
-            method: "PATCH",
-            headers: {
-              "Content-Type": "application/json",
-              "x-user-role": userType,
-            },
-            body: JSON.stringify({ status: newStatus }),
+  const handleChangeStatus = async (contractor, newStatus) => {
+    const currentStatus = String(contractor.STATUS).toUpperCase();
+    if (!newStatus || newStatus === currentStatus) return;
+    if (!["ACTIVE", "INACTIVE"].includes(newStatus)) {
+      alert("Status must be ACTIVE or INACTIVE.");
+      return;
+    }
+    setSaveLoader(true);
+    try {
+      const response = await fetch(
+        apiUrl(`/api/contractor-master-data/${contractor.ID}/status`),
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            "x-user-role": userType,
           },
-        );
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data.error || "Failed to change contractor status.");
-        }
-  
-        setSelectedStatus((current) => {
-          const next = { ...current };
-          delete next[contractor.ID];
-          return next;
-        });
-        dispatch(
-          SetContractorMasterList(
-            contractorList.map((item) =>
-              item.ID === contractor.ID
-                ? {
-                    ...item,
-                    STATUS: newStatus,
-                  }
-                : item,
-            ),
-          ),
-        );
-        alert("Contractor status changed successfully.");
-      } catch (error) {
-        alert("Error: " + error.message);
-      } finally {
-        setSaveLoader(false);
+          body: JSON.stringify({ status: newStatus }),
+        },
+      );
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to change contractor status.");
       }
-    };
+
+      setSelectedStatus((current) => {
+        const next = { ...current };
+        delete next[contractor.ID];
+        return next;
+      });
+      dispatch(
+        SetContractorMasterList(
+          contractorList.map((item) =>
+            item.ID === contractor.ID
+              ? {
+                  ...item,
+                  STATUS: newStatus,
+                }
+              : item,
+          ),
+        ),
+      );
+      alert("Contractor status changed successfully.");
+    } catch (error) {
+      alert("Error: " + error.message);
+    } finally {
+      setSaveLoader(false);
+    }
+  };
 
   return (
     <div
@@ -788,7 +790,9 @@ export default function ContractorCredentials({ handleSyncContractor }) {
             <thead className="table-head">
               <tr>
                 <th
-                  colSpan={!(userType == "User" || userType == "Contractor") ? 5 : 4}
+                  colSpan={
+                    !(userType == "User" || userType == "Contractor") ? 5 : 4
+                  }
                   style={{ border: 0, padding: 0 }}
                 >
                   <TableSearchBar
@@ -805,7 +809,9 @@ export default function ContractorCredentials({ handleSyncContractor }) {
                 <th>MAIL ID</th>
                 <th>MOBILE NO (10-digit)</th>
                 <th>STATUS</th>
-                {!(userType == "User" || userType == "Contractor") ? <th>ACTION</th> : null}
+                {!(userType == "User" || userType == "Contractor") ? (
+                  <th>ACTION</th>
+                ) : null}
               </tr>
             </thead>
             <tbody>
@@ -823,7 +829,11 @@ export default function ContractorCredentials({ handleSyncContractor }) {
                     return (
                       <tr key="no-matches">
                         <td
-                          colSpan={!(userType == "User" || userType == "Contractor") ? 5 : 4}
+                          colSpan={
+                            !(userType == "User" || userType == "Contractor")
+                              ? 5
+                              : 4
+                          }
                           style={{
                             padding: "24px",
                             textAlign: "center",
@@ -1021,22 +1031,23 @@ export default function ContractorCredentials({ handleSyncContractor }) {
                           <option value="INACTIVE">INACTIVE</option>
                         </TextField>
                       </td>
-                      {!(userType == "User" || userType == "Contractor") && record ? (
+                      {!(userType == "User" || userType == "Contractor") &&
+                      record ? (
                         <td>
-                                                        <Button
-                                color="warning"
-                                variant="outlined"
-                                onClick={() =>
-                                  handleChangeStatus(record, selectedStatus[record.ID])
-                                }
-                                disabled={
-                                  saveLoader ||
-                                  !selectedStatus[record.ID]
-                                }
-                                sx={{ width: 200 }}
-                              >
-                                Change Status
-                              </Button>
+                          <Button
+                            color="warning"
+                            variant="outlined"
+                            onClick={() =>
+                              handleChangeStatus(
+                                record,
+                                selectedStatus[record.ID],
+                              )
+                            }
+                            disabled={saveLoader || !selectedStatus[record.ID]}
+                            sx={{ width: 200 }}
+                          >
+                            Change Status
+                          </Button>
                           {isEditing ? (
                             <>
                               <Button

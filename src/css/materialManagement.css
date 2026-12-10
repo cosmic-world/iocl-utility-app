@@ -222,7 +222,7 @@
   box-sizing: border-box;
   height: 20vh;
   max-height: 20vh;
-    flex: 0 0 20vh;
+  flex: 0 0 20vh;
   min-height: 0;
   min-width: 0;
   overflow: auto;
@@ -231,10 +231,10 @@
   border-radius: 6px;
 }
 
-.mm-register-table-wrap{
-height: 26vh;
+.mm-register-table-wrap {
+  height: 26vh;
   max-height: 26vh;
-    flex: 0 0 26vh;
+  flex: 0 0 26vh;
 }
 
 .mm-import-table-wrap .ttes_table {
@@ -555,23 +555,23 @@ height: 26vh;
     height: 90%;
   }
   .mm-nav {
-  display: grid;
-  flex: 1;
-  box-sizing: border-box;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
-  gap: 2px;
-}
-.navbar {
-  padding: 6px;
-}
-.mm-import-table-wrap {
-  height: 50vh;
-  max-height: 50vh;
-  flex: 0 0 50vh;
-}
-.mm-register-table-wrap {
-  height: 50vh;
-  max-height: 50vh;
-  flex: 0 0 50vh;
-}
+    display: grid;
+    flex: 1;
+    box-sizing: border-box;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    gap: 2px;
+  }
+  .navbar {
+    padding: 6px;
+  }
+  .mm-import-table-wrap {
+    height: 50vh;
+    max-height: 50vh;
+    flex: 0 0 50vh;
+  }
+  .mm-register-table-wrap {
+    height: 50vh;
+    max-height: 50vh;
+    flex: 0 0 50vh;
+  }
 }

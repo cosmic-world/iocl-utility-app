@@ -53,8 +53,9 @@ export default function formControlPage({ show, setShow }) {
   const [permitNo, setPermitNo] = useState("");
   const contractorListForLocation = contractorList;
 
-  const location_officerList = officerList.filter((item) =>
-    ["ADMIN", "SUPER_ADMIN"].includes(item.ROLE) && item.STATUS=='ACTIVE'
+  const location_officerList = officerList.filter(
+    (item) =>
+      ["ADMIN", "SUPER_ADMIN"].includes(item.ROLE) && item.STATUS == "ACTIVE",
   );
   const checkIfOfficerListHasDuplicates =
     location_officerList.length !=
@@ -410,7 +411,8 @@ export default function formControlPage({ show, setShow }) {
                   </Form.Label>
                   <Autocomplete
                     className="w-100"
-                    options={contractorListForLocation.filter(item=>item.STATUS=='ACTIVE')
+                    options={contractorListForLocation
+                      .filter((item) => item.STATUS == "ACTIVE")
                       .map((item) => toTitleCase(item["CONTRACTOR_NAME"]))
                       .filter(Boolean)}
                     value={contractorName || null}

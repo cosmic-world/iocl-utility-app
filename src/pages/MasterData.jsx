@@ -325,9 +325,7 @@ export default function MasterData() {
               variant="outlined"
               value={vendor}
               style={{ backgroundColor: "white" }}
-              onChange={(e) =>
-                setVendor(toTitleCase(e.target.value))
-              }
+              onChange={(e) => setVendor(toTitleCase(e.target.value))}
               sx={{
                 // 1. Increase font size of the placeholder/input text
                 "& .MuiInputBase-input": {
@@ -347,9 +345,7 @@ export default function MasterData() {
               variant="outlined"
               value={crewName}
               style={{ backgroundColor: "white" }}
-              onChange={(e) =>
-                setCrewName(toProperCase(e.target.value))
-              }
+              onChange={(e) => setCrewName(toProperCase(e.target.value))}
               sx={{
                 // 1. Increase font size of the placeholder/input text
                 "& .MuiInputBase-input": {
@@ -436,9 +432,7 @@ export default function MasterData() {
               variant="outlined"
               value={drivingLicence}
               style={{ backgroundColor: "white" }}
-              onChange={(e) =>
-                setDrivingLicence(e.target.value.toUpperCase())
-              }
+              onChange={(e) => setDrivingLicence(e.target.value.toUpperCase())}
               sx={{
                 // 1. Increase font size of the placeholder/input text
                 "& .MuiInputBase-input": {

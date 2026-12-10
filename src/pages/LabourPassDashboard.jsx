@@ -73,8 +73,9 @@ export default function LabourPassDashboard() {
   useEffect(() => {
     fetchLabourEntryRecords();
   }, []);
-  const location_officerList = officerList.filter((item) =>
-    ["ADMIN", "SUPER_ADMIN"].includes(item.ROLE) && item.STATUS=='ACTIVE'
+  const location_officerList = officerList.filter(
+    (item) =>
+      ["ADMIN", "SUPER_ADMIN"].includes(item.ROLE) && item.STATUS == "ACTIVE",
   );
   const checkIfOfficerListHasDuplicates =
     location_officerList.length !=
@@ -86,10 +87,15 @@ export default function LabourPassDashboard() {
     const request = recordsLaborsEntry.find(
       (item) => item.AADHAAR_NO === record.AADHAAR_NO,
     );
-    return [...Object.values(record), request?.APPROVING_OFFICER, request?.REQUEST_STATUS]
-      .some((value) =>
-        String(value ?? "").toLowerCase().includes(normalizedTableSearch),
-      );
+    return [
+      ...Object.values(record),
+      request?.APPROVING_OFFICER,
+      request?.REQUEST_STATUS,
+    ].some((value) =>
+      String(value ?? "")
+        .toLowerCase()
+        .includes(normalizedTableSearch),
+    );
   });
 
   const FinalOfficerList = checkIfOfficerListHasDuplicates
@@ -116,10 +122,14 @@ export default function LabourPassDashboard() {
       ? checkIfOfficerListHasDuplicates
         ? officerList.find(
             (item) =>
-              item.OFFICER_NAME.toLowerCase().trim() === approvingOfficer.split("(")[0].toLowerCase().trim(),
+              item.OFFICER_NAME.toLowerCase().trim() ===
+              approvingOfficer.split("(")[0].toLowerCase().trim(),
           )?.MAIL_ID || ""
-        : officerList.find((item) => item.OFFICER_NAME.toLowerCase().trim() === approvingOfficer.toLowerCase().trim())
-            ?.MAIL_ID || ""
+        : officerList.find(
+            (item) =>
+              item.OFFICER_NAME.toLowerCase().trim() ===
+              approvingOfficer.toLowerCase().trim(),
+          )?.MAIL_ID || ""
       : "";
 
   const selectedOfficerName =
@@ -133,10 +143,14 @@ export default function LabourPassDashboard() {
       ? checkIfOfficerListHasDuplicates
         ? officerList.find(
             (item) =>
-              item.OFFICER_NAME.toLowerCase().trim() === approvingOfficer_1.split("(")[0].toLowerCase().trim(),
+              item.OFFICER_NAME.toLowerCase().trim() ===
+              approvingOfficer_1.split("(")[0].toLowerCase().trim(),
           )?.MAIL_ID || ""
-        : officerList.find((item) => item.OFFICER_NAME.toLowerCase().trim() === approvingOfficer_1.toLowerCase().trim())
-            ?.MAIL_ID || ""
+        : officerList.find(
+            (item) =>
+              item.OFFICER_NAME.toLowerCase().trim() ===
+              approvingOfficer_1.toLowerCase().trim(),
+          )?.MAIL_ID || ""
       : "";
   const toggleLabourSelection = (record) => {
     setSelectedLabourIds((current) =>
@@ -242,7 +256,7 @@ export default function LabourPassDashboard() {
     const selectedLabours = records.filter((record) =>
       selectedLabourIds.includes(record.ID),
     );
-    if (!selectedLabours.length) return alert("Select at least one labour.");   
+    if (!selectedLabours.length) return alert("Select at least one labour.");
     if (
       !multiPurpose ||
       !multiTimeIn ||
@@ -492,9 +506,11 @@ export default function LabourPassDashboard() {
               contractorList.length > 0
                 ? [
                     ...new Set(
-                      contractorList.filter(item=>item.STATUS=='ACTIVE').map((item) =>
-                        toTitleCase(item["CONTRACTOR_NAME"].trim()),
-                      ),
+                      contractorList
+                        .filter((item) => item.STATUS == "ACTIVE")
+                        .map((item) =>
+                          toTitleCase(item["CONTRACTOR_NAME"].trim()),
+                        ),
                     ),
                   ]
                 : []
@@ -1060,9 +1076,11 @@ export default function LabourPassDashboard() {
               contractorList.length > 0
                 ? [
                     ...new Set(
-                      contractorList.filter(item=>item.STATUS=='ACTIVE').map((item) =>
-                        toTitleCase(item["CONTRACTOR_NAME"].trim()),
-                      ),
+                      contractorList
+                        .filter((item) => item.STATUS == "ACTIVE")
+                        .map((item) =>
+                          toTitleCase(item["CONTRACTOR_NAME"].trim()),
+                        ),
                     ),
                   ]
                 : []
