@@ -1483,7 +1483,7 @@ function MaterialForm({
             onChange={(e) => setQuantity(e.target.value)}
           />
           <FormField
-            label="Challan No"
+            label="Challan No / LR No"
             value={challanNo}
             onChange={(e) => setChallanNo(e.target.value)}
           />

@@ -2603,10 +2603,19 @@ function drawMaterialGatepassCopy(doc, row, copyTitle, config, logoPath, startY)
     row.Vehicle_No || "By Hand",
   );
   fieldY += 25;
-  drawMaterialGatepassField(doc, x, fieldY, width, 24, "PURPOSE", row.Purpose, {
+  drawMaterialGatepassField(doc, x, fieldY, halfWidth, 25, "PURPOSE", row.Purpose, {
     wrap: true,
   });
-  fieldY += 24;
+  drawMaterialGatepassField(
+    doc,
+    x + halfWidth,
+    fieldY,
+    halfWidth,
+    25,
+    "CHALLAN NO./LR NO.",
+    row.Challan_No || "",
+  );
+  fieldY += 25;
   drawMaterialGatepassField(doc, x, fieldY, width / 3, 24, "MATERIAL TIME (HRS)", gateTime);
   drawMaterialGatepassField(
     doc,
@@ -2615,7 +2624,7 @@ function drawMaterialGatepassCopy(doc, row, copyTitle, config, logoPath, startY)
     (width * 2) / 3,
     24,
     "DRIVER'S NAME",
-    row.Driver_Name || row.Person_responsible,
+    row.Driver_Name,
   );
   fieldY += 24;
   drawMaterialGatepassField(doc, x, fieldY, halfWidth, 25, "DATE", formatMaterialReportDate(row.Date_Entry));
@@ -2746,7 +2755,7 @@ function createMaterialRegisterReport(rows, sourceType, sourceTitle, config, fro
     ["Materials", 1.15, (row) => [row.Materials, row.Content].filter(Boolean).join(" - ")],
     ["Quantity", 0.65, (row) => row.Quantity],
     ["Person responsible", 1, (row) => row.Person_responsible],
-    ["Challan No", 0.65, (row) => row.Challan_No],
+    ["Challan No / LR No", 0.65, (row) => row.Challan_No],
     ["Time IN", 0.5, (row) => formatMaterialReportTime(row.Time_IN)],
     ["Time OUT", 0.5, (row) => formatMaterialReportTime(row.Time_OUT)],
     ["Gate Pass No", 0.65, (row) => row.Gate_Pass_No ?? row["Gate Pass No"]],
@@ -3205,7 +3214,7 @@ async function sendMaterialApprovalEmail(officerEmail, token, details) {
       ["Remarks", details.Remarks],
       ["Quantity", details.Quantity],
       ["Responsible person", details.Person_responsible],
-      ["Challan No", details.Challan_No],
+      ["Challan No / LR No", details.Challan_No],
       ["Gate pass No", details.Gate_Pass_No],
       ["Vehicle No", details.Vehicle_No],
       ["By Person or By vehicle", details.Person_OR_Vehicle],
