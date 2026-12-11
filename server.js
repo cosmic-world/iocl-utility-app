@@ -4159,7 +4159,11 @@ async function getMaterialTableColumns(transaction, tableName) {
   );
 }
 
-async function getNextMaterialGatePassNo(transaction, registerTable) {
+async function getNextMaterialGatePassNo(
+  transaction,
+  registerTable,
+  locationCode,
+) {
   const columns = await getMaterialTableColumns(transaction, registerTable);
   const gatePassColumn = resolveMaterialColumn(columns, "Gate_Pass_No");
   if (!gatePassColumn) {
@@ -4167,12 +4171,18 @@ async function getNextMaterialGatePassNo(transaction, registerTable) {
       `The database table dbo.${registerTable} is missing the Gate_Pass_No column.`,
     );
   }
+  const locationCodeColumn = resolveMaterialColumn(columns, "Location_Code");
+  if (!locationCodeColumn) {
+    throw new Error(
+      `The database table dbo.${registerTable} is missing the Location_Code column.`,
+    );
+  }
 
   const lockRequest = new sql.Request(transaction);
   lockRequest.input(
     "resource",
     sql.NVarChar(255),
-    `MaterialGatePass:${registerTable}`,
+    `MaterialGatePass:${registerTable}:${locationCode}`,
   );
   const lockResult = await lockRequest.query(`
       DECLARE @lockResult INT;
@@ -4189,7 +4199,9 @@ async function getNextMaterialGatePassNo(transaction, registerTable) {
     );
   }
 
-  const result = await new sql.Request(transaction).query(`
+  const request = new sql.Request(transaction);
+  request.input("locationCode", sql.NVarChar(100), locationCode);
+  const result = await request.query(`
       SELECT
         ISNULL(MAX(TRY_CONVERT(INT, [${gatePassColumn}])), 0) + 1 AS nextGatePassNo,
         COUNT(CASE
@@ -4198,6 +4210,7 @@ async function getNextMaterialGatePassNo(transaction, registerTable) {
           THEN 1
         END) AS invalidGatePassCount
       FROM dbo.[${registerTable}]
+      WHERE [${locationCodeColumn}] = @locationCode
     `);
   const row = result.recordset?.[0];
   if (row?.invalidGatePassCount > 0) {
@@ -5343,6 +5356,7 @@ app.post("/api/upload-material", async (req, res) => {
       commonValues.Gate_Pass_No = await getNextMaterialGatePassNo(
         transaction,
         config.register,
+        locationCode,
       );
       if (previousOutward) {
         const registerColumns = await getMaterialTableColumns(
