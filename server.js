@@ -2209,7 +2209,7 @@ app.post("/api/auth/login", async (req, res) => {
           FROM ContractorCredentials
           WHERE LOWER(LTRIM(RTRIM(MAIL_ID))) = @email
             AND LOCATION_CODE = @locationCode
-            AND STATUS = "ACTIVE"
+            AND [STATUS] = 'ACTIVE'
         `);
       userName = contractorResult.recordset?.[0]?.CONTRACTOR_NAME || "";
     }
@@ -2224,7 +2224,7 @@ app.post("/api/auth/login", async (req, res) => {
     console.error("Login query error:", error);
     return res.status(500).json({
       success: false,
-      message: error,
+      message: 'Unable to verify access.',
     });
   }
 });
