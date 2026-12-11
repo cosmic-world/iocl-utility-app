@@ -2224,7 +2224,7 @@ app.post("/api/auth/login", async (req, res) => {
     console.error("Login query error:", error);
     return res.status(500).json({
       success: false,
-      message: "Unable to verify access right now.",
+      message: error,
     });
   }
 });
