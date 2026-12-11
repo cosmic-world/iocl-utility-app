@@ -685,6 +685,7 @@ function MaterialForm({
       locationCode,
       userName,
       userType,
+      navBarComponent
     } = useSelector((state) => state.myApp);
   useEffect(() => {
     registerRequestId.current += 1;
@@ -1184,6 +1185,10 @@ function MaterialForm({
       setSaveLoader(false);
     }
   };
+
+  useEffect(()=>{
+    handleClear()
+  },[navBarComponent])
 
   return (
     <>
