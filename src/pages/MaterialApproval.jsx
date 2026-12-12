@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import {
   Alert,
   Box,
@@ -67,7 +67,9 @@ function formatMaterialValue(key, value) {
 }
 
 export default function MaterialApproval() {
-  const { token } = useParams();
+  const { token: routeToken } = useParams();
+  const [searchParams] = useSearchParams();
+  const token = routeToken || searchParams.get("token");
   const dispatch = useDispatch();
   const [request, setRequest] = useState(null);
   const [error, setError] = useState("");
@@ -75,7 +77,11 @@ export default function MaterialApproval() {
 
   useEffect(() => {
     let active = true;
-    fetch(apiUrl(`/api/material-approval/${token}`))
+    fetch(
+      apiUrl(
+        `/api/material-approval?token=${encodeURIComponent(token || "")}`,
+      ),
+    )
       .then(async (response) => {
         const data = await response.json();
         if (!response.ok) {
@@ -106,7 +112,11 @@ export default function MaterialApproval() {
     setError("");
     try {
       const response = await fetch(
-        apiUrl(`/api/material-approval/${token}/approve`),
+        apiUrl(
+          `/api/material-approval/approve?token=${encodeURIComponent(
+            token || "",
+          )}`,
+        ),
         { method: "POST" },
       );
       const data = await response.json();

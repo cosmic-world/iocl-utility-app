@@ -1901,7 +1901,7 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
                     type="select"
                     options={pendingTTListForOutward.map((option) => ({
                       value: String(option.inwardNo),
-                      label: `#${option.inwardNo} - ${option.dateEntry || ""} -${option.Vehicle_No || ""} - ${option.contractorName || ""} - ${option.purpose || ""}`,
+                      label: `#${option.inwardGatePassNo} - ${option.dateEntry || ""} -${option.Vehicle_No || ""} - ${option.contractorName || ""} - ${option.purpose || ""}`,
                     }))}
                     value={inwardNo}
                     onChange={(e, newValue) => {
@@ -1976,7 +1976,7 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
                       type="select"
                       options={outwardOptions.map((option) => ({
                         value: String(option.outwardNo),
-                        label: `#${option.outwardNo} - ${option.dateEntry || ""} - ${option.contractorName || ""} - ${option.materials || ""}`,
+                        label: `#${option.outwardGatePassNo} - ${option.dateEntry || ""} - ${option.contractorName || ""} - ${option.materials || ""}`,
                       }))}
                       value={outwardNo}
                       onChange={(e, newValue) => {

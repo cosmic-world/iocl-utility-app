@@ -279,7 +279,7 @@ function App() {
   useEffect(() => {
     if (
       window.location.pathname.startsWith("/approve-labour/") ||
-      window.location.pathname.startsWith("/approve-material/")
+      window.location.pathname.startsWith("/approve-material")
     ) {
       return;
     }
@@ -310,7 +310,7 @@ function App() {
         <Routes>
           <Route path="/approve-labour/:token" element={<LabourApproval />} />
           <Route
-            path="/approve-material/:token"
+            path="/approve-material/:token?"
             element={<MaterialApproval />}
           />
           <Route

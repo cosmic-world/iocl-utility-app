@@ -4305,7 +4305,7 @@ function escapeMaterialHtml(value) {
 }
 
 async function sendMaterialApprovalEmail(officerEmail, token, details) {
-  const applicationLink = `${labourWorkflowBaseUrl}/approve-material/${token}`;
+  const applicationLink = `${labourWorkflowBaseUrl}/approve-material?token=${encodeURIComponent(token)}`;
   const fields = [
     ["Type of request", details.Type_Of_Request],
     ["Location", details.Location_Code],
@@ -4397,7 +4397,8 @@ app.get("/api/material-returns", async (req, res) => {
       `);
     return res.json({
       rows: (result.recordset || []).map((row) => ({
-        outwardNo: row.Gate_Pass_No,
+        outwardNo: row.ID,
+        outwardGatePassNo: row.Gate_Pass_No,
         dateEntry: row.Date_Entry
           ? new Date(row.Date_Entry).toLocaleDateString("en-GB")
           : "",
@@ -4472,7 +4473,8 @@ app.get("/api/material-pending-tt-outward", async (req, res) => {
 
     return res.json({
       rows: (result.recordset || []).map((row) => ({
-        inwardNo: row.Gate_Pass_No,
+        inwardNo: row.ID,
+        inwardGatePassNo: row.Gate_Pass_No,
         dateEntry: row.Date_Entry
           ? new Date(row.Date_Entry).toLocaleDateString("en-GB")
           : "",
@@ -5689,10 +5691,12 @@ app.post("/api/upload-material", async (req, res) => {
   }
 });
 
-app.get("/api/material-approval/:token", async (req, res) => {
+app.get("/api/material-approval/:token?", async (req, res) => {
   let pool;
   try {
-    const claims = readMaterialApprovalToken(req.params.token);
+    const claims = readMaterialApprovalToken(
+      req.params.token || req.query.token,
+    );
     if (!claims) {
       return res
         .status(400)
@@ -5742,11 +5746,13 @@ app.get("/api/material-approval/:token", async (req, res) => {
   }
 });
 
-app.post("/api/material-approval/:token/approve", async (req, res) => {
+app.post("/api/material-approval/:token?/approve", async (req, res) => {
   let pool;
   let transaction;
   try {
-    const claims = readMaterialApprovalToken(req.params.token);
+    const claims = readMaterialApprovalToken(
+      req.params.token || req.query.token,
+    );
     if (!claims) {
       return res
         .status(400)
