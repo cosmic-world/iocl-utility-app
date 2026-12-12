@@ -40,7 +40,6 @@ const materialFields = [
   ["Gate pass No", "Gate_Pass_No"],
   ["Remarks", "Remarks"],
   ["Completion status", "Completion_Status"],
-  ["Person or vehicle", "Person_OR_Vehicle"],
   ["Driver", "Driver_Name"],
   ["Helper", "Helper_Name"],
   ["Driver Aadhaar", "Driver_Aadhaar"],
