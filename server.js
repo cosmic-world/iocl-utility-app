@@ -3600,7 +3600,7 @@ function drawMaterialGatepassCopy(
     fieldY,
     width / 3,
     24,
-    "MATERIAL TIME (HRS)",
+    "TIME (HRS)",
     gateTime,
   );
   drawMaterialGatepassField(
