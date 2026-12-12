@@ -4397,7 +4397,7 @@ app.get("/api/material-returns", async (req, res) => {
       `);
     return res.json({
       rows: (result.recordset || []).map((row) => ({
-        outwardNo: row.ID,
+        outwardNo: row.Gate_Pass_No,
         dateEntry: row.Date_Entry
           ? new Date(row.Date_Entry).toLocaleDateString("en-GB")
           : "",
@@ -4472,7 +4472,7 @@ app.get("/api/material-pending-tt-outward", async (req, res) => {
 
     return res.json({
       rows: (result.recordset || []).map((row) => ({
-        inwardNo: row.ID,
+        inwardNo: row.Gate_Pass_No,
         dateEntry: row.Date_Entry
           ? new Date(row.Date_Entry).toLocaleDateString("en-GB")
           : "",
