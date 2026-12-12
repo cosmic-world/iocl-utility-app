@@ -19,12 +19,10 @@ import { apiUrl } from "../api";
 import { SetSelectedApplication } from "../action/userSlice";
 
 const materialFields = [
-  ["Request type", "Type_Of_Request"],
+  ["Type of request", "type_Of_Request"],
   ["Location", "Location_Code"],
   ["Entry date", "Date_Entry"],
   ["Time", "Time"],
-  ["Time in", "Time_IN"],
-  ["Time out", "Time_OUT"],
   ["Vehicle No", "Vehicle_No"],
   ["From", "From"],
   ["To", "To"],
@@ -83,7 +81,16 @@ export default function MaterialApproval() {
         if (!response.ok) {
           throw new Error(data.message || "Unable to load material request.");
         }
-        if (active) setRequest(data);
+        const { type_Of_Request, direction, record, ...rest } = data;
+        const updatedData = {
+          ...rest,
+          record: {
+            ...record,
+            type_Of_Request,
+            direction
+          }
+        };
+        if (active) setRequest(updatedData);
       })
       .catch((loadError) => {
         if (active) setError(loadError.message);
@@ -138,10 +145,10 @@ export default function MaterialApproval() {
       >
         <Box sx={{ bgcolor: "#0b5cab", color: "white", px: 4, py: 3 }}>
           <Typography variant="h4" sx={{ fontWeight: 700 }}>
-            Material Request Approval
+            {request?.title||""} Request Approval
           </Typography>
           <Typography sx={{ mt: 1, opacity: 0.86 }}>
-            Review the material details before approving.
+            Review the details before approving.
           </Typography>
         </Box>
         <Box sx={{ p: { xs: 3, md: 5 } }}>
@@ -195,7 +202,7 @@ export default function MaterialApproval() {
                 >
                   <TableBody>
                     {materialFields.map(([label, key, alternateKey]) => {
-                      const value =
+                      const value = label=='Time'?request.record.direction === "IN" ? request.record.Time_IN : request.record.Time_OUT:
                         request.record?.[key] ??
                         (alternateKey
                           ? request.record?.[alternateKey]

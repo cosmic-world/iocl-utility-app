@@ -83,7 +83,7 @@ export default function MaterialEntryFormModal({
   contractorList,
   setShowEntryForm,
 }) {
-  const { selectedTerminal, locationList, locationCode } = useSelector(
+  const { navBarComponent, locationList, locationCode } = useSelector(
     (state) => state.myApp,
   );
   const [form, setForm] = useState({});
@@ -97,6 +97,26 @@ export default function MaterialEntryFormModal({
       });
     });
 
+    const pageDetails = {
+  iocl_incoming: { title: "IOCL Incoming", type: "ioc_incoming" },
+  iocl_returnable: { title: "IOCL Returnable", type: "ioc_returnable" },
+  iocl_non_return: { title: "IOCL Non-Returnable", type: "ioc_non_return" },
+  contractor_incoming: {
+    title: "Contractor Incoming",
+    type: "contractor_incoming",
+  },
+  contractor_return: {
+    title: "Contractor Returnable",
+    type: "contractor_returnable",
+  },
+  contractor_non_return: {
+    title: "Contractor Non-Returnable",
+    type: "contractor_non_return",
+  },
+  inward: { title: "Vehicle Inward", type: "inward" },
+  outward: { title: "Vehicle Outward", type: "outward" },
+};
+const details = pageDetails[navBarComponent] || pageDetails.iocl_incoming;
   const onHide = () => {
     setShowEntryForm(false);
     setForm({});
@@ -291,7 +311,9 @@ export default function MaterialEntryFormModal({
       const response = await fetch(apiUrl("/api/material-entry-form"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, locationCode: form.locationCode }),
+        body: JSON.stringify({ ...form, locationCode: form.locationCode, 
+          materialType: details.type,
+         }),
       });
       const data = await response.json();
       if (!response.ok) {

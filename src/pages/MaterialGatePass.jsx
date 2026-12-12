@@ -644,6 +644,7 @@ function MaterialForm({
   setOutwardOptions,
   setPendingTTListForOutward,
   listRefreshKey,
+  setListRefreshKey,
   outwardNo,
   setOutwardNo,
   inwardNo,
@@ -755,6 +756,7 @@ function MaterialForm({
     setOutwardNo,
     setOutwardOptions,
     setPendingTTListForOutward,
+    registerRows
   ]);
   const isInwardOutward =
     details.type === "inward" || details.type === "outward";
@@ -2082,6 +2084,7 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
         setOutwardOptions={setOutwardOptions}
         setPendingTTListForOutward={setPendingTTListForOutward}
         listRefreshKey={listRefreshKey}
+        setListRefreshKey={setListRefreshKey}
         outwardNo={outwardNo}
         setOutwardNo={setOutwardNo}
         inwardNo={inwardNo}

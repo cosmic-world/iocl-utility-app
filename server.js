@@ -4,6 +4,7 @@ const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 const crypto = require("crypto");
+const zlib = require("zlib");
 const cors = require("cors");
 const { BlobServiceClient } = require("@azure/storage-blob");
 const sql = require("mssql");
@@ -3311,13 +3312,14 @@ function formatMaterialReportTime(value) {
     return value.toLocaleTimeString("en-GB", {
       hour: "2-digit",
       minute: "2-digit",
+      second: "2-digit",
       hour12: false,
       timeZone: "UTC",
     });
   }
   const text = String(value);
   const match = text.match(/(?:T|\s)?(\d{1,2}:\d{2})(?::\d{2})?/);
-  return match ? match[1] : text;
+  return match ? match[0] : text;
 }
 
 function isMaterialRecordApproved(row) {
@@ -3967,6 +3969,7 @@ const materialRequestTypes = {
     materialType: "IOCL",
     incoming: true,
     returnable: false,
+    typeOfRequest: "IOCL Material Inward"
   },
   contractor_incoming: {
     table: "Material_Contractor_Incoming",
@@ -3975,6 +3978,7 @@ const materialRequestTypes = {
     materialType: "Contractor",
     incoming: true,
     returnable: false,
+    typeOfRequest: "Contractor Material Inward"
   },
   ioc_returnable: {
     table: "Material_Iocl_Return",
@@ -3983,6 +3987,7 @@ const materialRequestTypes = {
     materialType: "IOCL",
     incoming: false,
     returnable: true,
+    typeOfRequest: "IOCL Material Returnable Outward"
   },
   ioc_non_return: {
     table: "Material_Iocl_NonReturn",
@@ -3991,6 +3996,7 @@ const materialRequestTypes = {
     materialType: "IOCL",
     incoming: false,
     returnable: false,
+    typeOfRequest: "IOCL Material Non-Returnable Outward"
   },
   contractor_returnable: {
     table: "Material_Contractor_Return",
@@ -3999,6 +4005,7 @@ const materialRequestTypes = {
     materialType: "Contractor",
     incoming: false,
     returnable: true,
+    typeOfRequest: "Contractor Material Returnable Outward"
   },
   contractor_non_return: {
     table: "Material_Contractor_NonReturn",
@@ -4007,6 +4014,7 @@ const materialRequestTypes = {
     materialType: "Contractor",
     incoming: false,
     returnable: false,
+    typeOfRequest: "Contractor Material Non-Returnable Outward"
   },
   inward: {
     table: null,
@@ -4015,6 +4023,7 @@ const materialRequestTypes = {
     materialType: "",
     incoming: false,
     returnable: false,
+    typeOfRequest: "Vehicle Inward"
   },
   outward: {
     table: null,
@@ -4023,6 +4032,7 @@ const materialRequestTypes = {
     materialType: "",
     incoming: false,
     returnable: false,
+    typeOfRequest: "Vehicle Outward"
   },
 };
 const materialTableNames = new Set([
@@ -4081,9 +4091,9 @@ function materialApprovalSecret() {
 }
 
 function createMaterialApprovalToken(claims) {
-  const encodedClaims = Buffer.from(JSON.stringify(claims)).toString(
-    "base64url",
-  );
+  const encodedClaims = `z~${zlib
+    .deflateRawSync(Buffer.from(JSON.stringify(claims)))
+    .toString("base64url")}`;
   const signature = crypto
     .createHmac("sha256", materialApprovalSecret())
     .update(encodedClaims)
@@ -4107,9 +4117,12 @@ function readMaterialApprovalToken(token) {
   }
   let claims;
   try {
-    claims = JSON.parse(
-      Buffer.from(encodedClaims, "base64url").toString("utf8"),
-    );
+    const encodedPayload = encodedClaims.startsWith("z~")
+      ? zlib
+          .inflateRawSync(Buffer.from(encodedClaims.slice(2), "base64url"))
+          .toString("utf8")
+      : Buffer.from(encodedClaims, "base64url").toString("utf8");
+    claims = JSON.parse(encodedPayload);
   } catch {
     return null;
   }
@@ -4302,31 +4315,28 @@ async function sendMaterialApprovalEmail(officerEmail, token, details) {
         ? details.Date_Entry.toLocaleDateString("en-GB").replace(/\//g, "-")
         : details.Date_Entry,
     ],
-    ["Time", details.Time],
+    ["Time", details.direction === "IN" ? details.Time_IN : details.Time_OUT],
     ["From", details.From],
     ["To", details.To],
     ["Approving officer", details.Officer_Name],
     ["Contractor", details.Contractor_Name],
     ["Contractor mobile", details.Contractor_Mobile],
     ["Contractor Aadhaar", details.Contractor_Aadhaar],
+    ["Responsible person", details.Person_responsible],
     ["Material", details.Materials],
     ["Content", details.Content],
     ["Purpose", details.Purpose],
     ["Remarks", details.Remarks],
     ["Quantity", details.Quantity],
-    ["Responsible person", details.Person_responsible],
     ["Challan No. / LR No.", details.Challan_No],
     ["Gate pass No", details.Gate_Pass_No],
     ["Vehicle No", details.Vehicle_No || "By Hand"],
-    ["By Person or By vehicle", details.Person_OR_Vehicle],
     ["Driver", details.Driver_Name],
+    ["Helper", details.Helper_Name],
     ["Driver mobile", details.Driver_Mobile],
     ["Driver Aadhaar", details.Driver_Aadhaar],
     ["Driver license", details.Driver_License],
-    ["Helper", details.Helper_Name],
     ["Security", details.Security_Name],
-    ["Time in", details.Time_IN],
-    ["Time out", details.Time_OUT],
     ["Returnable outward No", details.Outward_No],
     [
       "Returnable outward date",
@@ -4352,9 +4362,9 @@ async function sendMaterialApprovalEmail(officerEmail, token, details) {
   await transporter.sendMail({
     from: '"IOCL_Utility_App" <no-reply>',
     to: officerEmail,
-    subject: `Action required: Material ${details.direction || details.Type_Of_Request || "IN/OUT"} request`,
-    text: `A material request is waiting for your approval.\n\n${detailsText}\n\nReview and approve: ${applicationLink}`,
-    html: `<div style="font-family:Arial,sans-serif;font-size:14px;max-width:720px;margin:auto;padding:28px;border:1px solid #d9e2ec;border-radius:10px;color:#1f2937"><h2 style="color:#0b5cab">Material Request Approval</h2><p>A material request is waiting for your review. Approval status: <strong>Pending</strong>.</p><table style="border-collapse:collapse;width:100%">${detailsHtml}</table><p style="text-align:center;margin:28px 0"><a href="${applicationLink}" style="background:#0b5cab;color:white;padding:13px 22px;text-decoration:none;border-radius:5px;font-weight:bold">Review and approve</a></p></div>`,
+    subject: `Action required: ${details.Title} request approval`,
+    text: `A ${details.Title.toLowerCase()} is waiting for your approval.\n\n${detailsText}\n\nReview and approve: ${applicationLink}`,
+    html: `<div style="font-family:Arial,sans-serif;font-size:14px;max-width:720px;margin:auto;padding:28px;border:1px solid #d9e2ec;border-radius:10px;color:#1f2937"><h2 style="color:#0b5cab">${details.Title} Request Approval</h2><p>A ${details.Title.toLowerCase()} request approval is waiting for your review. Approval status: <strong>Pending</strong>.</p><table style="border-collapse:collapse;width:100%">${detailsHtml}</table><p style="text-align:center;margin:28px 0"><a href="${applicationLink}" style="background:#0b5cab;color:white;padding:13px 22px;text-decoration:none;border-radius:5px;font-weight:bold">Review and approve</a></p></div>`,
   });
 }
 
@@ -4774,6 +4784,7 @@ app.get("/api/material-entry-form/pending", async (req, res) => {
 
 app.post("/api/material-entry-form", async (req, res) => {
   const payload = req.body || {};
+  const config = materialRequestTypes[String(payload.materialType || "")];
   const locationCode = String(payload.locationCode || "").trim();
   const requestType = String(payload.requestType || "").trim();
   const dateEntry = parseMaterialEntryDate(payload.date);
@@ -4901,12 +4912,15 @@ app.post("/api/material-entry-form", async (req, res) => {
     }
 
     const entryValues = {
+      Title: `${config.table?"Material":"Vehicle"} ${config.direction === "IN"?"Inward":"Outward"}`,
+      Type_Of_Request: config.typeOfRequest,
+      Date_Entry: dateEntry,
       Location_Code: locationCode,
-      Type_Of_Request: requestType,
       From: String(payload.fromLocation).trim(),
       To: String(payload.toLocation).trim(),
-      Date_Entry: dateEntry,
-      Time: time,
+      Time: time ,
+      Time_IN: config.direction === "IN" ? time : null,
+      Time_OUT: config.direction === "OUT" ? time : null,
       Officer_Name: officer.OFFICER_NAME,
       Contractor_Name: String(payload.contractorName).trim(),
       Contractor_Mobile: contractorMobile,
@@ -4959,6 +4973,9 @@ app.post("/api/material-entry-form", async (req, res) => {
       );
       const approvalToken = createMaterialApprovalToken({
         targets: [{ table: "Material_Entry_Form", id: requestId }],
+        title: `${config.table?"Material":"Vehicle"} ${config.direction === "IN"?"Inward":"Outward"}`,
+        type_Of_Request: config.typeOfRequest,
+        direction: config.direction,
         locationCode,
         officerEmail: String(officer.MAIL_ID).trim().toLowerCase(),
         officerName: officer.OFFICER_NAME,
@@ -4971,7 +4988,7 @@ app.post("/api/material-entry-form", async (req, res) => {
       return res.status(201).json({
         success: true,
         message:
-          "Material request submitted and sent to the approving officer.",
+          "Request submitted and sent to the approving officer.",
         requestId,
         approvalStatus: "Pending",
         completionStatus: "Pending",
@@ -4981,7 +4998,7 @@ app.post("/api/material-entry-form", async (req, res) => {
       throw error;
     }
   } catch (error) {
-    console.error("Material entry form submission failed:", error);
+    console.error("Submission failed:", error);
     return res.status(500).json({
       success: false,
       message: error.message,
@@ -5208,8 +5225,10 @@ app.post("/api/upload-material", async (req, res) => {
     }
 
     const commonValues = {
+      Title: `${config.table?"Material":"Vehicle"} ${config.direction === "IN"?"Inward":"Outward"}`,
       Date_Entry: dateEntry,
       Location_Code: locationCode,
+      Type_Of_Request: config.typeOfRequest,
       Vehicle_No: String(payload.vehicleNo || "").trim() || null,
       From: String(payload.fromLocation).trim(),
       To: String(payload.toLocation).trim(),
@@ -5602,6 +5621,9 @@ app.post("/api/upload-material", async (req, res) => {
                 { table: config.register, id: registerId },
               ]
             : [{ table: config.register, id: registerId }],
+          title: `${config.table?"Material":"Vehicle"} ${config.direction === "IN"?"Inward":"Outward"}`,
+          type_Of_Request: config.typeOfRequest,
+          direction: config.direction,
           locationCode,
           officerEmail: String(officer.MAIL_ID).trim().toLowerCase(),
           officerName: officer.OFFICER_NAME,
@@ -5708,6 +5730,8 @@ app.get("/api/material-approval/:token", async (req, res) => {
     return res.json({
       approvalStatus,
       officerName: claims.officerName,
+      title: claims.title,
+      type_Of_Request: claims.type_Of_Request,
       record: records[0],
     });
   } catch (error) {
