@@ -3168,7 +3168,7 @@ function createLabourRegisterReport(rows, locationName) {
       align: "center",
       width,
     });
-  doc.fontSize(10).text(`Location: ${locationName.toUpperCase()}`, left, 68);
+  doc.fontSize(10).text(`Location: ${locationName}`, left, 68);
 
   const columns = [
     ["Sl. No.", 34],
