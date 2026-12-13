@@ -28,12 +28,6 @@ function toTitleCase(value) {
     });
 }
 
-function toProperCase(value) {
-  return String(value || "")
-    .toLowerCase()
-    .replace(/\b[a-z]/g, (char) => char.toUpperCase());
-}
-
 export default function LabourApprovalHistory() {
   const { locationCode, selectedTerminal, contractorList } = useSelector(
     (state) => state.myApp,
@@ -108,7 +102,7 @@ export default function LabourApprovalHistory() {
     const params = new URLSearchParams({
       format,
       location_code: String(locationCode),
-      locationName: toProperCase(String(locationName)),
+      locationName: toTitleCase(String(locationName)),
     });
     if (format === "permission" && searchContractor)
       params.append("contractor", searchContractor);
