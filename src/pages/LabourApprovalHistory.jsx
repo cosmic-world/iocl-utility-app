@@ -28,8 +28,17 @@ function toTitleCase(value) {
     });
 }
 
+function toProperCase(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/\b[a-z]/g, (char) => char.toUpperCase());
+}
+
 export default function LabourApprovalHistory() {
-  const { locationCode, contractorList } = useSelector((state) => state.myApp);
+  const { locationCode, selectedTerminal, contractorList } = useSelector(
+    (state) => state.myApp,
+  );
+  const locationName = selectedTerminal[selectedTerminal.length - 1] || "";
   const [recordsLaborsEntry, setRecordsLaborsEntry] = useState([]);
   const $table = document.querySelector(".ttes_table_view");
   const $table_height = $table ? $table.clientHeight : 500;
@@ -99,6 +108,7 @@ export default function LabourApprovalHistory() {
     const params = new URLSearchParams({
       format,
       location_code: String(locationCode),
+      locationName: toProperCase(String(locationName)),
     });
     if (format === "permission" && searchContractor)
       params.append("contractor", searchContractor);

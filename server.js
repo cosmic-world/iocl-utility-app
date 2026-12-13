@@ -2842,8 +2842,9 @@ function drawReportCellStrikeThrough(
   });
 }
 
-function createLabourPermissionReport(rows) {
+function createLabourPermissionReport(rows, locationName) {
   rows = Array.isArray(rows) ? rows : [];
+  locationName = String(locationName || "").trim();
   const doc = new PDFDocument({
     size: "A4",
     layout: "landscape",
@@ -2904,7 +2905,7 @@ function createLabourPermissionReport(rows) {
         });
       doc
         .fontSize(11)
-        .text("COIMBATORE TERMINAL", left, 47, {
+        .text(locationName.toUpperCase(), left, 47, {
           align: "center",
           width: pageWidth,
         });
@@ -2936,7 +2937,7 @@ function createLabourPermissionReport(rows) {
         .font("Helvetica")
         .fontSize(9)
         .text(
-          `Dear Sir,\n\nWe request permission for entry into the IOCL Coimbatore Terminal for the following persons.`,
+          `Dear Sir,\n\nWe request permission for entry into the IOCL ${locationName} for the following persons.`,
           left,
           108,
         );
@@ -3139,8 +3140,9 @@ function createLabourPermissionReport(rows) {
   });
 }
 
-function createLabourRegisterReport(rows) {
+function createLabourRegisterReport(rows, locationName) {
   rows = Array.isArray(rows) ? rows : [];
+  locationName = String(locationName || "").trim();
   const doc = new PDFDocument({
     size: "A4",
     layout: "landscape",
@@ -3166,7 +3168,7 @@ function createLabourRegisterReport(rows) {
       align: "center",
       width,
     });
-  doc.fontSize(10).text(`Location: COIMBATORE TERMINAL`, left, 68);
+  doc.fontSize(10).text(`Location: ${locationName.toUpperCase()}`, left, 68);
 
   const columns = [
     ["Sl. No.", 34],
@@ -6273,7 +6275,13 @@ app.get("/api/labour-pass-requests", async (req, res) => {
 
 app.get("/api/labour-pass-reports", async (req, res) => {
   try {
-    const { fetchdate, location_code, contractor, format } = req.query;
+    const { fetchdate, location_code, locationName, contractor, format } =
+      req.query;
+    if (!String(locationName || "").trim()) {
+      return res
+        .status(400)
+        .json({ error: "Location name is required." });
+    }
     if (!["permission", "register"].includes(format)) {
       return res
         .status(400)
@@ -6359,8 +6367,8 @@ app.get("/api/labour-pass-reports", async (req, res) => {
     }
     const pdf =
       format === "permission"
-        ? await createLabourPermissionReport(rows)
-        : await createLabourRegisterReport(rows);
+        ? await createLabourPermissionReport(rows, locationName)
+        : await createLabourRegisterReport(rows, locationName);
     res.setHeader("Content-Type", "application/pdf");
     res.setHeader(
       "Content-Disposition",
