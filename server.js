@@ -3969,7 +3969,8 @@ const materialRequestTypes = {
     materialType: "IOCL",
     incoming: true,
     returnable: false,
-    typeOfRequest: "IOCL Material Inward"
+    typeOfRequest: "IOCL Material Inward",
+    destinationTable: "IOCL Incoming",
   },
   contractor_incoming: {
     table: "Material_Contractor_Incoming",
@@ -3978,7 +3979,8 @@ const materialRequestTypes = {
     materialType: "Contractor",
     incoming: true,
     returnable: false,
-    typeOfRequest: "Contractor Material Inward"
+    typeOfRequest: "Contractor Material Inward",
+    destinationTable: "Contractor Incoming",
   },
   ioc_returnable: {
     table: "Material_Iocl_Return",
@@ -3987,7 +3989,8 @@ const materialRequestTypes = {
     materialType: "IOCL",
     incoming: false,
     returnable: true,
-    typeOfRequest: "IOCL Material Returnable Outward"
+    typeOfRequest: "IOCL Material Returnable Outward",
+    destinationTable:"IOCL Returnable",
   },
   ioc_non_return: {
     table: "Material_Iocl_NonReturn",
@@ -3996,7 +3999,8 @@ const materialRequestTypes = {
     materialType: "IOCL",
     incoming: false,
     returnable: false,
-    typeOfRequest: "IOCL Material Non-Returnable Outward"
+    typeOfRequest: "IOCL Material Non-Returnable Outward",
+    destinationTable: "IOCL Non-Returnable",
   },
   contractor_returnable: {
     table: "Material_Contractor_Return",
@@ -4005,7 +4009,8 @@ const materialRequestTypes = {
     materialType: "Contractor",
     incoming: false,
     returnable: true,
-    typeOfRequest: "Contractor Material Returnable Outward"
+    typeOfRequest: "Contractor Material Returnable Outward",
+    destinationTable: "Contractor Returnable",
   },
   contractor_non_return: {
     table: "Material_Contractor_NonReturn",
@@ -4014,7 +4019,8 @@ const materialRequestTypes = {
     materialType: "Contractor",
     incoming: false,
     returnable: false,
-    typeOfRequest: "Contractor Material Non-Returnable Outward"
+    typeOfRequest: "Contractor Material Non-Returnable Outward",
+    destinationTable: "Contractor Non-Return",
   },
   inward: {
     table: null,
@@ -4023,7 +4029,8 @@ const materialRequestTypes = {
     materialType: "",
     incoming: false,
     returnable: false,
-    typeOfRequest: "Vehicle Inward"
+    typeOfRequest: "Vehicle Inward",
+    destinationTable: "Vehicle Inward",
   },
   outward: {
     table: null,
@@ -4032,7 +4039,8 @@ const materialRequestTypes = {
     materialType: "",
     incoming: false,
     returnable: false,
-    typeOfRequest: "Vehicle Outward"
+    typeOfRequest: "Vehicle Outward",
+    destinationTable: "Vehicle Outward",
   },
 };
 const materialTableNames = new Set([
@@ -4307,7 +4315,7 @@ function escapeMaterialHtml(value) {
 async function sendMaterialApprovalEmail(officerEmail, token, details) {
   const applicationLink = `${labourWorkflowBaseUrl}/approve-material?token=${encodeURIComponent(token)}`;
   const fields = [
-    ["Type of request", details.Type_Of_Request],
+    ["Type of request", details.Destination_Table],
     ["Location", details.Location_Code],
     [
       "Entry date",
@@ -4346,7 +4354,6 @@ async function sendMaterialApprovalEmail(officerEmail, token, details) {
     ],
     ["Returnable outward time", details.Outward_Time],
     ["Approval status", "Pending"],
-    ["Completion status", details.Completion_Status],
   ].filter(
     ([, value]) => value !== null && value !== undefined && value !== "",
   );
@@ -4915,7 +4922,8 @@ app.post("/api/material-entry-form", async (req, res) => {
 
     const entryValues = {
       Title: `${config.table?"Material":"Vehicle"} ${config.direction === "IN"?"Inward":"Outward"}`,
-      Type_Of_Request: config.typeOfRequest,
+      Type_Of_Request: config.destinationTable,
+      Destination_Table: config.typeOfRequest,
       Date_Entry: dateEntry,
       Location_Code: locationCode,
       From: String(payload.fromLocation).trim(),
@@ -4944,6 +4952,7 @@ app.post("/api/material-entry-form", async (req, res) => {
       Approval_Status: "Pending",
       Completion_Status: "Pending",
     };
+
     const requiredColumns = [
       "Location_Code",
       "Type_Of_Request",
@@ -5230,7 +5239,8 @@ app.post("/api/upload-material", async (req, res) => {
       Title: `${config.table?"Material":"Vehicle"} ${config.direction === "IN"?"Inward":"Outward"}`,
       Date_Entry: dateEntry,
       Location_Code: locationCode,
-      Type_Of_Request: config.typeOfRequest,
+      Type_Of_Request: config.destinationTable,
+      Destination_Table: config.typeOfRequest,
       Vehicle_No: String(payload.vehicleNo || "").trim() || null,
       From: String(payload.fromLocation).trim(),
       To: String(payload.toLocation).trim(),

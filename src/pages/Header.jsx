@@ -439,7 +439,8 @@ export default function Header({}) {
           width: 250,
         }}
       >
-        <label>{`Developed by Manas Roy`}</label>
+        {/* <label>{`Developed by Manas Roy`}</label> */}
+        <label>{`Make it Digital`}</label>
       </div>
     </div>
   );
