@@ -1744,11 +1744,15 @@ app.post("/api/utility-locations/register", async (req, res) => {
     await request.query(`
       INSERT INTO IOCLUtilityCredentials
         (STATE_OFFICE, LOCATION_NAME, PASSCODE, LOCATION_CODE, ADMIN_MAIL_ID, ACTIVE)
-      VALUES (@stateOffice, @locationName, @passcode, @locationCode, @adminMailId, 'Y')
+      VALUES (@stateOffice, @locationName, @passcode, @locationCode, @adminMailId, 'N')
     `);
     return res
       .status(201)
-      .json({ success: true, message: "Registration successful." });
+      .json({
+        success: true,
+        message:
+          "Registration successful. Please ask the administrator to activate your location.",
+      });
   } catch (error) {
     console.error("Location registration error:", error);
     return res
@@ -2133,7 +2137,7 @@ app.post("/api/auth/login", async (req, res) => {
     request.input("passcode", sql.NVarChar, passcode);
 
     const result = await request.query(`
-        SELECT TOP 1 LOCATION_CODE
+        SELECT TOP 1 LOCATION_CODE, ACTIVE
         FROM IOCLUtilityCredentials
         WHERE LOCATION_NAME = @locationName
           AND PASSCODE = @passcode
@@ -2143,6 +2147,14 @@ app.post("/api/auth/login", async (req, res) => {
       return res.status(401).json({
         success: false,
         message: "Invalid passcode for the selected location.",
+      });
+    }
+
+    if (String(result.recordset[0].ACTIVE || "").trim().toUpperCase() !== "Y") {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Login credentials are correct, but the location is in a deactivated state. Contact Administrator.",
       });
     }
 
