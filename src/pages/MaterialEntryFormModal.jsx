@@ -111,7 +111,7 @@ export default function MaterialEntryFormModal({
     {label:"IOCL Non-Returnable", value: 'ioc_non_return'},
     {label:"IOCL Returnable", value: 'ioc_returnable'},
     {label:"Contractor Incoming", value: 'contractor_incoming'},
-    {label:"Contractor Non-Return", value: 'contractor_non_return'},
+    {label:"Contractor Non-Returnable", value: 'contractor_non_return'},
     {label:"Contractor Returnable", value: 'contractor_returnable'},
     {label:"Vehicle Inward", value: 'vehicle_inward'},
     {label:"Vehicle Outward", value: 'vehicle_outward'},
