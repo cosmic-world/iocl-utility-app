@@ -4024,7 +4024,7 @@ const materialRequestTypes = {
     typeOfRequest: "Contractor Material Non-Returnable Outward",
     destinationTable: "Contractor Non-Return",
   },
-  inward: {
+  vehicle_inward: {
     table: null,
     register: "Material_Inward",
     direction: "IN",
@@ -4034,7 +4034,7 @@ const materialRequestTypes = {
     typeOfRequest: "Vehicle Inward",
     destinationTable: "Vehicle Inward",
   },
-  outward: {
+  vehicle_outward: {
     table: null,
     register: "Material_Outward",
     direction: "OUT",
@@ -4795,7 +4795,7 @@ app.get("/api/material-entry-form/pending", async (req, res) => {
 
 app.post("/api/material-entry-form", async (req, res) => {
   const payload = req.body || {};
-  const config = materialRequestTypes[String(payload.materialType || "")];
+  const config = materialRequestTypes[String(payload.requestType || "")];
   const locationCode = String(payload.locationCode || "").trim();
   const requestType = String(payload.requestType || "").trim();
   const dateEntry = parseMaterialEntryDate(payload.date);
@@ -4809,14 +4809,14 @@ app.post("/api/material-entry-form", async (req, res) => {
       ? "Person"
       : "";
   const allowedRequestTypes = new Set([
-    "IOCL Incoming",
-    "IOCL Non-Returnable",
-    "IOCL Returnable",
-    "Contractor Incoming",
-    "Contractor Non-Return",
-    "Contractor Returnable",
-    "Vehicle Inward",
-    "Vehicle Outward",
+    "ioc_incoming",
+    "ioc_non_return",
+    "ioc_returnable",
+    "contractor_incoming",
+    "contractor_non_return",
+    "contractor_returnable",
+    "vehicle_inward",
+    "vehicle_outward",
   ]);
   
   const contractorMobile = String(payload.contractorMobile || "").trim();
@@ -4921,7 +4921,6 @@ app.post("/api/material-entry-form", async (req, res) => {
           "The selected officer has no valid active email for this location.",
       });
     }
-
     const entryValues = {
       Title: `${config.table?"Material":"Vehicle"} ${config.direction === "IN"?"Inward":"Outward"}`,
       Type_Of_Request: config.destinationTable,

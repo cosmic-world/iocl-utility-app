@@ -135,7 +135,7 @@ export default function MaterialApproval() {
   return (
     <Box
       sx={{
-        minHeight: "100vh",
+        minHeight: "calc(100vh -50px)",
         py: { xs: 3, md: 3 },
         px: 2,
         fontFamily: "Lucida Sans",

@@ -40,8 +40,8 @@ const pageDetails = {
     title: "Contractor Non-Returnable",
     type: "contractor_non_return",
   },
-  inward: { title: "Vehicle Inward", type: "inward" },
-  outward: { title: "Vehicle Outward", type: "outward" },
+  inward: { title: "Vehicle Inward", type: "vehicle_inward" },
+  outward: { title: "Vehicle Outward", type: "vehicle_outward" },
 };
 
 const entryColumns = [
@@ -704,7 +704,7 @@ function MaterialForm({
         ? apiUrl(
             `/api/material-returns?locationCode=${encodeURIComponent(locationCode || "")}&sourceType=${encodeURIComponent(details.type)}`,
           )
-        : details.type === "outward"
+        : details.type === "vehicle_outward"
           ? apiUrl(
               `/api/material-pending-tt-outward?locationCode=${encodeURIComponent(locationCode || "")}`,
             )
@@ -720,7 +720,7 @@ function MaterialForm({
           );
         }
         if (active) {
-          if (details.type === "outward") {
+          if (details.type === "vehicle_outward") {
             const rows = data.rows || [];
             setPendingTTListForOutward(rows);
             setInwardNo((selectedId) =>
@@ -759,7 +759,7 @@ function MaterialForm({
     registerRows
   ]);
   const isInwardOutward =
-    details.type === "inward" || details.type === "outward";
+    details.type === "vehicle_inward" || details.type === "vehicle_outward";
   const isVehicleEntry = isInwardOutward || isByVehicle;
   const isOutward = [
     "ioc_returnable",
@@ -1024,7 +1024,7 @@ function MaterialForm({
     try {
       await openPdfReport(
         apiUrl(`/api/material-register?${params.toString()}`),
-        details.type === "outward"
+        details.type === "vehicle_outward"
           ? "Unable to create the vehicle in/out register PDF."
           : "Unable to create the material register PDF.",
       );
@@ -1103,7 +1103,7 @@ function MaterialForm({
       if (driverLicense == "") return alert("Please enter Driver License");
     }
     if (quantity == "") return alert("Please enter Quantity");
-    if (details.type === "outward" && inwardNo === "")
+    if (details.type === "vehicle_outward" && inwardNo === "")
       return alert("Please select a pending vehicle inward for outward.");
     if (isIncoming && isReturnable && outwardNo === "")
       return alert("Please select the returnable Outward No");
@@ -1144,7 +1144,7 @@ function MaterialForm({
         quantity,
         challanNo,
         outwardNo: isIncoming && isReturnable ? outwardNo : "",
-        sourceInwardNo: details.type === "outward" ? inwardNo : "",
+        sourceInwardNo: details.type === "vehicle_outward" ? inwardNo : "",
         isReturnable: isIncoming && isReturnable,
         personOrVehicle: isVehicleEntry ? "Vehicle" : "Person",
         materialType: details.type,
@@ -1173,7 +1173,7 @@ function MaterialForm({
         alert(
           `${result.message || "Record submitted successfully!"}\n${
             result.gatePassNo
-              ? `${details.type === "inward" || isIncoming ? "Inward" : "Outward"} Gate Pass No : ${result.gatePassNo}`
+              ? `${(details.type === "vehicle_inward" || isIncoming) ? "Inward" : "Outward"} Gate Pass No : ${result.gatePassNo}`
               : ""
           }`,
         );
@@ -1436,7 +1436,7 @@ function MaterialForm({
             issuerName={issuerName}
             onChange={(e) => setRemarks(e.target.value)}
           />
-          {!(details.type === "inward" || details.type === "outward") ? (
+          {!(details.type === "vehicle_inward" || details.type === "vehicle_outward") ? (
             <fieldset className="mm-person-choice">
               <legend>By Person Or Vehicle</legend>
               <label>
@@ -1464,8 +1464,8 @@ function MaterialForm({
             </fieldset>
           ) : null}
           {isByVehicle ||
-          details.type === "inward" ||
-          details.type === "outward" ? (
+          details.type === "vehicle_inward" ||
+          details.type === "vehicle_outward" ? (
             <>
               <FormField
                 label="Vehicle No"
@@ -1768,7 +1768,7 @@ function MaterialForm({
                 : "SHOW NOT RETURNED"}
             </ActionButton>
           ) : null}
-          {details.type === "outward" || details.type === "inward" ? (
+          {details.type === "vehicle_outward" || details.type === "vehicle_inward" ? (
             <ActionButton
               type="button"
               disabled={pdfLoading}
@@ -1840,7 +1840,7 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
   const [listRefreshKey, setListRefreshKey] = useState(0);
   const [importRows, setImportRows] = useState([]);
   const navBarComponent = useSelector((state) => state.myApp.navBarComponent);
-  const details = pageDetails[navBarComponent] || pageDetails.iocl_incoming;
+  const details = pageDetails[navBarComponent];
   const isIncoming =
     details.type === "ioc_incoming" || details.type === "contractor_incoming";
   const location_officerList = officerList.filter(
@@ -1890,10 +1890,10 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
         fullOfficerList={fullOfficerList}
         contractorList={contractorList.length > 0 ? contractorList : []}
       />
-      {details.type === "outward" || isIncoming ? (
+      {details.type === "vehicle_outward" || isIncoming ? (
         <div className="mm-toolbar">
           <div className="mm-side-actions">
-            {details.type === "outward" ? (
+            {details.type === "vehicle_outward" ? (
               <>
                 <div className="mm-refresh-control">
                   <FormField

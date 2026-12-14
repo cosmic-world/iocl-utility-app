@@ -97,26 +97,6 @@ export default function MaterialEntryFormModal({
       });
     });
 
-    const pageDetails = {
-  iocl_incoming: { title: "IOCL Incoming", type: "ioc_incoming" },
-  iocl_returnable: { title: "IOCL Returnable", type: "ioc_returnable" },
-  iocl_non_return: { title: "IOCL Non-Returnable", type: "ioc_non_return" },
-  contractor_incoming: {
-    title: "Contractor Incoming",
-    type: "contractor_incoming",
-  },
-  contractor_return: {
-    title: "Contractor Returnable",
-    type: "contractor_returnable",
-  },
-  contractor_non_return: {
-    title: "Contractor Non-Returnable",
-    type: "contractor_non_return",
-  },
-  inward: { title: "Vehicle Inward", type: "inward" },
-  outward: { title: "Vehicle Outward", type: "outward" },
-};
-const details = pageDetails[navBarComponent] || pageDetails.iocl_incoming;
   const onHide = () => {
     setShowEntryForm(false);
     setForm({});
@@ -127,14 +107,14 @@ const details = pageDetails[navBarComponent] || pageDetails.iocl_incoming;
     .filter((item) => item.STATUS == "ACTIVE")
     .map((item) => toTitleCase(item["CONTRACTOR_NAME"]));
   const requestTypeList = [
-    "IOCL Incoming",
-    "IOCL Non-Returnable",
-    "IOCL Returnable",
-    "Contractor Incoming",
-    "Contractor Non-Return",
-    "Contractor Returnable",
-    "Vehicle Inward",
-    "Vehicle Outward",
+    {label:"IOCL Incoming", value: 'ioc_incoming'},
+    {label:"IOCL Non-Returnable", value: 'ioc_non_return'},
+    {label:"IOCL Returnable", value: 'ioc_returnable'},
+    {label:"Contractor Incoming", value: 'contractor_incoming'},
+    {label:"Contractor Non-Return", value: 'contractor_non_return'},
+    {label:"Contractor Returnable", value: 'contractor_returnable'},
+    {label:"Vehicle Inward", value: 'vehicle_inward'},
+    {label:"Vehicle Outward", value: 'vehicle_outward'},
   ];
   useEffect(() => {
     if (show) {
@@ -311,8 +291,7 @@ const details = pageDetails[navBarComponent] || pageDetails.iocl_incoming;
       const response = await fetch(apiUrl("/api/material-entry-form"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, locationCode: form.locationCode, 
-          materialType: details.type,
+        body: JSON.stringify({ ...form, locationCode: form.locationCode
          }),
       });
       const data = await response.json();
@@ -423,8 +402,8 @@ const details = pageDetails[navBarComponent] || pageDetails.iocl_incoming;
                 >
                   <option value="">Select type of request</option>
                   {requestTypeList.map((val, index) => (
-                    <option key={index} value={val}>
-                      {val}
+                    <option key={index} value={val.value}>
+                      {val.label}
                     </option>
                   ))}
                 </Form.Select>
