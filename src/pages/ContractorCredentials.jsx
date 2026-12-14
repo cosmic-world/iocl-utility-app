@@ -1012,6 +1012,7 @@ export default function ContractorCredentials({ handleSyncContractor }) {
                       <td>
                         <TextField
                           select
+                          disabled={userType == "Contractor" || userType == "User" || saveLoader}
                           size="small"
                           value={
                             selectedStatus[record.ID] ||
@@ -1023,7 +1024,6 @@ export default function ContractorCredentials({ handleSyncContractor }) {
                               [record.ID]: event.target.value,
                             }))
                           }
-                          disabled={saveLoader}
                           fullWidth
                           SelectProps={{ native: true }}
                         >

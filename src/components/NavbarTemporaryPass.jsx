@@ -43,12 +43,12 @@ export default function NavbarTemporaryPass() {
           }}
           onClick={() => {
             dispatch(
-              SetSelectedApplication("TT Crew Temporary Pass Dashboard"),
+              SetSelectedApplication("TT Crew Temporary Pass History"),
             );
             dispatch(NavBarComponent("tempPassHistory"));
           }}
         >
-          Temporary Pass Dashboard
+          Temporary Pass History
         </Button>
         <RoleRestrictedTooltip
           show={userType == "User" || userType == "Contractor"}
@@ -76,7 +76,7 @@ export default function NavbarTemporaryPass() {
             }}
             disabled={userType == "User" || userType == "Contractor"}
           >
-            TT Crew Master Data (Admin Only)
+            TT Crew Master Data
           </Button>
         </RoleRestrictedTooltip>
       </div>
