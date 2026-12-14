@@ -33,7 +33,7 @@ export default function contacts() {
         ? dispatch(NavBarComponent("labourPassDashboard"))
         : dispatch(NavBarComponent("labourPassApproval"));
     } else if (selectedCard === "TT IN-OUT") {
-      dispatch(SetSelectedApplication("TT In-Out"));
+      dispatch(SetSelectedApplication("TT IN-OUT Dashboard"));
       dispatch(NavBarComponent("ttInOutDashboard"));
     } else if (selectedCard === "Material Mangement") {
       dispatch(SetSelectedApplication("IOCL Incoming"));
@@ -138,7 +138,6 @@ export default function contacts() {
           style={{ width: 250, height: 200, cursor: "not-allowed", margin: 10 }}
         >
           <CardActionArea
-            // disabled
             onMouseDown={() => setSelectedCard("Material Mangement")}
             onClick={() => {
               handleSubmit();
@@ -164,12 +163,11 @@ export default function contacts() {
             </CardContent>
           </CardActionArea>
         </Card>
-
+{/* 
         <Card
           style={{ width: 250, height: 200, cursor: "not-allowed", margin: 10 }}
         >
           <CardActionArea
-            disabled
             onClick={() => {
               setSelectedCard("TT IN-OUT");
               handleSubmit();
@@ -181,7 +179,7 @@ export default function contacts() {
               transition: "background-color 0.3s",
               "&.MuiButtonBase-root, &.MuiCardActionArea-root": {
                 backgroundColor:
-                  selectedApplication === "TT IN-OUT"
+                  selectedApplication === "TT IN-OUT Dashboard"
                     ? "action.selected"
                     : "white !important",
               },
@@ -190,21 +188,11 @@ export default function contacts() {
             <CardContent className="w-100 h-100 text-center">
               <Typography className="app-name">
                 <LocalShipping color="primary" sx={{ zoom: 3, mb: 1 }} />
-                <span style={{ opacity: 0.7 }}>TT IN-OUT</span>
-                <span
-                  style={{
-                    display: "block",
-                    fontSize: "0.8rem",
-                    color: "gray",
-                    opacity: 0.7,
-                  }}
-                >
-                  Under Development
-                </span>
+                <span>TT IN-OUT</span>
               </Typography>
             </CardContent>
           </CardActionArea>
-        </Card>
+        </Card> */}
       </Box>
     </Box>
   );

@@ -160,7 +160,7 @@ export default function NavbarMaterialManagement({
             backgroundColor: navBarComponent === "inward" ? "null" : "white",
           }}
           onClick={() => {
-            dispatch(SetSelectedApplication("Inward"));
+            dispatch(SetSelectedApplication("Vehicle Inward"));
             dispatch(NavBarComponent("inward"));
           }}
         >
@@ -177,7 +177,7 @@ export default function NavbarMaterialManagement({
             backgroundColor: navBarComponent === "outward" ? "null" : "white",
           }}
           onClick={() => {
-            dispatch(SetSelectedApplication("Outward"));
+            dispatch(SetSelectedApplication("Vehicle Outward"));
             dispatch(NavBarComponent("outward"));
           }}
         >

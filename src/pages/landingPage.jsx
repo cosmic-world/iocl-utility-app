@@ -17,6 +17,7 @@ import LabourApprovalDashboard from "./LabourApprovalDashboard";
 import LabourApprovalHistory from "./LabourApprovalHistory";
 import SignIn from "./SignIn";
 import MaterialGatePass from "./MaterialGatePass";
+import TT_In_Out from "./TT_In_Out";
 
 export default function LandingPage({
   state,
@@ -87,6 +88,7 @@ export default function LandingPage({
           setShowEntryForm={setShowEntryForm}
         />
       ) : null}
+      {navBarComponent === "ttInOutDashboard" ? <TT_In_Out/> : null}
     </div>
   );
 }
