@@ -4805,6 +4805,156 @@ app.get("/api/material-entry-form/pending", async (req, res) => {
   }
 });
 
+app.patch("/api/material-entry-form/:id", async (req, res) => {
+  let pool;
+  let transaction;
+  try {
+    const role = String(req.get("x-user-role") || "").trim().toUpperCase();
+    if (!["ADMIN", "SUPER_ADMIN"].includes(role)) {
+      return res.status(403).json({
+        message: "Only an administrator can edit material requests.",
+      });
+    }
+
+    const id = Number(req.params.id);
+    const locationCode = String(req.body?.locationCode || "").trim();
+    const dateEntry = parseMaterialEntryDate(req.body?.date);
+    const contractorName = String(req.body?.contractorName || "").trim();
+    const personResponsible = String(req.body?.personResponsible || "").trim();
+    const materials = String(req.body?.materials || "").trim();
+    const content = String(req.body?.content || "").trim();
+    const quantity = String(req.body?.quantity || "").trim();
+    const vehicleNo = String(req.body?.vehicleNo || "").trim();
+    pool = await new sql.ConnectionPool(getSqlConfig()).connect();
+    transaction = new sql.Transaction(pool);
+    await transaction.begin();
+    try {
+      const recordRequest = new sql.Request(transaction);
+      recordRequest.input("id", sql.Int, id);
+      recordRequest.input("locationCode", sql.NVarChar(100), locationCode);
+      const recordResult = await recordRequest.query(`
+        SELECT TOP 1 *
+        FROM dbo.Material_Entry_Form WITH (UPDLOCK, HOLDLOCK)
+        WHERE ID = @id
+          AND Location_Code = @locationCode
+          AND UPPER(LTRIM(RTRIM(ISNULL(Completion_Status, '')))) = 'PENDING'
+      `);
+      const existingRecord = recordResult.recordset?.[0];
+      if (!existingRecord) {
+        await transaction.rollback();
+        return res.status(404).json({
+          message: "Pending material request not found for this location.",
+        });
+      }
+      const updateRequest = new sql.Request(transaction);
+      updateRequest.input("id", sql.Int, id);
+      updateRequest.input("locationCode", sql.NVarChar(100), locationCode);
+      updateRequest.input("dateEntry", sql.DateTime2, dateEntry);
+      updateRequest.input(
+        "contractorName",
+        sql.NVarChar(sql.MAX),
+        contractorName,
+      );
+      updateRequest.input(
+        "personResponsible",
+        sql.NVarChar(sql.MAX),
+        personResponsible,
+      );
+      updateRequest.input("materials", sql.NVarChar(sql.MAX), materials);
+      updateRequest.input("content", sql.NVarChar(sql.MAX), content);
+      updateRequest.input("quantity", sql.NVarChar(sql.MAX), quantity);
+      updateRequest.input("vehicleNo", sql.NVarChar(sql.MAX), vehicleNo || null);
+      const updateResult = await updateRequest.query(`
+        UPDATE dbo.Material_Entry_Form
+        SET Date_Entry = @dateEntry,
+            Contractor_Name = @contractorName,
+            Person_responsible = @personResponsible,
+            Materials = @materials,
+            Content = @content,
+            Quantity = @quantity,
+            Vehicle_No = @vehicleNo
+        WHERE ID = @id
+          AND Location_Code = @locationCode
+          AND UPPER(LTRIM(RTRIM(ISNULL(Completion_Status, '')))) = 'PENDING'
+      `);
+      if (updateResult.rowsAffected[0] !== 1) {
+        throw new Error("The material request is no longer pending completion.");
+      }
+
+      const updatedRecordRequest = new sql.Request(transaction);
+      updatedRecordRequest.input("id", sql.Int, id);
+      updatedRecordRequest.input(
+        "locationCode",
+        sql.NVarChar(100),
+        locationCode,
+      );
+      const updatedRecordResult = await updatedRecordRequest.query(`
+        SELECT TOP 1 *
+        FROM dbo.Material_Entry_Form
+        WHERE ID = @id AND Location_Code = @locationCode
+      `);
+      const updatedRecord = updatedRecordResult.recordset?.[0];
+      if (!updatedRecord) {
+        throw new Error("Unable to read the updated material request.");
+      }
+      await transaction.commit();
+      return res.json({
+        success: true,
+        message: "Material request updated.",
+      });
+    } catch (error) {
+      await transaction.rollback();
+      throw error;
+    }
+  } catch (error) {
+    console.error("Material request update failed:", error);
+    return res.status(500).json({ message: error.message });
+  } finally {
+    if (pool) await pool.close();
+  }
+});
+
+app.delete("/api/material-entry-form/:id", async (req, res) => {
+  let pool;
+  try {
+    const role = String(req.get("x-user-role") || "").trim().toUpperCase();
+    if (!["ADMIN", "SUPER_ADMIN"].includes(role)) {
+      return res.status(403).json({
+        message: "Only an administrator can delete material requests.",
+      });
+    }
+    const id = Number(req.params.id);
+    const locationCode = String(req.body?.locationCode || "").trim();
+    if (!Number.isInteger(id) || id <= 0 || !locationCode) {
+      return res.status(400).json({
+        message: "Invalid material request or location.",
+      });
+    }
+
+    pool = await new sql.ConnectionPool(getSqlConfig()).connect();
+    const request = pool.request();
+    request.input("id", sql.Int, id);
+    request.input("locationCode", sql.NVarChar(100), locationCode);
+    const result = await request.query(`
+      DELETE FROM dbo.Material_Entry_Form
+      WHERE ID = @id
+        AND Location_Code = @locationCode
+        AND UPPER(LTRIM(RTRIM(ISNULL(Completion_Status, '')))) = 'PENDING'
+    `);
+    if (result.rowsAffected[0] !== 1) {
+      return res.status(404).json({
+        message: "Pending material request not found for this location.",
+      });
+    }
+    return res.json({ success: true });
+  } catch (error) {
+    console.error("Material request delete failed:", error);
+    return res.status(500).json({ message: error.message });
+  } finally {
+    if (pool) await pool.close();
+  }
+});
+
 app.post("/api/material-entry-form", async (req, res) => {
   const payload = req.body || {};
   const config = materialRequestTypes[String(payload.requestType || "")];

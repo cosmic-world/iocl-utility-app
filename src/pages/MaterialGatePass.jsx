@@ -11,6 +11,7 @@ import {
   Autocomplete,
   CircularProgress,
 } from "@mui/material";
+import { Cancel, Delete, Edit, Save } from "@mui/icons-material";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import { DemoItem } from "@mui/x-date-pickers/internals/demo";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
@@ -77,8 +78,8 @@ function FormField({
   insertedMaterialEntryId,
   ...props
 }) {
-  const {userName} = useSelector((state) => state.myApp);
- 
+  const {userName, userType} = useSelector((state) => state.myApp);
+ const isSuperAdmin = userType === "SUPER_ADMIN";
   return (
     <label className={`mm-field`}>
       <span className="mm-field-label">{label}</span>
@@ -88,7 +89,7 @@ function FormField({
           multiline
           variant="outlined"
           value={value}
-          disabled={insertedMaterialEntryId && issuerName.trim().toLowerCase()!=userName.trim().toLowerCase()}
+          disabled={insertedMaterialEntryId && issuerName.trim().toLowerCase()!=userName.trim().toLowerCase() && !isSuperAdmin}
           {...props}
           style={{ backgroundColor: "white" }}
           inputProps={{
@@ -129,7 +130,7 @@ function FormField({
               value={value ? dayjs(value, "DD-MM-YYYY") : null}
               format="DD-MM-YYYY"
               onChange={props.onChange}
-              disabled={insertedMaterialEntryId && issuerName.trim().toLowerCase()!=userName.trim().toLowerCase()}
+              disabled={insertedMaterialEntryId  && issuerName.trim().toLowerCase()!=userName.trim().toLowerCase() && !isSuperAdmin}
               slotProps={{
                 textField: {
                   fullWidth: true,
@@ -159,7 +160,7 @@ function FormField({
               value={value ? dayjs(value, "HH:mm:ss") : null}
               format="HH:mm:ss"
               onChange={props.onChange}
-              disabled={insertedMaterialEntryId}
+              disabled={insertedMaterialEntryId && issuerName.trim().toLowerCase()!=userName.trim().toLowerCase() && !isSuperAdmin}
               slotProps={{
                 textField: {
                   fullWidth: true,
@@ -188,7 +189,7 @@ function FormField({
           {...props}
           name="Issuer"
           inputValue={inputValue}
-          disabled={insertedMaterialEntryId && issuerName.trim().toLowerCase()!=userName.trim().toLowerCase()}
+          disabled={insertedMaterialEntryId && issuerName.trim().toLowerCase()!=userName.trim().toLowerCase() && !isSuperAdmin}
           value={
             props.freeSolo
               ? value || null
@@ -253,7 +254,7 @@ function FormField({
           fullWidth
           variant="outlined"
           value={value}
-          disabled={insertedMaterialEntryId && issuerName.trim().toLowerCase()!=userName.trim().toLowerCase()}
+          disabled={insertedMaterialEntryId && issuerName.trim().toLowerCase()!=userName.trim().toLowerCase() && !isSuperAdmin}
           {...props}
           style={{ backgroundColor: "white" }}
           inputProps={{
@@ -303,8 +304,14 @@ function ImportTable({
   loading = false,
   selectedRowId,
   onSelectRow,
+  onSaveRow,
+  onDeleteRow,
+  canManageRows = false,
+  actionLoadingId,
 }) {
   const [tableSearch, setTableSearch] = useState("");
+  const [editingRowId, setEditingRowId] = useState(null);
+  const [editingRow, setEditingRow] = useState(null);
   const normalizedTableSearch = tableSearch.trim().toLowerCase();
   const filteredRows = rows.filter(
     (record) =>
@@ -315,6 +322,26 @@ function ImportTable({
           .includes(normalizedTableSearch),
       ),
   );
+  const handleEdit = (record) => {
+    const parsedDate = dayjs(String(record.Date_Entry || "").slice(0, 10));
+    const fallbackDate = dayjs(String(record.Date_Entry || ""), "DD-MM-YYYY");
+    setEditingRowId(String(record.ID));
+    setEditingRow({
+      ...record,
+      Date_Entry: parsedDate.isValid()
+        ? parsedDate.format("YYYY-MM-DD")
+        : fallbackDate.isValid()
+          ? fallbackDate.format("YYYY-MM-DD")
+          : "",
+    });
+  };
+  const handleSave = async (record) => {
+    const saved = await onSaveRow(record, editingRow);
+    if (saved) {
+      setEditingRowId(null);
+      setEditingRow(null);
+    }
+  };
 
   return (
     <div className="mm-import-table-wrap permit-display-table-wrap">
@@ -353,6 +380,7 @@ function ImportTable({
                 {column}
               </th>
             ))}
+            {canManageRows ? <th scope="col">Action</th> : null}
           </tr>
         </thead>
         <tbody>
@@ -360,6 +388,9 @@ function ImportTable({
             filteredRows.map((record, index) => {
               const isSelected =
                 String(record.ID ?? index) === String(selectedRowId ?? "");
+              const isEditing = editingRowId === String(record.ID);
+              const isActionLoading =
+                String(actionLoadingId ?? "") === String(record.ID);
               return (
                 <tr
                   key={record.ID ?? index}
@@ -383,20 +414,91 @@ function ImportTable({
                     );
                     return (
                       <td key={column}>
-                        {column == "Date_Entry"
-                          ? parsedDate.isValid()
+                        {isEditing && column !== "Approval_Status" && column !== "Officer_Name" ? (
+                          <TextField
+                            size="small"
+                            type={column === "Date_Entry" ? "date" : "text"}
+                            value={editingRow[column] ?? ""}
+                            onChange={(event) =>
+                              setEditingRow((current) => ({
+                                ...current,
+                                [column]: event.target.value,
+                              }))
+                            }
+                            inputProps={
+                              column === "Date_Entry"
+                                ? undefined
+                                : { "aria-label": `Edit ${column}` }
+                            }
+                            sx={{
+                              "& .MuiInputBase-input": {
+                                backgroundColor: "white",
+                              },
+                            }}
+                          />
+                        ) : column === "Date_Entry" ? (
+                          parsedDate.isValid()
                             ? parsedDate.format("DD-MM-YYYY")
                             : ""
-                          : (record[column] ?? "")}
+                        ) : (
+                          (record[column] ?? "")
+                        )}
                       </td>
                     );
                   })}
+                  {canManageRows ? (
+                    <td onClick={(event) => event.stopPropagation()}>
+                      {isEditing ? (
+                        <>
+                          <Button
+                            size="small"
+                            startIcon={<Save />}
+                            onClick={() => handleSave(record)}
+                            disabled={isActionLoading}
+                          >
+                            Save
+                          </Button>
+                          <Button
+                            size="small"
+                            startIcon={<Cancel />}
+                            onClick={() => {
+                              setEditingRowId(null);
+                              setEditingRow(null);
+                            }}
+                            disabled={isActionLoading}
+                          >
+                            Cancel
+                          </Button>
+                        </>
+                      ) : (
+                        <>
+                          <Button
+                            size="small"
+                            startIcon={<Edit />}
+                            onClick={() => handleEdit(record)}
+                            disabled={Boolean(actionLoadingId)}
+                          >
+                            Edit
+                          </Button>
+                          <Button
+                            size="small"
+                            color="error"
+                            startIcon={<Delete />}
+                            onClick={() => onDeleteRow(record)}
+                            disabled={Boolean(actionLoadingId)}
+                          >
+                            Delete
+                          </Button>
+                        </>
+                      )}
+                    </td>
+                  ) : null}
                 </tr>
               );
             })
           ) : (
             <tr className="mm-empty-row">
-              <td colSpan={columns.length + 2}>
+              <td colSpan={columns.length + 2 + (canManageRows ? 1 : 0)}>
                 {normalizedTableSearch
                   ? `No records match “${tableSearch.trim()}”.`
                   : loading
@@ -679,6 +781,7 @@ function MaterialForm({
   const [importLoading, setImportLoading] = useState(false);
   const importRequestId = useRef(0);
   const [selectedImportRow, setSelectedImportRow] = useState(null);
+  const [importActionLoadingId, setImportActionLoadingId] = useState(null);
   const [insertedMaterialEntryId, setInsertedMaterialEntryId] = useState(null);
   const [isByVehicle, setIsByVehicle] = useState(false);
   const [formClearKey, setFormClearKey] = useState(0);
@@ -688,6 +791,7 @@ function MaterialForm({
       userType,
       navBarComponent
     } = useSelector((state) => state.myApp);
+    const isSuperAdmin = userType === "SUPER_ADMIN";
   useEffect(() => {
     registerRequestId.current += 1;
     setRegisterRows([]);
@@ -817,6 +921,98 @@ function MaterialForm({
       if (requestId === importRequestId.current) {
         setImportLoading(false);
       }
+    }
+  };
+
+  const handleSaveImportRow = async (record, editedRow) => {
+    setImportActionLoadingId(record.ID);
+    try {
+      const response = await fetch(
+        apiUrl(`/api/material-entry-form/${record.ID}`),
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            "x-user-role": userType,
+          },
+          body: JSON.stringify({
+            locationCode,
+            date: editedRow.Date_Entry,
+            contractorName: editedRow.Contractor_Name,
+            personResponsible: editedRow.Person_responsible,
+            materials: editedRow.Materials,
+            content: editedRow.Content,
+            quantity: editedRow.Quantity,
+            vehicleNo: editedRow.Vehicle_No,
+          }),
+        },
+      );
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.message || "Unable to update material request.");
+      }
+
+      const updatedRow = {
+        ...record,
+        Date_Entry: editedRow.Date_Entry,
+        Contractor_Name: editedRow.Contractor_Name,
+        Person_responsible: editedRow.Person_responsible,
+        Materials: editedRow.Materials,
+        Content: editedRow.Content,
+        Quantity: editedRow.Quantity,
+        Vehicle_No: editedRow.Vehicle_No,
+      };
+      setImportRows((rows) =>
+        rows.map((row) =>
+          String(row.ID) === String(record.ID) ? updatedRow : row,
+        ),
+      );
+      setSelectedImportRow((row) =>
+        String(row?.ID) === String(record.ID) ? updatedRow : row,
+      );
+      alert("Material request updated.");
+      return true;
+    } catch (error) {
+      alert(error.message);
+      return false;
+    } finally {
+      setImportActionLoadingId(null);
+    }
+  };
+
+  const handleDeleteImportRow = async (record) => {
+    if (!window.confirm("Are you sure you want to delete this material request?")) {
+      return;
+    }
+
+    setImportActionLoadingId(record.ID);
+    try {
+      const response = await fetch(
+        apiUrl(`/api/material-entry-form/${record.ID}`),
+        {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            "x-user-role": userType,
+          },
+          body: JSON.stringify({ locationCode }),
+        },
+      );
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.message || "Unable to delete material request.");
+      }
+      setImportRows((rows) =>
+        rows.filter((row) => String(row.ID) !== String(record.ID)),
+      );
+      setSelectedImportRow((row) =>
+        String(row?.ID) === String(record.ID) ? null : row,
+      );
+      alert("Material request deleted.");
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      setImportActionLoadingId(null);
     }
   };
 
@@ -1595,6 +1791,10 @@ function MaterialForm({
           rows={importRows}
           loading={importLoading}
           selectedRowId={selectedImportRow?.ID}
+          canManageRows={issuerName.trim().toLowerCase()==userName.trim().toLowerCase() || isSuperAdmin}
+          actionLoadingId={importActionLoadingId}
+          onSaveRow={handleSaveImportRow}
+          onDeleteRow={handleDeleteImportRow}
           onSelectRow={(row) => {
             setSelectedImportRow(row);
             setInsertedMaterialEntryId(null);
