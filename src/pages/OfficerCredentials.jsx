@@ -26,6 +26,7 @@ import AccordionSummary from "@mui/material/AccordionSummary";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import TableSearchBar from "../components/TableSearchBar";
+import useBilingual from "../i18n/useBilingual";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const FREE_EMAIL_DOMAINS = new Set([
@@ -85,7 +86,8 @@ export default function OfficerCredentials({
   handleSyncAllOfficer,
 }) {
   const dispatch = useDispatch();
-  const { officerList, locationCode, selectedTerminal, userType } = useSelector(
+  const t = useBilingual();
+  const { officerList, locationCode, selectedTerminal, userType, localLanguageCode } = useSelector(
     (state) => state.myApp,
   );
 
@@ -855,7 +857,7 @@ export default function OfficerCredentials({
             variant="h6"
             style={{ fontStyle: "italic", paddingTop: "2px" }}
           >
-            Add User
+            {t("Add User")}
           </Typography>
         </AccordionSummary>
         <AccordionDetails>
@@ -907,9 +909,9 @@ export default function OfficerCredentials({
             className="d-flex flex-column justify-content-center align-items-center w-100 p-2 mt-2"
             style={{ border: "1px dashed #ccc" }}
           >
-            <div className="d-flex flex-wrap justify-content-center align-items-start w-100 p-2">
+            <div className={`d-flex flex-wrap justify-content-center align-items-start w-100 p-2${localLanguageCode && localLanguageCode !== "en" ? " bilingual-admin-fields" : ""}`}>
               <div style={{ width: "100%", maxWidth: 350, margin: 5 }}>
-                <Typography>Location Name</Typography>
+                <Typography>{t("Location Name")}</Typography>
                 <TextField
                   fullWidth
                   variant="outlined"
@@ -939,7 +941,7 @@ export default function OfficerCredentials({
               </div>
 
               <div style={{ width: "100%", maxWidth: 350, margin: 5 }}>
-                <Typography>Role</Typography>
+                <Typography>{t("Role")}</Typography>
                 <TextField
                   select
                   fullWidth
@@ -968,7 +970,7 @@ export default function OfficerCredentials({
               </div>
 
               <div style={{ width: "100%", maxWidth: 350, margin: 5 }}>
-                <Typography>Name</Typography>
+                <Typography>{t("Name")}</Typography>
                 <TextField
                   fullWidth
                   variant="outlined"
@@ -988,7 +990,7 @@ export default function OfficerCredentials({
               </div>
 
               <div style={{ width: "100%", maxWidth: 350, margin: 5 }}>
-                <Typography>Emp ID</Typography>
+                <Typography>{t("Emp ID")}</Typography>
                 <TextField
                   fullWidth
                   variant="outlined"
@@ -1017,7 +1019,7 @@ export default function OfficerCredentials({
               </div>
 
               <div style={{ width: "100%", maxWidth: 350, margin: 5 }}>
-                <Typography>Designation</Typography>
+                <Typography>{t("Designation")}</Typography>
                 <TextField
                   fullWidth
                   variant="outlined"
@@ -1045,7 +1047,7 @@ export default function OfficerCredentials({
               </div>
 
               <div style={{ width: "100%", maxWidth: 350, margin: 5 }}>
-                <Typography>Mobile No (10-digit)</Typography>
+                <Typography>{t("Mobile No (10-digit)")}</Typography>
                 <TextField
                   fullWidth
                   variant="outlined"
@@ -1070,7 +1072,7 @@ export default function OfficerCredentials({
               </div>
 
               <div style={{ width: "100%", maxWidth: 350, margin: 5 }}>
-                <Typography>Mail ID</Typography>
+                <Typography>{t("Mail ID")}</Typography>
                 <TextField
                   fullWidth
                   variant="outlined"
@@ -1166,7 +1168,7 @@ export default function OfficerCredentials({
       </Accordion>
 
       <Typography variant="h6" sx={{ mt: 2 }}>
-        Existing Users at {locationName}
+        {t("Existing Users at")} {locationName}
       </Typography>
       <div
         className="ttes_table_view permit-display-table-wrap"
@@ -1191,14 +1193,14 @@ export default function OfficerCredentials({
               </th>
             </tr>
             <tr>
-              <th style={{ width: 200 }}>NAME</th>
-              <th style={{ width: 200 }}>DESIGNATION</th>
-              <th style={{ width: 100 }}>EMP ID</th>
-              <th style={{ width: 120 }}>MOBILE NO</th>
-              <th>MAIL ID</th>
-              <th style={{ width: 200 }}>ROLE</th>
-              <th style={{ width: 150 }}>STATUS</th>
-              <th style={{ minWidth: 800 }}>ACTION</th>
+              <th style={{ width: 200, textTransform: "uppercase" }}>{t("Name")}</th>
+              <th style={{ width: 200, textTransform: "uppercase" }}>{t("Designation")}</th>
+              <th style={{ width: 100, textTransform: "uppercase" }}>{t("Emp ID")}</th>
+              <th style={{ width: 120, textTransform: "uppercase" }}>{t("Mobile No")}</th>
+              <th style={{ textTransform: "uppercase" }}>{t("Mail ID")}</th>
+              <th style={{ width: 200, textTransform: "uppercase" }}>{t("Role")}</th>
+              <th style={{ width: 150, textTransform: "uppercase" }}>{t("Status")}</th>
+              <th style={{ minWidth: 800, textTransform: "uppercase" }}>{t("Action")}</th>
             </tr>
           </thead>
           <tbody>

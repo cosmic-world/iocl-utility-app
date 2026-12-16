@@ -16,9 +16,13 @@ export const userSlice = createSlice({
     PermitList: [], // to store permit records from Azure SQL
     locationList: [], // to store location list data from Google Sheets
     locationCode: "", // to store location code data from Google Sheets
+    localLanguageCode: "en",
+    locationLanguageCode: "en",
     authorized: false,
     locationMasterList: [], // to store all location master data
     userName: "", // to store logged in officer/contractor name
+    applicationEntitlements: null,
+    applicationPricing: [],
   },
   reducers: {
     NavBarComponent: (state, action) => {
@@ -60,11 +64,24 @@ export const userSlice = createSlice({
     SetLocationCode: (state, action) => {
       state.locationCode = action.payload;
     },
+    SetLocalLanguageCode: (state, action) => {
+      state.localLanguageCode = action.payload;
+    },
+    SetLocationLanguageCode: (state, action) => {
+      state.locationLanguageCode = action.payload;
+      state.localLanguageCode = action.payload;
+    },
     SetAuthorized: (state, action) => {
       state.authorized = action.payload;
     },
     SetUserName: (state, action) => {
       state.userName = action.payload;
+    },
+    SetApplicationEntitlements: (state, action) => {
+      state.applicationEntitlements = action.payload;
+    },
+    SetApplicationPricing: (state, action) => {
+      state.applicationPricing = action.payload;
     },
     ResetAppState: () => ({
       navBarComponent: "",
@@ -79,9 +96,13 @@ export const userSlice = createSlice({
       PermitList: [],
       locationList: [],
       locationCode: "",
+      localLanguageCode: "en",
+      locationLanguageCode: "en",
       authorized: false,
       locationMasterList: [],
       userName: "",
+      applicationEntitlements: null,
+      applicationPricing: [],
     }),
   },
 });
@@ -100,9 +121,13 @@ export const {
   SetPermitList,
   SetLocationList,
   SetLocationCode,
+  SetLocalLanguageCode,
+  SetLocationLanguageCode,
   SetAuthorized,
   SetLocationMasterList,
   SetUserName,
+  SetApplicationEntitlements,
+  SetApplicationPricing,
   ResetAppState,
 } = userSlice.actions;
 

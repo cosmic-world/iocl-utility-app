@@ -20,6 +20,7 @@ import Accordion from "@mui/material/Accordion";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import useBilingual from "../i18n/useBilingual";
 
 function toTitleCase(value) {
   return String(value || "")
@@ -40,6 +41,7 @@ function toProperCase(value) {
 
 export default function LabourMasterData({ handleSync }) {
   const dispatch = useDispatch();
+  const t = useBilingual();
   const {
     contractorList,
     userName,
@@ -47,6 +49,7 @@ export default function LabourMasterData({ handleSync }) {
     selectedTerminal,
     userType,
     labour_masterList,
+    localLanguageCode,
   } = useSelector((state) => state.myApp);
   const locationName = selectedTerminal[selectedTerminal.length - 1];
   const [saveLoader, setSaveLoader] = useState(false);
@@ -331,7 +334,7 @@ export default function LabourMasterData({ handleSync }) {
               variant="h6"
               style={{ fontStyle: "italic", paddingTop: "2px" }}
             >
-              Add Worker
+              {t("Add Worker")}
             </Typography>
           </AccordionSummary>
           <AccordionDetails>
@@ -388,9 +391,9 @@ export default function LabourMasterData({ handleSync }) {
               className="d-flex flex-column justify-content-center align-items-center w-100 p-2 mt-2"
               style={{ border: "1px dashed #ccc" }}
             >
-              <div className="d-flex flex-wrap justify-content-center gap-2 align-items-center w-100 p-2">
+              <div className={`d-flex flex-wrap justify-content-center gap-2 align-items-center w-100 p-2${localLanguageCode && localLanguageCode !== "en" ? " tt-bilingual-fields" : ""}`}>
                 <div style={{ width: "100%", maxWidth: 350 }}>
-                  <Typography>Location Name</Typography>
+                  <Typography>{t("Location Name")}</Typography>
                   <TextField
                     fullWidth
                     variant="outlined"
@@ -409,7 +412,7 @@ export default function LabourMasterData({ handleSync }) {
                   />
                 </div>
                 <div style={{ width: "100%", maxWidth: 350 }}>
-                  <Typography>Contractor Name</Typography>
+                  <Typography>{t("Contractor Name")}</Typography>
                   <Autocomplete
                     name="Search Contractor"
                     className="w-100"
@@ -477,7 +480,7 @@ export default function LabourMasterData({ handleSync }) {
                 </div>
 
                 <div style={{ width: "100%", maxWidth: 350 }}>
-                  <Typography>Worker Name</Typography>
+                  <Typography>{t("Worker Name")}</Typography>
                   <TextField
                     fullWidth
                     variant="outlined"
@@ -499,7 +502,7 @@ export default function LabourMasterData({ handleSync }) {
                 </div>
 
                 <div style={{ width: "100%", maxWidth: 350 }}>
-                  <Typography>Mobile No (10-digit)</Typography>
+                  <Typography>{t("Mobile No (10-digit)")}</Typography>
                   <TextField
                     fullWidth
                     variant="outlined"
@@ -524,7 +527,7 @@ export default function LabourMasterData({ handleSync }) {
                 </div>
 
                 <div style={{ width: "100%", maxWidth: 350 }}>
-                  <Typography>Aadhaar No (12-digit)</Typography>
+                  <Typography>{t("Aadhaar No (12-digit)")}</Typography>
                   <TextField
                     fullWidth
                     variant="outlined"
@@ -549,7 +552,7 @@ export default function LabourMasterData({ handleSync }) {
                 </div>
 
                 <div style={{ width: "100%", maxWidth: 350 }}>
-                  <Typography>Address</Typography>
+                  <Typography>{t("Address")}</Typography>
                   <TextField
                     fullWidth
                     multiline
@@ -587,7 +590,7 @@ export default function LabourMasterData({ handleSync }) {
         </Accordion>
 
         <Typography variant="h6" sx={{ mt: 2 }}>
-          Workers for Selected Contractor
+          {t("Workers for Selected Contractor")}
         </Typography>
         <div className="ttes_table_view permit-display-table-wrap">
           <Table bordered hover striped className="ttes_table">
@@ -609,13 +612,13 @@ export default function LabourMasterData({ handleSync }) {
                 </th>
               </tr>
               <tr>
-                <th>CONTRACTOR</th>
-                <th>WORKER NAME</th>
-                <th>MOBILE NO</th>
-                <th>AADHAAR / ID PROOF</th>
-                <th>ADDRESS</th>
+                <th style={{ textTransform: "uppercase" }}>{t("Contractor")}</th>
+                <th style={{ textTransform: "uppercase" }}>{t("Worker Name")}</th>
+                <th style={{ textTransform: "uppercase" }}>{t("Mobile No")}</th>
+                <th style={{ textTransform: "uppercase" }}>{t("Aadhaar / ID Proof")}</th>
+                <th style={{ textTransform: "uppercase" }}>{t("Address")}</th>
                 {userType != "Contractor" && userType != "User" ? (
-                  <th>ACTION</th>
+                  <th style={{ textTransform: "uppercase" }}>{t("Action")}</th>
                 ) : null}
               </tr>
             </thead>

@@ -24,16 +24,20 @@ export default function contacts() {
           </label>
           <label style={{ color: "#0458d4", fontStyle: "normal", margin: "1rem" }}>
             <span><PhoneIcon className="icon-size" /></span>
-            +91 7980749529
+            +91 9488437115
           </label>
+          {/* <label style={{ color: "#0458d4", fontStyle: "normal", margin: "1rem" }}>
+            <span><PhoneIcon className="icon-size" /></span>
+            +91 7980749529
+          </label> */}
           <label style={{ color: "#d40404", fontStyle: "normal", margin: "1rem" }}>
             <span><AlternateEmailIcon className="icon-size" /></span>
             sales@tasrnd.in
           </label>
-          <label style={{ color: "#d40404", fontStyle: "normal", margin: "1rem" }}>
+          {/* <label style={{ color: "#d40404", fontStyle: "normal", margin: "1rem" }}>
             <span><AlternateEmailIcon className="icon-size" /></span>
             roym1@indianoil.in
-          </label>
+          </label> */}
         </CardContent>
       </Card>
     </div>

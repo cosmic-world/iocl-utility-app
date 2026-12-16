@@ -19,6 +19,7 @@ import AccordionSummary from "@mui/material/AccordionSummary";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import TableSearchBar from "../components/TableSearchBar";
+import useBilingual from "../i18n/useBilingual";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const isValidEmail = (value) =>
@@ -41,7 +42,8 @@ function toTitleCase(value) {
 
 export default function ContractorCredentials({ handleSyncContractor }) {
   const dispatch = useDispatch();
-  const { locationCode, selectedTerminal, contractorList, userType } =
+  const t = useBilingual();
+  const { locationCode, selectedTerminal, contractorList, userType, localLanguageCode } =
     useSelector((state) => state.myApp);
   const [saveLoader, setSaveLoader] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -526,7 +528,7 @@ export default function ContractorCredentials({ handleSyncContractor }) {
               variant="h6"
               style={{ fontStyle: "italic", paddingTop: "2px" }}
             >
-              Add Contractor
+              {t("Add Contractor")}
             </Typography>
           </AccordionSummary>
           <AccordionDetails>
@@ -586,11 +588,11 @@ export default function ContractorCredentials({ handleSyncContractor }) {
               style={{ border: "1px dashed #ccc" }}
             >
               <div
-                className="d-flex flex-wrap gap-20 justify-content-center align-items-center w-100 p-2"
+                className={`d-flex flex-wrap gap-20 justify-content-center align-items-center w-100 p-2${localLanguageCode && localLanguageCode !== "en" ? " bilingual-admin-fields" : ""}`}
                 style={{ gap: 20 }}
               >
                 <div style={{ width: "100%", maxWidth: 350 }}>
-                  <Typography>Location Name</Typography>
+                  <Typography>{t("Location Name")}</Typography>
                   <TextField
                     fullWidth
                     variant="outlined"
@@ -620,7 +622,7 @@ export default function ContractorCredentials({ handleSyncContractor }) {
                 </div>
 
                 <div style={{ width: "100%", maxWidth: 350 }}>
-                  <Typography>Contractor Name</Typography>
+                  <Typography>{t("Contractor Name")}</Typography>
                   <TextField
                     fullWidth
                     variant="outlined"
@@ -642,7 +644,7 @@ export default function ContractorCredentials({ handleSyncContractor }) {
                 </div>
 
                 <div style={{ width: "100%", maxWidth: 350 }}>
-                  <Typography>Mobile No (10-digit)</Typography>
+                  <Typography>{t("Mobile No (10-digit)")}</Typography>
                   <TextField
                     fullWidth
                     variant="outlined"
@@ -667,7 +669,7 @@ export default function ContractorCredentials({ handleSyncContractor }) {
                 </div>
 
                 <div style={{ width: "100%", maxWidth: 350 }}>
-                  <Typography>Mail ID</Typography>
+                  <Typography>{t("Mail ID")}</Typography>
                   <TextField
                     fullWidth
                     variant="outlined"
@@ -783,7 +785,7 @@ export default function ContractorCredentials({ handleSyncContractor }) {
         </Accordion>
 
         <Typography variant="h6" sx={{ mt: 2 }}>
-          Existing Contractors for Location
+          {t("Existing Contractors for Location")}
         </Typography>
         <div className="ttes_table_view permit-display-table-wrap">
           <Table bordered hover striped className="ttes_table">
@@ -805,12 +807,12 @@ export default function ContractorCredentials({ handleSyncContractor }) {
                 </th>
               </tr>
               <tr>
-                <th>CONTRACTOR NAME</th>
-                <th>MAIL ID</th>
-                <th>MOBILE NO (10-digit)</th>
-                <th>STATUS</th>
+                <th style={{ textTransform: "uppercase" }}>{t("Contractor Name")}</th>
+                <th style={{ textTransform: "uppercase" }}>{t("Mail ID")}</th>
+                <th style={{ textTransform: "uppercase" }}>{t("Mobile No (10-digit)")}</th>
+                <th style={{ textTransform: "uppercase" }}>{t("Status")}</th>
                 {!(userType == "User" || userType == "Contractor") ? (
-                  <th>ACTION</th>
+                  <th style={{ textTransform: "uppercase" }}>{t("Action")}</th>
                 ) : null}
               </tr>
             </thead>

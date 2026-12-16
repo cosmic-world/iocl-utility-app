@@ -152,7 +152,7 @@ export default function MaterialApproval() {
         }}
       >
         <Box sx={{ bgcolor: "#0b5cab", color: "white", px: 4, py: 3 }}>
-          <Typography variant="h4" sx={{ fontWeight: 700 }}>
+          <Typography variant="h5" sx={{ fontWeight: 700 }}>
             {request?.title||""} Request Approval
           </Typography>
           <Typography sx={{ mt: 1, opacity: 0.86 }}>

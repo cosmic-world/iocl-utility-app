@@ -15,8 +15,10 @@ import {
 import NavbarPermit from "../components/NavbarPermit";
 import { apiUrl } from "../api";
 import { SetPermitList } from "../action/userSlice";
+import useBilingual from "../i18n/useBilingual";
 
 export default function LayoutDisplay({ state }) {
+  const t = useBilingual();
   const { PermitList, selectedTerminal, officerList, locationCode } =
     useSelector((state) => state.myApp);
   const dispatch = useDispatch();
@@ -299,8 +301,8 @@ export default function LayoutDisplay({ state }) {
             >
               <thead className="table-head">
                 <tr>
-                  <th style={{ textAlign: "center" }}>Color</th>
-                  <th>Type of Permit</th>
+                  <th style={{ textAlign: "center" }}>{t("Color")}</th>
+                  <th>{t("Type of Permit")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -536,17 +538,17 @@ export default function LayoutDisplay({ state }) {
         <div className="ttes_table_div px-2">
           <Table bordered hover className="ttes_table m-0">
             <thead className="table-head">
-              <tr>
-                <th style={{ width: 100 }}>SL NO</th>
-                <th style={{ width: 150 }}>DATE</th>
-                <th style={{ width: 150 }}>PERMIT TYPE</th>
-                <th style={{ width: 150 }}>PERMIT NO</th>
-                <th style={{ width: 200 }}>CONTRACTOR NAME</th>
-                <th>WORK DESCRIPTION</th>
-                <th>WORK LOCATION</th>
-                <th style={{ width: 200 }}>OFFICER NAME</th>
-                <th style={{ width: 100 }}>CLEARANCE FROM</th>
-                <th style={{ width: 100 }}>CLEARANCE TILL</th>
+              <tr style={{ textTransform: "uppercase" }}>
+                <th style={{ width: 100 }}>{t("SL No")}</th>
+                <th style={{ width: 150 }}>{t("Date")}</th>
+                <th style={{ width: 150 }}>{t("Permit Type")}</th>
+                <th style={{ width: 150 }}>{t("Permit No")}</th>
+                <th style={{ width: 200 }}>{t("Contractor Name")}</th>
+                <th>{t("Work Description")}</th>
+                <th>{t("Work Location")}</th>
+                <th style={{ width: 200 }}>{t("Officer Name")}</th>
+                <th style={{ width: 100 }}>{t("Clearance From")}</th>
+                <th style={{ width: 100 }}>{t("Clearance Till")}</th>
               </tr>
             </thead>
             <tbody

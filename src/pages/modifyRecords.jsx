@@ -22,6 +22,7 @@ import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import UserConfirmationModalWithoutPin from "./UserConfirmationModalWithoutPin";
 import NavbarPermit from "../components/NavbarPermit";
 import { apiUrl } from "../api";
+import useBilingual from "../i18n/useBilingual";
 
 const Alert = React.forwardRef(function Alert(props, ref) {
   return <MuiAlert elevation={6} ref={ref} variant="filled" {...props} />;
@@ -38,7 +39,8 @@ const EditToolbar = () => {
 };
 
 const ModifyRecords = () => {
-  const { selectedTerminal, locationCode } = useSelector(
+  const t = useBilingual();
+  const { selectedTerminal, locationCode, localLanguageCode } = useSelector(
     (state) => state.myApp,
   );
   const [rows, setRows] = React.useState([]);
@@ -328,13 +330,13 @@ const ModifyRecords = () => {
           return [
             <GridActionsCellItem
               icon={<Save />}
-              label="Save"
+              label={t("Save")}
               onClick={handleSaveClick(id)}
               style={{ color: "green" }}
             />,
             <GridActionsCellItem
               icon={<Cancel />}
-              label="Cancel"
+              label={t("Cancel")}
               className="textPrimary"
               onClick={handleCancelClick(id)}
               color="inherit"
@@ -345,7 +347,7 @@ const ModifyRecords = () => {
         return [
           <GridActionsCellItem
             icon={<Edit />}
-            label="Edit"
+            label={t("Edit")}
             className="textPrimary"
             onClick={() => {
               handleEditClick(id);
@@ -355,7 +357,7 @@ const ModifyRecords = () => {
           />,
           <GridActionsCellItem
             icon={<Delete />}
-            label="Delete"
+            label={t("Delete")}
             onClick={() => {
               setSelectedId(params.row["Unique ID"]);
               setUserFormShow(true);
@@ -415,10 +417,26 @@ const ModifyRecords = () => {
             borderRadius: "1rem",
             padding: "0px",
             fontFamily: "Lucida Sans",
+            ...(localLanguageCode && localLanguageCode !== "en" && {
+              "& .MuiDataGrid-columnHeaderTitle": {
+                whiteSpace: "normal",
+                overflowWrap: "anywhere",
+                lineHeight: 1.3,
+              },
+            }),
           }}
           rows={rows}
           rowHeight={60}
-          columns={columns}
+          columnHeaderHeight={localLanguageCode && localLanguageCode !== "en" ? 110 : 56}
+          columns={
+            localLanguageCode && localLanguageCode !== "en"
+              ? columns.map((column) => ({
+                  ...column,
+                  headerName: t(column.headerName),
+                  minWidth: Math.max(column.minWidth || 0, 220),
+                }))
+              : columns
+          }
           disableRowSelectionOnClick
           editMode="row"
           rowModesModel={rowModesModel}

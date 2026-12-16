@@ -2,12 +2,14 @@ import { Button, IconButton, Tooltip } from "@mui/material";
 import { useDispatch, useSelector } from "react-redux";
 import { NavBarComponent, SetSelectedApplication } from "../action/userSlice";
 import SummarizeOutlinedIcon from "@mui/icons-material/SummarizeOutlined";
+import useBilingual from "../i18n/useBilingual";
 
 export default function NavbarMaterialManagement({
   onOpenEntryForm,
   showEntryForm,
 }) {
   const dispatch = useDispatch();
+  const t = useBilingual();
   const { navBarComponent } = useSelector((state) => state.myApp);
 
   return (
@@ -25,7 +27,7 @@ export default function NavbarMaterialManagement({
           }}
           onClick={onOpenEntryForm}
         >
-          Gate-Pass Form
+          {"Gate-Pass Form"}
         </Button>
         <Button
           variant={
@@ -45,7 +47,7 @@ export default function NavbarMaterialManagement({
             dispatch(NavBarComponent("iocl_incoming"));
           }}
         >
-          IOCL Incoming
+          {"IOCL Incoming"}
         </Button>
         <Button
           variant={
@@ -65,7 +67,7 @@ export default function NavbarMaterialManagement({
             dispatch(NavBarComponent("iocl_non_return"));
           }}
         >
-          IOCL Non-Returnable
+          {"IOCL Non-Returnable"}
         </Button>
         <Button
           variant={
@@ -85,7 +87,7 @@ export default function NavbarMaterialManagement({
             dispatch(NavBarComponent("iocl_returnable"));
           }}
         >
-          IOCL Returnable
+          {"IOCL Returnable"}
         </Button>
         <Button
           variant={
@@ -105,7 +107,7 @@ export default function NavbarMaterialManagement({
             dispatch(NavBarComponent("contractor_incoming"));
           }}
         >
-          Contractor Incoming
+          {"Contractor Incoming"}
         </Button>
         <Button
           variant={
@@ -127,7 +129,7 @@ export default function NavbarMaterialManagement({
             dispatch(NavBarComponent("contractor_non_return"));
           }}
         >
-          Contractor Non-Return
+          {"Contractor Non-Return"}
         </Button>
         <Button
           variant={
@@ -147,7 +149,7 @@ export default function NavbarMaterialManagement({
             dispatch(NavBarComponent("contractor_return"));
           }}
         >
-          Contractor Returnable
+          {"Contractor Returnable"}
         </Button>
         <Button
           variant={navBarComponent === "inward" ? "contained" : "outlined"}
@@ -164,7 +166,7 @@ export default function NavbarMaterialManagement({
             dispatch(NavBarComponent("inward"));
           }}
         >
-          Inward
+          {"Vehicle Inward"}
         </Button>
         <Button
           variant={navBarComponent === "outward" ? "contained" : "outlined"}
@@ -181,7 +183,7 @@ export default function NavbarMaterialManagement({
             dispatch(NavBarComponent("outward"));
           }}
         >
-          Outward
+          {"Vehicle Outward"}
         </Button>
       </div>
     </div>

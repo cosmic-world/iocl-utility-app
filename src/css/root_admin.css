@@ -1,0 +1,182 @@
+.root-admin-shell {
+  min-height: 100vh;
+  background: #f3f6fb;
+}
+
+.root-admin-appbar {
+  background: linear-gradient(110deg, #10243b 0%, #173d61 100%) !important;
+}
+
+.root-admin-toolbar {
+  min-height: 72px;
+  padding: 0 28px;
+}
+
+.root-admin-user {
+  margin-right: 12px;
+  font-size: 0.9rem;
+  opacity: 0.9;
+}
+
+.root-admin-content {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 32px 28px 48px;
+}
+
+.root-admin-heading,
+.root-admin-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.root-admin-heading {
+  margin-bottom: 24px;
+}
+
+.root-admin-card {
+  overflow: hidden;
+  border: 1px solid #e1e8f0;
+  border-radius: 14px !important;
+  background: #fff;
+}
+
+.root-admin-tabs {
+  border-bottom: 1px solid #e1e8f0;
+  padding: 0 12px;
+}
+
+.root-admin-tabs .MuiTab-root {
+  min-height: 62px;
+  font-weight: 600;
+  text-transform: none;
+}
+
+.root-admin-tab-content {
+  padding: 24px;
+}
+
+.root-admin-section-heading {
+  margin-bottom: 20px;
+}
+
+.root-admin-grid {
+  width: 100%;
+  min-height: 390px;
+}
+
+.root-admin-grid .MuiDataGrid-root {
+  border: 1px solid #e4eaf1;
+  border-radius: 10px;
+}
+
+.root-admin-grid .MuiDataGrid-columnHeaders {
+  background: #f7f9fc;
+}
+
+.root-admin-date-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.root-admin-app-date-card {
+  border-color: #e2e8f0 !important;
+  background: #fbfcfe;
+}
+
+.root-admin-app-date-card .MuiCardContent-root {
+  padding: 18px;
+}
+
+.root-admin-app-date-card .MuiCardContent-root:last-child {
+  padding-bottom: 18px;
+}
+
+.root-admin-dialog-form {
+  display: grid;
+  gap: 18px;
+  padding-top: 20px !important;
+}
+
+.root-admin-location-filter {
+  min-width: 260px;
+}
+
+.root-admin-auth-page,
+.root-admin-loading {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(35, 91, 137, 0.14), transparent 30%),
+    linear-gradient(135deg, #f3f6fb, #eaf0f7);
+}
+
+.root-admin-auth-page {
+  flex-direction: column;
+}
+
+.root-admin-auth-card {
+  width: min(100%, 480px);
+  border: 1px solid #e1e8f0;
+  border-radius: 18px !important;
+}
+
+.root-admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.root-admin-brand-mark {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 12px;
+  color: #fff;
+  background: #173d61;
+}
+
+.root-admin-form {
+  display: grid;
+  gap: 18px;
+}
+
+@media (max-width: 700px) {
+  .root-admin-content {
+    padding: 24px 12px 36px;
+  }
+
+  .root-admin-toolbar {
+    padding: 0 12px;
+  }
+
+  .root-admin-user {
+    display: none;
+  }
+
+  .root-admin-tab-content {
+    padding: 16px 12px;
+  }
+
+  .root-admin-heading,
+  .root-admin-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .root-admin-date-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .root-admin-location-filter {
+    width: 100%;
+  }
+}

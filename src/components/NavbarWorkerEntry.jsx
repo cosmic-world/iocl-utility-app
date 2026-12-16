@@ -3,9 +3,11 @@ import { Button } from "@mui/material";
 import { useDispatch, useSelector } from "react-redux";
 import { NavBarComponent, SetSelectedApplication } from "../action/userSlice";
 import RoleRestrictedTooltip from "../components/RoleRestrictedTooltip";
+import useBilingual from "../i18n/useBilingual";
 
 export default function NavbarWorkerEntry() {
   const dispatch = useDispatch();
+  const t = useBilingual();
   const { navBarComponent, userType } = useSelector((state) => state.myApp);
   return (
     <div className="navbar">
@@ -31,7 +33,7 @@ export default function NavbarWorkerEntry() {
             }}
             disabled={userType == "User"}
           >
-            Worker Entry Request
+            {"Worker Entry Request"}
           </Button>
         </RoleRestrictedTooltip>
         <Button
@@ -51,7 +53,7 @@ export default function NavbarWorkerEntry() {
             dispatch(NavBarComponent("labourPassApproval"));
           }}
         >
-          APPROVAL CENTRE
+          {"Approval Centre"}
         </Button>
         <Button
           variant={
@@ -70,7 +72,7 @@ export default function NavbarWorkerEntry() {
             dispatch(NavBarComponent("labourPassHistory"));
           }}
         >
-          APPROVAL HISTORY
+          {"Approval History"}
         </Button>
         <RoleRestrictedTooltip show={userType == "User"}>
           <Button
@@ -93,7 +95,7 @@ export default function NavbarWorkerEntry() {
             }}
             disabled={userType == "User"}
           >
-            Worker Master Data
+            {"Worker Master Data"}
           </Button>
         </RoleRestrictedTooltip>
         <Button
@@ -119,7 +121,7 @@ export default function NavbarWorkerEntry() {
           }}
           // disabled={userType == "User"}
         >
-          Contractor Master Data
+          {"Contractor Master Data"}
         </Button>
       </div>
     </div>

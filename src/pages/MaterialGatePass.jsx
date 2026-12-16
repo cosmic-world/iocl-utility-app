@@ -22,6 +22,7 @@ import { TimePicker } from "@mui/x-date-pickers/TimePicker";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import PrintIcon from "@mui/icons-material/Print";
 import TableSearchBar from "../components/TableSearchBar";
+import useBilingual from "../i18n/useBilingual";
 
 dayjs.extend(customParseFormat);
 
@@ -79,10 +80,11 @@ function FormField({
   ...props
 }) {
   const {userName, userType} = useSelector((state) => state.myApp);
+ const t = useBilingual();
  const isSuperAdmin = userType === "SUPER_ADMIN";
   return (
     <label className={`mm-field`}>
-      <span className="mm-field-label">{label}</span>
+      <span className="mm-field-label">{t(label)}</span>
       {type === "textarea" ? (
         <TextField
           fullWidth
@@ -189,7 +191,13 @@ function FormField({
           {...props}
           name="Issuer"
           inputValue={inputValue}
-          disabled={insertedMaterialEntryId && issuerName.trim().toLowerCase()!=userName.trim().toLowerCase() && !isSuperAdmin}
+          disabled={
+            props.disabled ||
+            (insertedMaterialEntryId &&
+              issuerName.trim().toLowerCase() !==
+                userName.trim().toLowerCase() &&
+              !isSuperAdmin)
+          }
           value={
             props.freeSolo
               ? value || null
@@ -309,6 +317,7 @@ function ImportTable({
   canManageRows = false,
   actionLoadingId,
 }) {
+  const t = useBilingual();
   const [tableSearch, setTableSearch] = useState("");
   const [editingRowId, setEditingRowId] = useState(null);
   const [editingRow, setEditingRow] = useState(null);
@@ -356,10 +365,10 @@ function ImportTable({
         <thead className="table-head">
           <tr>
             <th scope="col" className="mm-import-select-column">
-              Select
+              {t("Select")}
             </th>
             <th scope="col" className="mm-import-select-column">
-              SL No
+              {t("SL No")}
             </th>
             {columns.map((column) => (
               <th
@@ -377,10 +386,10 @@ function ImportTable({
                     : undefined
                 }
               >
-                {column}
+                {t(column)}
               </th>
             ))}
-            {canManageRows ? <th scope="col">Action</th> : null}
+            {canManageRows ? <th scope="col">{t("Action")}</th> : null}
           </tr>
         </thead>
         <tbody>
@@ -523,6 +532,7 @@ function RegisterTable({
   onPrintRow,
   printing = false,
 }) {
+  const t = useBilingual();
   const [tableSearch, setTableSearch] = useState("");
   const normalizedTableSearch = tableSearch.trim().toLowerCase();
   const filteredRows = rows.filter(
@@ -594,11 +604,11 @@ function RegisterTable({
                     : undefined
                 }
               >
-                {column}
+                {t(column)}
               </th>
             ))}
             {className === "mm-entry-table" ? null : (
-              <th style={{ textAlign: "center", width: "160px" }}>Print</th>
+              <th style={{ textAlign: "center", width: "160px" }}>{t("Print")}</th>
             )}
           </tr>
           </thead>
@@ -689,6 +699,7 @@ function ActionButton({
   registerView,
   ...props
 }) {
+  const t = useBilingual();
   return (
     <Button
       variant={registerView == "not-returned" ? "contained" : "outlined"}
@@ -701,7 +712,7 @@ function ActionButton({
       }}
       {...props}
     >
-      {children}
+      {typeof children === "string" ? t(children.trim()) : children}
     </Button>
   );
 }
@@ -723,6 +734,11 @@ function MaterialForm({
   setToDate,
   isReturnable,
   isIncoming,
+  isOutgoing,
+  isByVehicle,
+  setIsByVehicle,
+  insertedMaterialEntryId,
+  setInsertedMaterialEntryId,
   fromLocation,
   setFromLocation,
   toLocation,
@@ -768,6 +784,7 @@ function MaterialForm({
   importRows,
   setImportRows,
 }) {
+  const t = useBilingual();
   const [saveLoader, setSaveLoader] = useState(false);
   const [securityName, setSecurityName] = useState("");
   const [challanNo, setChallanNo] = useState("");
@@ -782,8 +799,6 @@ function MaterialForm({
   const importRequestId = useRef(0);
   const [selectedImportRow, setSelectedImportRow] = useState(null);
   const [importActionLoadingId, setImportActionLoadingId] = useState(null);
-  const [insertedMaterialEntryId, setInsertedMaterialEntryId] = useState(null);
-  const [isByVehicle, setIsByVehicle] = useState(false);
   const [formClearKey, setFormClearKey] = useState(0);
     const {
       locationCode,
@@ -808,7 +823,7 @@ function MaterialForm({
         ? apiUrl(
             `/api/material-returns?locationCode=${encodeURIComponent(locationCode || "")}&sourceType=${encodeURIComponent(details.type)}`,
           )
-        : details.type === "vehicle_outward"
+        : isOutgoing
           ? apiUrl(
               `/api/material-pending-tt-outward?locationCode=${encodeURIComponent(locationCode || "")}`,
             )
@@ -824,7 +839,7 @@ function MaterialForm({
           );
         }
         if (active) {
-          if (details.type === "vehicle_outward") {
+          if (isOutgoing) {
             const rows = data.rows || [];
             setPendingTTListForOutward(rows);
             setInwardNo((selectedId) =>
@@ -853,6 +868,7 @@ function MaterialForm({
   }, [
     details.type,
     isIncoming,
+    isOutgoing,
     isReturnable,
     listRefreshKey,
     locationCode,
@@ -1072,14 +1088,14 @@ function MaterialForm({
         setRegisterRows([]);
         setRegisterView("details");
         setSelectedRegisterRowIds([]);
-        alert("Select valid From and To dates.");
+        alert(t("Select valid From and To dates."));
         return;
       }
       if (parsedFromDate.valueOf() > parsedToDate.valueOf()) {
         setRegisterRows([]);
         setRegisterView("details");
         setSelectedRegisterRowIds([]);
-        alert("From date must be on or before To date.");
+        alert(t("From date must be on or before To date."));
         return;
       }
     }
@@ -1199,11 +1215,11 @@ function MaterialForm({
     const parsedFromDate = dayjs(fromDate, "DD-MM-YYYY", true);
     const parsedToDate = dayjs(toDate, "DD-MM-YYYY", true);
     if (!parsedFromDate.isValid() || !parsedToDate.isValid()) {
-      alert("Select valid From and To dates.");
+      alert(t("Select valid From and To dates."));
       return;
     }
     if (parsedFromDate.valueOf() > parsedToDate.valueOf()) {
-      alert("From date must be on or before To date.");
+      alert(t("From date must be on or before To date."));
       return;
     }
 
@@ -1264,45 +1280,45 @@ function MaterialForm({
 
   const handleGenerate = async (e) => {
     e.preventDefault();
-    if (fromLocation == "") return alert("Please enter From Location");
-    if (toLocation == "") return alert("Please enter To Location");
-    if (date == "") return alert("Please select Date");
-    if (time == "") return alert("Please select Time");
-    if (issuerName == "") return alert("Please select Issuer Name");
-    if (contractorName == "") return alert("Please enter Contractor Name");
-    if (contractorMobile == "") return alert("Please enter Contractor Mobile");
+    if (fromLocation == "") return alert(t("Please enter From Location"));
+    if (toLocation == "") return alert(t("Please enter To Location"));
+    if (date == "") return alert(t("Please select Date"));
+    if (time == "") return alert(t("Please select Time"));
+    if (issuerName == "") return alert(t("Please select Issuer Name"));
+    if (contractorName == "") return alert(t("Please enter Contractor Name"));
+    if (contractorMobile == "") return alert(t("Please enter Contractor Mobile"));
     if (!/^\d{10}$/.test(contractorMobile)) {
-      alert("Contractor mobile must contain exactly 10 digits.");
+      alert(t("Contractor mobile must contain exactly 10 digits."));
       return;
     }
     if (
       !(contractorAadhaar == "" || contractorAadhaar == undefined) &&
       !/^\d{12}$/.test(contractorAadhaar)
     )
-      return alert("Contractor Aadhaar must contain exactly 12 digits.");
-    if (contractorPerson == "") return alert("Please enter Contractor Person");
-    if (securityName == "") return alert("Please enter Security Name");
-    if (material == "") return alert("Please enter Material");
-    if (content == "") return alert("Please enter Content");
-    if (purpose == "") return alert("Please enter Purpose");
-    if (isByVehicle) {
-      if (vehicleNo == "") return alert("Please enter Vehicle No");
-      if (driverName == "") return alert("Please enter Driver Name");
-      if (driverMobile == "") return alert("Please enter Driver Mobile");
+      return alert(t("Contractor Aadhaar must contain exactly 12 digits."));
+    if (contractorPerson == "") return alert(t("Please enter Contractor Person"));
+    if (securityName == "") return alert(t("Please enter Security Name"));
+    if (material == "") return alert(t("Please enter Material"));
+    if (content == "") return alert(t("Please enter Content"));
+    if (purpose == "") return alert(t("Please enter Purpose"));
+    if (isByVehicle || isInwardOutward) {
+      if (vehicleNo == "") return alert(t("Please enter Vehicle No"));
+      if (driverName == "") return alert(t("Please enter Driver Name"));
+      if (driverMobile == "") return alert(t("Please enter Driver Mobile"));
       if (driverMobile.length != 10)
-        return alert("Driver mobile must contain exactly 10 digits.");
+        return alert(t("Driver mobile must contain exactly 10 digits."));
       if (
         !(driverAadhaar == "" || driverAadhaar == undefined) &&
         !/^\d{12}$/.test(driverAadhaar)
       )
-        return alert("Driver Aadhaar must contain exactly 12 digits.");
-      if (driverLicense == "") return alert("Please enter Driver License");
+        return alert(t("Driver Aadhaar must contain exactly 12 digits."));
+      if (driverLicense == "") return alert(t("Please enter Driver License"));
     }
-    if (quantity == "") return alert("Please enter Quantity");
+    if (quantity == "") return alert(t("Please enter Quantity"));
     if (details.type === "vehicle_outward" && inwardNo === "")
-      return alert("Please select a pending vehicle inward for outward.");
+      return alert(t("Please select a pending vehicle inward for outward."));
     if (isIncoming && isReturnable && outwardNo === "")
-      return alert("Please select the returnable Outward No");
+      return alert(t("Please select the returnable Outward No"));
 
     const materialEntryFormId = insertedMaterialEntryId;
     if (
@@ -1340,7 +1356,7 @@ function MaterialForm({
         quantity,
         challanNo,
         outwardNo: isIncoming && isReturnable ? outwardNo : "",
-        sourceInwardNo: details.type === "vehicle_outward" ? inwardNo : "",
+        sourceInwardNo: isOutgoing ? inwardNo : "",
         isReturnable: isIncoming && isReturnable,
         personOrVehicle: isVehicleEntry ? "Vehicle" : "Person",
         materialType: details.type,
@@ -1374,6 +1390,7 @@ function MaterialForm({
           }`,
         );
         handleClear();
+        setListRefreshKey((key) => key + 1);
       } else {
         alert("Error submitting: " + (result.message || "Please try again."));
       }
@@ -1633,31 +1650,42 @@ function MaterialForm({
             onChange={(e) => setRemarks(e.target.value)}
           />
           {!(details.type === "vehicle_inward" || details.type === "vehicle_outward") ? (
-            <fieldset className="mm-person-choice">
-              <legend>By Person Or Vehicle</legend>
-              <label>
-                <input
-                  type="radio"
-                  name="mm-entry-mode"
-                  value="By Person"
-                  disabled={insertedMaterialEntryId && issuerName.trim().toLowerCase()!=userName.trim().toLowerCase()}
-                  checked={isByVehicle === false}
-                  onChange={() => setIsByVehicle(false)}
-                />{" "}
-                By Person
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name="mm-entry-mode"
-                  value="By Vehicle"
-                  disabled={insertedMaterialEntryId && issuerName.trim().toLowerCase()!=userName.trim().toLowerCase()}
-                  checked={isByVehicle === true}
-                  onChange={() => setIsByVehicle(true)}
-                />{" "}
-                By Vehicle
-              </label>
-            </fieldset>
+            <div
+              className="mm-person-choice mm-field"
+              role="group"
+              aria-labelledby="mm-person-choice-label"
+            >
+              <span className="mm-field-label" id="mm-person-choice-label">
+                {t("By Person Or Vehicle")}
+              </span>
+              <div>
+                <label>
+                  <input
+                    type="radio"
+                    name="mm-entry-mode"
+                    value="By Person"
+                    disabled={insertedMaterialEntryId && issuerName.trim().toLowerCase()!=userName.trim().toLowerCase()}
+                    checked={isByVehicle === false}
+                    onChange={() => {
+                      setIsByVehicle(false);
+                      setInwardNo("");
+                    }}
+                  />{" "}
+                  {t("By Person")}
+                </label>
+                <label>
+                  <input
+                    type="radio"
+                    name="mm-entry-mode"
+                    value="By Vehicle"
+                    disabled={insertedMaterialEntryId && issuerName.trim().toLowerCase()!=userName.trim().toLowerCase()}
+                    checked={isByVehicle === true}
+                    onChange={() => setIsByVehicle(true)}
+                  />{" "}
+                  {t("By Vehicle")}
+                </label>
+              </div>
+            </div>
           ) : null}
           {isByVehicle ||
           details.type === "vehicle_inward" ||
@@ -1803,23 +1831,12 @@ function MaterialForm({
 
         <div className="mm-actions sec-3">
           <label
-            className={`mm-field`}
-            style={{ flexDirection: "row", alignItems: "center", width: 250 }}
+            className="mm-field mm-register-date"
           >
             <span
               className="mm-field-label"
-              style={{
-                width: 100,
-                height: "36.5px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                backgroundColor: "#1976d2",
-                color: "#fff",
-                borderRadius: "0px",
-              }}
             >
-              {"FROM"}
+              {t("FROM")}
             </span>
             <LocalizationProvider dateAdapter={AdapterDayjs}>
               <DemoItem>
@@ -1858,23 +1875,12 @@ function MaterialForm({
             </LocalizationProvider>
           </label>
           <label
-            className={`mm-field`}
-            style={{ flexDirection: "row", alignItems: "center", width: 250 }}
+            className="mm-field mm-register-date"
           >
             <span
               className="mm-field-label"
-              style={{
-                width: 100,
-                height: "36.5px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                backgroundColor: "#1976d2",
-                color: "#fff",
-                borderRadius: "0px",
-              }}
             >
-              {"TO"}
+              {t("TO")}
             </span>
             <LocalizationProvider dateAdapter={AdapterDayjs}>
               <DemoItem>
@@ -2007,7 +2013,9 @@ function MaterialForm({
 }
 
 export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
-  const { officerList, contractorList, fullOfficerList } = useSelector(
+  const t = useBilingual();
+  const localLanguageCode = useSelector((state) => state.myApp.localLanguageCode);
+  const { officerList, contractorList, fullOfficerList, userName, userType } = useSelector(
     (state) => state.myApp,
   );
   const [fromLocation, setFromLocation] = useState("");
@@ -2037,12 +2045,21 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
   const [outwardNo, setOutwardNo] = useState("");
   const [pendingTTListForOutward, setPendingTTListForOutward] = useState([]);
   const [inwardNo, setInwardNo] = useState("");
+  const [isByVehicle, setIsByVehicle] = useState(false);
+  const [insertedMaterialEntryId, setInsertedMaterialEntryId] = useState(null);
   const [listRefreshKey, setListRefreshKey] = useState(0);
   const [importRows, setImportRows] = useState([]);
   const navBarComponent = useSelector((state) => state.myApp.navBarComponent);
   const details = pageDetails[navBarComponent];
   const isIncoming =
     details.type === "ioc_incoming" || details.type === "contractor_incoming";
+  const isOutgoing = [
+    "vehicle_outward",
+    "ioc_returnable",
+    "ioc_non_return",
+    "contractor_returnable",
+    "contractor_non_return",
+  ].includes(details.type);
   const location_officerList = officerList.filter(
     (item) =>
       ["ADMIN", "SUPER_ADMIN"].includes(item.ROLE) && item.STATUS == "ACTIVE",
@@ -2079,7 +2096,7 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
     : [...new Set(location_securityList.map((item) => item["OFFICER_NAME"]))];
 
   return (
-    <div className="mm-page d-flex flex-column align-items-start justify-content-start w-100">
+    <div className={`mm-page d-flex flex-column align-items-start justify-content-start w-100${localLanguageCode && localLanguageCode !== "en" ? " mm-bilingual" : ""}`}>
       <NavbarMaterialManagement
         onOpenEntryForm={() => setShowEntryForm(true)}
         showEntryForm={showEntryForm}
@@ -2090,15 +2107,22 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
         fullOfficerList={fullOfficerList}
         contractorList={contractorList.length > 0 ? contractorList : []}
       />
-      {details.type === "vehicle_outward" || isIncoming ? (
+      {isOutgoing || isIncoming ? (
         <div className="mm-toolbar">
           <div className="mm-side-actions">
-            {details.type === "vehicle_outward" ? (
+            {isOutgoing ? (
               <>
                 <div className="mm-refresh-control">
                   <FormField
                     label="Select From Pending TT for Outward"
                     type="select"
+                    disabled={
+                      details.type !== "vehicle_outward" &&
+                      Boolean(insertedMaterialEntryId) &&
+                      userType !== "SUPER_ADMIN" &&
+                      issuerName.trim().toLowerCase() !==
+                        String(userName || "").trim().toLowerCase()
+                    }
                     options={pendingTTListForOutward.map((option) => ({
                       value: String(option.inwardNo),
                       label: `#${option.inwardGatePassNo} - ${option.dateEntry || ""} -${option.Vehicle_No || ""} - ${option.contractorName || ""} - ${option.purpose || ""}`,
@@ -2114,27 +2138,31 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
                       if (!selectedInward) return;
 
                       const values = selectedInward.formValues || {};
-                      setFromLocation(values.toLocation || "");
-                      setToLocation(values.fromLocation || "");
-                      setContractorName(toTitleCase(values.contractorName));
-                      setContractorMobile(
-                        String(values.contractorMobile || ""),
-                      );
-                      setContractorAadhaar(
-                        String(values.contractorAadhaar || ""),
-                      );
-                      setContractorPerson(values.contractorPerson || "");
-                      setMaterial(values.material || "");
-                      setContent(values.content || "");
-                      setPurpose(values.purpose || "");
-                      setVehicleNo(values.vehicleNo || "");
+                        setFromLocation(values.toLocation || "");
+                        setToLocation(values.fromLocation || "");
+                        setContractorName(toTitleCase(values.contractorName));
+                        setContractorMobile(
+                          String(values.contractorMobile || ""),
+                        );
+                        setContractorAadhaar(
+                          String(values.contractorAadhaar || ""),
+                        );
+                        setContractorPerson(values.contractorPerson || "");
+                        if(details.type === "vehicle_outward") {
+                        setMaterial(values.material || "");
+                        setContent(values.content || "");
+                        setPurpose(values.purpose || "");
+                        setRemarks(values.remarks || "");
+                        setQuantity(String(values.quantity || ""));
+                        }
+                        setIsByVehicle(true);
+                        setVehicleNo(values.vehicleNo || "");
                       setDriverName(values.driverName || "");
                       setHelperName(values.helperName || "");
                       setDriverMobile(String(values.driverMobile || ""));
                       setDriverAadhaar(String(values.driverAadhaar || ""));
                       setDriverLicense(values.driverLicense || "");
-                      setRemarks(values.remarks || "");
-                      setQuantity(String(values.quantity || ""));
+                      
                     }}
                   />
                   <IconButton
@@ -2159,7 +2187,7 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
                     checked={!isReturnable}
                     onChange={(e) => setIsReturnable(false)}
                   />{" "}
-                  This is a New Incoming Material
+                  {t("This is a New Incoming Material")}
                 </label>
                 <label className="mm-check">
                   <input
@@ -2167,7 +2195,7 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
                     checked={isReturnable}
                     onChange={(e) => setIsReturnable(true)}
                   />{" "}
-                  This was a Returnable Outgoing Material
+                  {t("This was a Returnable Outgoing Material")}
                 </label>
                 {isReturnable && (
                   <div className="mm-refresh-control">
@@ -2261,6 +2289,11 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
         setToDate={setToDate}
         isReturnable={isReturnable}
         isIncoming={isIncoming}
+        isOutgoing={isOutgoing}
+        isByVehicle={isByVehicle}
+        setIsByVehicle={setIsByVehicle}
+        insertedMaterialEntryId={insertedMaterialEntryId}
+        setInsertedMaterialEntryId={setInsertedMaterialEntryId}
         fromLocation={fromLocation}
         setFromLocation={setFromLocation}
         toLocation={toLocation}

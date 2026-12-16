@@ -16,6 +16,7 @@ import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { TimePicker } from "@mui/x-date-pickers/TimePicker";
 import dayjs from "dayjs";
 import { apiUrl } from "../api";
+import useBilingual from "../i18n/useBilingual";
 
 class DraggableModalDialog extends React.Component {
   render() {
@@ -39,8 +40,10 @@ function toTitleCase(value) {
 }
 
 export default function formControlPage({ show, setShow }) {
-  const { officerList, contractorList, locationCode, locationList } =
+  const t = useBilingual();
+  const { officerList, contractorList, locationCode, locationList, localLanguageCode } =
     useSelector((state) => state.myApp);
+  const isBilingual = Boolean(localLanguageCode && localLanguageCode !== "en");
 
   const [saveLoader, setSaveLoader] = useState(false);
   const [permitType, setPermitType] = useState("");
@@ -184,13 +187,13 @@ export default function formControlPage({ show, setShow }) {
       backdrop="static"
       centered
       scrollable
-      dialogClassName="material-entry-modal permit-entry-modal"
+      dialogClassName={`material-entry-modal permit-entry-modal${isBilingual ? " material-entry-bilingual" : ""}`}
     >
       <Modal.Header style={{ cursor: "move" }} closeButton>
         <div>
-          <Modal.Title>Work Permit Request</Modal.Title>
+          <Modal.Title>{t("Work Permit Request")}</Modal.Title>
           <div className="material-entry-subtitle">
-            Enter permit details and clearance information.
+            {t("Enter permit details and clearance information.")}
           </div>
         </div>
       </Modal.Header>
@@ -206,15 +209,15 @@ export default function formControlPage({ show, setShow }) {
             <div className="material-entry-section-heading">
               <span className="material-entry-section-number">01</span>
               <div>
-                <h3>Permit details</h3>
-                <p>Choose the permit type and describe the planned work.</p>
+                <h3>{t("Permit details")}</h3>
+                <p>{t("Choose the permit type and describe the planned work.")}</p>
               </div>
             </div>
             <Row className="g-3">
               <Col xs={12} md={6} lg={4}>
                 <Form.Group controlId="permit-type">
                   <Form.Label>
-                    Permit type <span className="text-danger">*</span>
+                    {t("Permit type")} <span className="text-danger">*</span>
                   </Form.Label>
                   <Autocomplete
                     className="w-100"
@@ -225,13 +228,17 @@ export default function formControlPage({ show, setShow }) {
                       "Electrical Work",
                     ]}
                     value={permitType || null}
+                    getOptionLabel={(option) => t(option)}
+                    ListboxProps={{
+                      sx: { "& .MuiAutocomplete-option": { overflowWrap: "anywhere" } },
+                    }}
                     isOptionEqualToValue={(option, value) => option === value}
                     onChange={(_, newValue) => setPermitType(newValue || "")}
                     renderInput={(params) => (
                       <TextField
                         {...params}
                         error={permitType === ""}
-                        placeholder="Select permit type"
+                        placeholder={t("Select permit type")}
                         InputProps={{
                           ...params.InputProps,
                           style: { height: 40, fontSize: "0.9rem" },
@@ -244,13 +251,13 @@ export default function formControlPage({ show, setShow }) {
               <Col xs={12} md={6} lg={4}>
                 <Form.Group controlId="permit-number">
                   <Form.Label>
-                    Permit number <span className="text-danger">*</span>
+                    {t("Permit number")} <span className="text-danger">*</span>
                   </Form.Label>
                   <TextField
                     className="w-100"
                     value={permitNo}
                     error={permitNo === ""}
-                    placeholder="Enter permit number"
+                    placeholder={t("Enter permit number")}
                     onChange={(event) =>
                       setPermitNo(event.target.value.toUpperCase())
                     }
@@ -262,7 +269,7 @@ export default function formControlPage({ show, setShow }) {
               <Col xs={12} md={6} lg={4}>
                 <Form.Group controlId="permit-officer">
                   <Form.Label>
-                    Officer name <span className="text-danger">*</span>
+                    {t("Officer name")} <span className="text-danger">*</span>
                   </Form.Label>
                   <Autocomplete
                     className="w-100"
@@ -276,7 +283,7 @@ export default function formControlPage({ show, setShow }) {
                       <TextField
                         {...params}
                         error={receiverName === ""}
-                        placeholder="Select approving officer"
+                        placeholder={t("Select approving officer")}
                         InputProps={{
                           ...params.InputProps,
                           style: { height: 40, fontSize: "0.9rem" },
@@ -289,13 +296,13 @@ export default function formControlPage({ show, setShow }) {
               <Col xs={12} md={6}>
                 <Form.Group controlId="permit-work-description">
                   <Form.Label>
-                    Work description <span className="text-danger">*</span>
+                    {t("Work description")} <span className="text-danger">*</span>
                   </Form.Label>
                   <TextField
                     className="w-100"
                     value={workDesc}
                     error={workDesc === ""}
-                    placeholder="Describe the work"
+                    placeholder={t("Describe the work")}
                     onChange={(event) => setWorkDesc(event.target.value)}
                     inputProps={{ autoComplete: "off" }}
                     InputProps={{ style: { height: 40, fontSize: "0.9rem" } }}
@@ -305,13 +312,13 @@ export default function formControlPage({ show, setShow }) {
               <Col xs={12} md={6}>
                 <Form.Group controlId="permit-work-area">
                   <Form.Label>
-                    Work area <span className="text-danger">*</span>
+                    {t("Work area")} <span className="text-danger">*</span>
                   </Form.Label>
                   <TextField
                     className="w-100"
                     value={workLocation}
                     error={workLocation === ""}
-                    placeholder="Enter work area"
+                    placeholder={t("Enter work area")}
                     onChange={(event) => setWorkLocation(event.target.value)}
                     inputProps={{ autoComplete: "off" }}
                     InputProps={{ style: { height: 40, fontSize: "0.9rem" } }}
@@ -325,15 +332,15 @@ export default function formControlPage({ show, setShow }) {
             <div className="material-entry-section-heading">
               <span className="material-entry-section-number">02</span>
               <div>
-                <h3>Clearance and contractor</h3>
-                <p>Set the authorized time window and contractor details.</p>
+                <h3>{t("Clearance and contractor")}</h3>
+                <p>{t("Set the authorized time window and contractor details.")}</p>
               </div>
             </div>
             <Row className="g-3">
               <Col xs={12} md={6} lg={4}>
                 <Form.Group controlId="permit-clearance-from">
                   <Form.Label>
-                    Clearance from <span className="text-danger">*</span>
+                    {t("Clearance from")} <span className="text-danger">*</span>
                   </Form.Label>
                   <LocalizationProvider dateAdapter={AdapterDayjs}>
                     <DemoItem>
@@ -370,7 +377,7 @@ export default function formControlPage({ show, setShow }) {
               <Col xs={12} md={6} lg={4}>
                 <Form.Group controlId="permit-clearance-till">
                   <Form.Label>
-                    Clearance till <span className="text-danger">*</span>
+                    {t("Clearance till")} <span className="text-danger">*</span>
                   </Form.Label>
                   <LocalizationProvider dateAdapter={AdapterDayjs}>
                     <DemoItem>
@@ -407,7 +414,7 @@ export default function formControlPage({ show, setShow }) {
               <Col xs={12} md={6} lg={4}>
                 <Form.Group controlId="permit-contractor">
                   <Form.Label>
-                    Contractor name <span className="text-danger">*</span>
+                    {t("Contractor name")} <span className="text-danger">*</span>
                   </Form.Label>
                   <Autocomplete
                     className="w-100"
@@ -429,7 +436,7 @@ export default function formControlPage({ show, setShow }) {
                       <TextField
                         {...params}
                         error={contractorName === ""}
-                        placeholder="Select contractor"
+                        placeholder={t("Select contractor")}
                         InputProps={{
                           ...params.InputProps,
                           style: { height: 40, fontSize: "0.9rem" },
@@ -448,12 +455,12 @@ export default function formControlPage({ show, setShow }) {
             color="success"
             variant="contained"
             disabled={saveLoader}
-            style={{ minWidth: 180, height: 42, fontSize: "0.9rem" }}
+            style={{ minWidth: 180, minHeight: 42, height: isBilingual ? "auto" : 42, fontSize: "0.9rem" }}
           >
             {saveLoader ? (
               <CircularProgress color="inherit" size={20} />
             ) : (
-              "SUBMIT PERMIT"
+              t("SUBMIT PERMIT")
             )}
           </Button>
           <Button
@@ -462,10 +469,10 @@ export default function formControlPage({ show, setShow }) {
             color="inherit"
             disabled={saveLoader}
             onClick={handleCloseModal}
-            style={{ minWidth: 140, height: 42, fontSize: "0.9rem" }}
+            style={{ minWidth: 140, minHeight: 42, height: isBilingual ? "auto" : 42, fontSize: "0.9rem" }}
           >
             <Close style={{ marginRight: "5px" }} />
-            CLOSE
+            {t("Close")}
           </Button>
         </Modal.Footer>
       </Form>

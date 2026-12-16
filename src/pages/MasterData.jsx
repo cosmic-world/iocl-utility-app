@@ -12,6 +12,7 @@ import {
 } from "@mui/material";
 import { Download } from "@mui/icons-material";
 import NavbarTemporaryPass from "../components/NavbarTemporaryPass";
+import useBilingual from "../i18n/useBilingual";
 
 function toTitleCase(value) {
   return String(value || "")
@@ -31,7 +32,8 @@ function toProperCase(value) {
 }
 
 export default function MasterData() {
-  const { locationCode, selectedTerminal } = useSelector(
+  const t = useBilingual();
+  const { locationCode, selectedTerminal, localLanguageCode } = useSelector(
     (state) => state.myApp,
   );
   const [saveLoader, setSaveLoader] = useState(false);
@@ -253,9 +255,9 @@ export default function MasterData() {
         className="d-flex flex-column justify-content-center align-items-center w-100 p-2 mt-2"
         style={{ border: "1px dashed #ccc" }}
       >
-        <div className="d-flex flex-wrap justify-content-center gap-2 align-items-center w-100 p-2">
+        <div className={`d-flex flex-wrap justify-content-center gap-2 align-items-center w-100 p-2${localLanguageCode && localLanguageCode !== "en" ? " tt-bilingual-fields" : ""}`}>
           <div style={{ width: "100%", maxWidth: 350 }}>
-            <Typography>Location Name</Typography>
+            <Typography>{t("Location Name")}</Typography>
             <TextField
               fullWidth
               variant="outlined"
@@ -275,7 +277,7 @@ export default function MasterData() {
           </div>
 
           <div style={{ width: "100%", maxWidth: 350 }}>
-            <Typography>Crew Type</Typography>
+            <Typography>{t("Crew Type")}</Typography>
             <Autocomplete
               className="w-100"
               options={["DRIVER", "HELPER"]}
@@ -319,7 +321,7 @@ export default function MasterData() {
           </div>
 
           <div style={{ width: "100%", maxWidth: 350 }}>
-            <Typography>Vendor</Typography>
+            <Typography>{t("Vendor")}</Typography>
             <TextField
               fullWidth
               variant="outlined"
@@ -339,7 +341,7 @@ export default function MasterData() {
           </div>
 
           <div style={{ width: "100%", maxWidth: 350 }}>
-            <Typography>Crew Name</Typography>
+            <Typography>{t("Crew Name")}</Typography>
             <TextField
               fullWidth
               variant="outlined"
@@ -359,7 +361,7 @@ export default function MasterData() {
           </div>
 
           <div style={{ width: "100%", maxWidth: 350 }}>
-            <Typography>TT No</Typography>
+            <Typography>{t("TT No")}</Typography>
             <TextField
               fullWidth
               variant="outlined"
@@ -380,7 +382,7 @@ export default function MasterData() {
           </div>
 
           <div style={{ width: "100%", maxWidth: 350 }}>
-            <Typography>Mobile No (10-digit)</Typography>
+            <Typography>{t("Mobile No (10-digit)")}</Typography>
             <TextField
               fullWidth
               variant="outlined"
@@ -403,7 +405,7 @@ export default function MasterData() {
           </div>
 
           <div style={{ width: "100%", maxWidth: 350 }}>
-            <Typography>ID Proof No</Typography>
+            <Typography>{t("ID Proof No")}</Typography>
             <TextField
               fullWidth
               variant="outlined"
@@ -426,7 +428,7 @@ export default function MasterData() {
           </div>
 
           <div style={{ width: "100%", maxWidth: 350 }}>
-            <Typography>Driving Licence No</Typography>
+            <Typography>{t("Driving Licence No")}</Typography>
             <TextField
               fullWidth
               variant="outlined"

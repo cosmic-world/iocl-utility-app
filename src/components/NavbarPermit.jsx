@@ -5,9 +5,11 @@ import RoleRestrictedTooltip from "./RoleRestrictedTooltip";
 import { Sync } from "@mui/icons-material";
 import { NavBarComponent, SetSelectedApplication } from "../action/userSlice";
 import FormControlPage from "../pages/formControlPage";
+import useBilingual from "../i18n/useBilingual";
 
 export default function NavbarPermit() {
   const dispatch = useDispatch();
+  const t = useBilingual();
   const { navBarComponent, userType } = useSelector((state) => state.myApp);
   const [show, setShow] = useState(false);
   return (
@@ -33,7 +35,7 @@ export default function NavbarPermit() {
                 setShow(true);
               }}
             >
-              Permit Request Form
+              {"Permit Request Form"}
             </Button>
           </RoleRestrictedTooltip>
           <Button
@@ -53,7 +55,7 @@ export default function NavbarPermit() {
               dispatch(NavBarComponent("permitDisplay"));
             }}
           >
-            Permit Table View
+            {"Permit Table View"}
           </Button>
           <Button
             variant={
@@ -78,7 +80,7 @@ export default function NavbarPermit() {
             }}
             disabled={window.innerWidth < 768}
           >
-            Permit Layout View (Desktop Only)
+            {"Permit Layout View (Desktop Only)"}
           </Button>
           <RoleRestrictedTooltip
             show={userType == "User" || userType == "Contractor"}
@@ -106,7 +108,7 @@ export default function NavbarPermit() {
               }}
               disabled={userType == "User" || userType == "Contractor"}
             >
-              Modify Records (Admin Only)
+              {"Modify Records (Admin Only)"}
             </Button>
           </RoleRestrictedTooltip>
         </div>

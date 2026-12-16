@@ -3,9 +3,11 @@ import { useDispatch, useSelector } from "react-redux";
 import { Button } from "@mui/material";
 import RoleRestrictedTooltip from "../components/RoleRestrictedTooltip";
 import { NavBarComponent, SetSelectedApplication } from "../action/userSlice";
+import useBilingual from "../i18n/useBilingual";
 
 export default function NavbarTemporaryPass() {
   const dispatch = useDispatch();
+  const t = useBilingual();
   const { navBarComponent, userType } = useSelector((state) => state.myApp);
   return (
     <div className="navbar">
@@ -27,7 +29,7 @@ export default function NavbarTemporaryPass() {
             dispatch(NavBarComponent("tempPassDashboard"));
           }}
         >
-          Temporary Pass Request
+          {"Temporary Pass Request"}
         </Button>
         <Button
           variant={
@@ -48,7 +50,7 @@ export default function NavbarTemporaryPass() {
             dispatch(NavBarComponent("tempPassHistory"));
           }}
         >
-          Temporary Pass History
+          {"Temporary Pass History"}
         </Button>
         <RoleRestrictedTooltip
           show={userType == "User" || userType == "Contractor"}
@@ -76,7 +78,7 @@ export default function NavbarTemporaryPass() {
             }}
             disabled={userType == "User" || userType == "Contractor"}
           >
-            TT Crew Master Data
+            {"TT Crew Master Data"}
           </Button>
         </RoleRestrictedTooltip>
       </div>

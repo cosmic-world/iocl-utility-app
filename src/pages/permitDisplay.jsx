@@ -3,9 +3,11 @@ import { useSelector } from "react-redux";
 import Table from "react-bootstrap/Table";
 import "../css/page_layout.css";
 import NavbarPermit from "../components/NavbarPermit";
+import useBilingual from "../i18n/useBilingual";
 
 export default function PermitDisplay() {
-  const { PermitList, officerList } = useSelector((state) => state.myApp);
+  const t = useBilingual();
+  const { PermitList, officerList, localLanguageCode } = useSelector((state) => state.myApp);
   const [startIndex, setstartIndex] = useState(0);
   const tableRef = useRef(null);
   const tableHeadRef = useRef(null);
@@ -22,8 +24,16 @@ export default function PermitDisplay() {
     };
     measureTable();
     window.addEventListener("resize", measureTable);
-    return () => window.removeEventListener("resize", measureTable);
-  }, []);
+    const observer = typeof ResizeObserver !== "undefined"
+      ? new ResizeObserver(measureTable)
+      : null;
+    if (observer && tableRef.current) observer.observe(tableRef.current);
+    if (observer && tableHeadRef.current) observer.observe(tableHeadRef.current);
+    return () => {
+      window.removeEventListener("resize", measureTable);
+      if (observer) observer.disconnect();
+    };
+  }, [localLanguageCode]);
 
   const tableBodyHeight = Math.max(
     0,
@@ -87,17 +97,17 @@ export default function PermitDisplay() {
           style={{ margin: 0 }}
         >
           <thead ref={tableHeadRef} className="table-head">
-            <tr>
-              <th style={{ width: 100 }}>SL NO</th>
-              <th style={{ width: 150 }}>DATE</th>
-              <th style={{ width: 150 }}>PERMIT TYPE</th>
-              <th style={{ width: 150 }}>PERMIT NO</th>
-              <th style={{ width: 200 }}>CONTRACTOR NAME</th>
-              <th>WORK DESCRIPTION</th>
-              <th>WORK LOCATION</th>
-              <th style={{ width: 200 }}>OFFICER NAME</th>
-              <th style={{ width: 140 }}>CLEARANCE FROM</th>
-              <th style={{ width: 140 }}>CLEARANCE TILL</th>
+            <tr style={{ textTransform: "uppercase" }}>
+              <th style={{ width: 100 }}>{t("SL No")}</th>
+              <th style={{ width: 150 }}>{t("Date")}</th>
+              <th style={{ width: 150 }}>{t("Permit Type")}</th>
+              <th style={{ width: 150 }}>{t("Permit No")}</th>
+              <th style={{ width: 200 }}>{t("Contractor Name")}</th>
+              <th>{t("Work Description")}</th>
+              <th>{t("Work Location")}</th>
+              <th style={{ width: 200 }}>{t("Officer Name")}</th>
+              <th style={{ width: 140 }}>{t("Clearance From")}</th>
+              <th style={{ width: 140 }}>{t("Clearance Till")}</th>
             </tr>
           </thead>
           <tbody

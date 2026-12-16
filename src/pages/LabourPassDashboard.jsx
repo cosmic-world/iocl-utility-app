@@ -25,6 +25,7 @@ import dayjs from "dayjs";
 import { TimePicker } from "@mui/x-date-pickers/TimePicker";
 import NavbarWorkerEntry from "../components/NavbarWorkerEntry";
 import { Close, Search } from "@mui/icons-material";
+import useBilingual from "../i18n/useBilingual";
 
 function toTitleCase(value) {
   return String(value || "")
@@ -38,6 +39,7 @@ function toTitleCase(value) {
 }
 
 export default function LabourPassDashboard() {
+  const t = useBilingual();
   const {
     labour_masterList,
     officerList,
@@ -46,6 +48,7 @@ export default function LabourPassDashboard() {
     selectedTerminal,
     userType,
     userName,
+    localLanguageCode,
   } = useSelector((state) => state.myApp);
   const locationName = selectedTerminal[selectedTerminal.length - 1];
   const [records, setRecords] = useState([]);
@@ -431,12 +434,11 @@ export default function LabourPassDashboard() {
       style={{ borderTop: "1px solid black" }}
     >
       <Typography
-        // variant="h4"
+        variant="h5"
         className="px-2 px-lg-0 text-center"
-        sx={{ fontSize: { xs: "24px", lg: "32px" } }}
         style={{ borderBottom: "1px dashed black", width: "90%" }}
       >
-        Multiple Worker Pass Request
+        {t("Multiple Worker Pass Request")}
       </Typography>
 
       <div className="d-flex flex-wrap justify-content-center align-items-end w-100 p-2 p-lg-0 gap-4 m-3 mb-2">
@@ -446,7 +448,7 @@ export default function LabourPassDashboard() {
             width: "100%",
           }}
         >
-          <Typography>Location Name</Typography>
+          <Typography>{t("Location Name")}</Typography>
           <TextField
             fullWidth
             variant="outlined"
@@ -481,7 +483,7 @@ export default function LabourPassDashboard() {
             width: "100%",
           }}
         >
-          <Typography>Contractor</Typography>
+          <Typography>{t("Contractor")}</Typography>
           <Autocomplete
             name="Search Contractor"
             className="w-100"
@@ -590,7 +592,7 @@ export default function LabourPassDashboard() {
             width: "100%",
           }}
         >
-          <Typography>Purpose of Request</Typography>
+          <Typography>{t("Purpose of Request")}</Typography>
           <TextField
             fullWidth
             variant="outlined"
@@ -628,7 +630,7 @@ export default function LabourPassDashboard() {
             width: "100%",
           }}
         >
-          <Typography>Time In</Typography>
+          <Typography>{t("Time In")}</Typography>
           <div style={{ backgroundColor: "white" }}>
             <LocalizationProvider dateAdapter={AdapterDayjs}>
               <DemoItem>
@@ -673,7 +675,7 @@ export default function LabourPassDashboard() {
             width: "100%",
           }}
         >
-          <Typography>Approving Officer</Typography>
+          <Typography>{t("Approving Officer")}</Typography>
           <Autocomplete
             className="w-100"
             options={FinalOfficerList.map((value) => toTitleCase(value.trim()))}
@@ -814,9 +816,9 @@ export default function LabourPassDashboard() {
               </th>
             </tr>
             <tr>
-              <th style={{ width: 250 }}>CONTRACTOR</th>
-              <th style={{ width: 120 }}>
-                SELECT
+              <th style={{ width: 250, textTransform: "uppercase" }}>{t("Contractor")}</th>
+              <th style={{ width: 120, textTransform: "uppercase" }}>
+                {t("Select")}
                 <Checkbox
                   size="small"
                   checked={
@@ -860,12 +862,12 @@ export default function LabourPassDashboard() {
                   }}
                 />
               </th>
-              <th style={{ width: 250 }}>WORKER NAME</th>
-              <th style={{ width: 200 }}>MOBILE NO</th>
-              <th style={{ width: 200 }}>AADHAAR NO</th>
-              <th style={{ flex: 1 }}>ADDRESS</th>
-              <th style={{ width: 250 }}>APPROVING OFFICER</th>
-              <th style={{ width: 200 }}>APPROVAL STATUS</th>
+              <th style={{ width: 250, textTransform: "uppercase" }}>{t("Worker Name")}</th>
+              <th style={{ width: 200, textTransform: "uppercase" }}>{t("Mobile No")}</th>
+              <th style={{ width: 200, textTransform: "uppercase" }}>{t("Aadhaar No")}</th>
+              <th style={{ flex: 1, textTransform: "uppercase" }}>{t("Address")}</th>
+              <th style={{ width: 250, textTransform: "uppercase" }}>{t("Approving Officer")}</th>
+              <th style={{ width: 200, textTransform: "uppercase" }}>{t("Approval Status")}</th>
             </tr>
           </thead>
           <tbody>
@@ -1000,10 +1002,10 @@ export default function LabourPassDashboard() {
     <div className="d-flex flex-column justify-content-center align-items-center w-100">
       <Typography
         className="px-2 px-lg-0 text-center"
-        sx={{ fontSize: { xs: "24px", lg: "32px" } }}
+        variant="h5"
         style={{ borderBottom: "1px dashed black", width: "90%" }}
       >
-        Single Worker Pass Request
+        {t("Single Worker Pass Request")}
       </Typography>
       <Typography
         variant="h7"
@@ -1013,7 +1015,7 @@ export default function LabourPassDashboard() {
         If the Worker is new and expected to come regularly, please add in the
         Contractor Master Data for ease of apply.
       </Typography>
-      <div className="d-flex flex-wrap justify-content-center align-items-center w-100 p-2">
+      <div className={`d-flex flex-wrap justify-content-center ${localLanguageCode && localLanguageCode !== "en" ? "align-items-end" : "align-items-center"} w-100 p-2`}>
         {saveLoader ? (
           <CircularProgress
             color="success"
@@ -1034,7 +1036,7 @@ export default function LabourPassDashboard() {
             margin: 1,
           }}
         >
-          <Typography>Location Name</Typography>
+          <Typography>{t("Location Name")}</Typography>
           <TextField
             fullWidth
             variant="outlined"
@@ -1069,7 +1071,7 @@ export default function LabourPassDashboard() {
             margin: 1,
           }}
         >
-          <Typography>Contractor Name</Typography>
+          <Typography>{t("Contractor Name")}</Typography>
           <Autocomplete
             className="w-100"
             options={
@@ -1146,7 +1148,7 @@ export default function LabourPassDashboard() {
             margin: 1,
           }}
         >
-          <Typography>Worker Name</Typography>
+          <Typography>{t("Worker Name")}</Typography>
           <Autocomplete
             name="labourName"
             className="w-100"
@@ -1220,7 +1222,7 @@ export default function LabourPassDashboard() {
             margin: 1,
           }}
         >
-          <Typography>Mobile No (10-digit)</Typography>
+          <Typography>{t("Mobile No (10-digit)")}</Typography>
           <Autocomplete
             name="Mobile No"
             className="w-100"
@@ -1304,7 +1306,7 @@ export default function LabourPassDashboard() {
             margin: 1,
           }}
         >
-          <Typography>Aadhaar No / ID Proof No</Typography>
+          <Typography>{t("Aadhaar No / ID Proof No")}</Typography>
           <Autocomplete
             name="Aadhaar No"
             className="w-100"
@@ -1381,7 +1383,7 @@ export default function LabourPassDashboard() {
             margin: 1,
           }}
         >
-          <Typography>Address</Typography>
+          <Typography>{t("Address")}</Typography>
           <Autocomplete
             name="address"
             className="w-100"
@@ -1456,7 +1458,7 @@ export default function LabourPassDashboard() {
             margin: 1,
           }}
         >
-          <Typography>Purpose</Typography>
+          <Typography>{t("Purpose")}</Typography>
           <TextField
             fullWidth
             variant="outlined"
@@ -1493,7 +1495,7 @@ export default function LabourPassDashboard() {
             margin: 1,
           }}
         >
-          <Typography>Time In</Typography>
+          <Typography>{t("Time In")}</Typography>
           <div style={{ backgroundColor: "white" }}>
             <LocalizationProvider dateAdapter={AdapterDayjs}>
               <DemoItem>
@@ -1539,7 +1541,7 @@ export default function LabourPassDashboard() {
             margin: 1,
           }}
         >
-          <Typography>Approving Officer</Typography>
+          <Typography>{t("Approving Officer")}</Typography>
           <Autocomplete
             className="w-100"
             options={FinalOfficerList.map((value) => toTitleCase(value.trim()))}
@@ -1633,7 +1635,7 @@ export default function LabourPassDashboard() {
               justifyContent: "center",
               alignItems: "center",
             }}
-            label="Single Worker Pass Request"
+            label={t("Single Worker Pass Request")}
           />
           <FormControlLabel
             value="Multi"
@@ -1644,7 +1646,7 @@ export default function LabourPassDashboard() {
               justifyContent: "center",
               alignItems: "center",
             }}
-            label="Multiple Worker Pass Request"
+            label={t("Multiple Worker Pass Request")}
           />
         </RadioGroup>
       </FormControl>

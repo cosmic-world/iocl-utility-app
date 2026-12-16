@@ -11,6 +11,7 @@ import LandingPage from "./pages/landingPage";
 import { useDispatch, useSelector } from "react-redux";
 import LabourApproval from "./pages/LabourApproval";
 import MaterialApproval from "./pages/MaterialApproval";
+import RootAdminPage from "./pages/RootAdmin";
 import {
   NavBarComponent,
   SetPermitList,
@@ -39,6 +40,8 @@ function App() {
   } = useSelector((state) => state.myApp);
 
   const locationName = selectedTerminal[selectedTerminal.length - 1];
+  const isRootAdminRoute =
+    window.location.pathname.replace(/\/+$/, "") === "/admin";
 
   const permit_type_array =
     PermitList.length > 0 ? PermitList.map((val) => val["Permit Type"]) : [];
@@ -252,7 +255,7 @@ function App() {
         );
       }
     };
-    if (selectedTerminal !== "" && locationCode) {
+    if (!isRootAdminRoute && selectedTerminal !== "" && locationCode) {
       fetchSheetData(); // optional: run immediately
       intervalId = setInterval(fetchSheetData, 5000);
     }
@@ -261,7 +264,7 @@ function App() {
         clearInterval(intervalId);
       }
     };
-  }, [selectedTerminal, locationCode]);
+  }, [selectedTerminal, locationCode, isRootAdminRoute]);
 
   useEffect(() => {
     if (navBarComponent == "") {
@@ -270,11 +273,12 @@ function App() {
   }, []);
 
   useEffect(() => {
+    if (isRootAdminRoute) return;
     handleSyncOfficer();
     handleSyncAllOfficer();
     handleSync();
     handleSyncContractor();
-  }, [selectedTerminal, locationCode]);
+  }, [selectedTerminal, locationCode, isRootAdminRoute]);
 
   useEffect(() => {
     if (
@@ -305,9 +309,10 @@ function App() {
   const [showEntryForm, setShowEntryForm] = useState(false);
   return (
     <div className="App d-flex flex-column vh-100 vw-100">
-      <Header />
+      {!isRootAdminRoute && <Header />}
       <BrowserRouter>
         <Routes>
+          <Route path="/admin" element={<RootAdminPage />} />
           <Route path="/approve-labour/:token" element={<LabourApproval />} />
           <Route
             path="/approve-material/:token?"

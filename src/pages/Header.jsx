@@ -5,6 +5,7 @@ import {
   ResetAppState,
   SetSelectedApplication,
 } from "../action/userSlice";
+import useBilingual from "../i18n/useBilingual";
 import MenuIcon from "@mui/icons-material/Menu";
 import Download from "@mui/icons-material/Download";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
@@ -41,6 +42,7 @@ function signOut(dispatch, showExpiryAlert = false) {
 
 export default function Header({}) {
   const dispatch = useDispatch();
+  const t = useBilingual();
   const {
     navBarComponent,
     selectedApplication,
@@ -166,7 +168,7 @@ export default function Header({}) {
                   setAnchorE1(null);
                 }}
               >
-                Admin Control
+                Location Master Data
               </MenuItem>
             </RoleRestrictedTooltip>
             <Divider className="bg-dark m-0" />
@@ -434,13 +436,13 @@ export default function Header({}) {
           color: "#6c757d",
           fontWeight: 400,
           fontStyle: "italic",
-          fontSize: "1.2rem",
+          // fontSize: "1.2rem",
           borderLeft: userType != "" ? "1px solid #1976d2" : null,
           width: 250,
         }}
       >
         {/* <label>{`Developed by Manas Roy`}</label> */}
-        <label>{`Make it Digital`}</label>
+        <label>{`Smart Gate 2.0`}</label>
       </div>
     </div>
   );

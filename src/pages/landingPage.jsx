@@ -1,4 +1,6 @@
-import { useSelector } from "react-redux";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { NavBarComponent, SetSelectedApplication } from "../action/userSlice";
 import TempPassDashboard from "./tempPassRecords";
 import TempPassHistoryTable from "./TempPassHistoryTable";
 import Home2 from "./Home2";
@@ -19,6 +21,29 @@ import SignIn from "./SignIn";
 import MaterialGatePass from "./MaterialGatePass";
 import TT_In_Out from "./TT_In_Out";
 
+const APPLICATION_ROUTE_CODES = {
+  tempPassDashboard: "TT_CREW_TEMP_PASS",
+  tempPassHistory: "TT_CREW_TEMP_PASS",
+  masterData: "TT_CREW_TEMP_PASS",
+  formControl: "PERMIT_DASHBOARD",
+  permitDisplay: "PERMIT_DASHBOARD",
+  layoutDisplay: "PERMIT_DASHBOARD",
+  modifyRecords: "PERMIT_DASHBOARD",
+  labourPassDashboard: "WORKER_ENTRY",
+  labourPassApproval: "WORKER_ENTRY",
+  labourPassHistory: "WORKER_ENTRY",
+  contractor_masterData: "WORKER_ENTRY",
+  contractor_cred: "WORKER_ENTRY",
+  iocl_incoming: "MATERIAL_MANAGEMENT",
+  iocl_returnable: "MATERIAL_MANAGEMENT",
+  iocl_non_return: "MATERIAL_MANAGEMENT",
+  contractor_incoming: "MATERIAL_MANAGEMENT",
+  contractor_return: "MATERIAL_MANAGEMENT",
+  contractor_non_return: "MATERIAL_MANAGEMENT",
+  inward: "MATERIAL_MANAGEMENT",
+  outward: "MATERIAL_MANAGEMENT",
+};
+
 export default function LandingPage({
   state,
   handleSyncContractor,
@@ -28,7 +53,54 @@ export default function LandingPage({
   showEntryForm,
   setShowEntryForm,
 }) {
-  const navBarComponent = useSelector((state) => state.myApp.navBarComponent);
+  const dispatch = useDispatch();
+  const {
+    navBarComponent,
+    authorized,
+    applicationEntitlements,
+  } = useSelector((state) => state.myApp);
+
+  useEffect(() => {
+    const applicationCode = APPLICATION_ROUTE_CODES[navBarComponent];
+    if (!authorized || !applicationCode) return undefined;
+
+    const entitlement = applicationEntitlements?.applications?.find(
+      (application) => application.code === applicationCode,
+    );
+    if (!entitlement || entitlement.accessType === "legacy") {
+      return undefined;
+    }
+
+    const accessValidTill = entitlement.accessValidTill ?? entitlement.validTill;
+    const validTill = accessValidTill
+      ? new Date(accessValidTill).getTime()
+      : Number.NaN;
+    const redirectToDashboard = () => {
+      dispatch(NavBarComponent("home2"));
+      dispatch(SetSelectedApplication("Application Dashboard"));
+      window.alert(
+        "This application's trial or subscription has expired. Contact the administrator.",
+      );
+    };
+
+    if (
+      !entitlement.enabled ||
+      !Number.isFinite(validTill) ||
+      validTill <= Date.now()
+    ) {
+      redirectToDashboard();
+      return undefined;
+    }
+
+    const intervalId = window.setInterval(() => {
+      if (Date.now() >= validTill) {
+        window.clearInterval(intervalId);
+        redirectToDashboard();
+      }
+    }, 30000);
+    return () => window.clearInterval(intervalId);
+  }, [applicationEntitlements, authorized, dispatch, navBarComponent]);
+
   return (
     <div
       className="w-100"

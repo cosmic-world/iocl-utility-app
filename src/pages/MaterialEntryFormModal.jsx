@@ -5,6 +5,7 @@ import ModalDialog from "react-bootstrap/ModalDialog";
 import Draggable from "react-draggable";
 import { TextField, Autocomplete } from "@mui/material";
 import { useSelector } from "react-redux";
+import useBilingual from "../i18n/useBilingual";
 
 class DraggableModalDialog extends React.Component {
   render() {
@@ -17,13 +18,14 @@ class DraggableModalDialog extends React.Component {
 }
 
 function FormSection({ number, title, description, children }) {
+  const t = useBilingual();
   return (
     <section className="material-entry-section">
       <div className="material-entry-section-heading">
         <span className="material-entry-section-number">{number}</span>
         <div>
-          <h3>{title}</h3>
-          <p>{description}</p>
+          <h3>{t(title)}</h3>
+          <p>{t(description)}</p>
         </div>
       </div>
       <Row className="g-3">{children}</Row>
@@ -41,11 +43,12 @@ function EntryField({
   type = "text",
   ...props
 }) {
+  const t = useBilingual();
   return (
     <Col xs={12} md={6} lg={4}>
       <Form.Group controlId={`material-entry-${name}`}>
         <Form.Label>
-          {label}
+          {t(label)}
           {required ? <span className="text-danger"> *</span> : null}
         </Form.Label>
         <Form.Control
@@ -83,7 +86,8 @@ export default function MaterialEntryFormModal({
   contractorList,
   setShowEntryForm,
 }) {
-  const { navBarComponent, locationList, locationCode } = useSelector(
+  const t = useBilingual();
+  const { navBarComponent, locationList, locationCode, localLanguageCode } = useSelector(
     (state) => state.myApp,
   );
   const [form, setForm] = useState({});
@@ -146,6 +150,12 @@ export default function MaterialEntryFormModal({
     const finalValue = numericFieldLimits[name]
       ? nextValue.replace(/\D/g, "").slice(0, numericFieldLimits[name])
       : nextValue;
+    if(name=='requestType' && (finalValue === 'vehicle_inward' || finalValue === 'vehicle_outward')) {
+      setForm((current) => ({ ...current, ["personOrVehicle"]: "Vehicle" }));
+    }
+    else if(name=='requestType' && (finalValue !== 'vehicle_inward' && finalValue !== 'vehicle_outward')) {
+      setForm((current) => ({ ...current, ["personOrVehicle"]: "" }));
+    }
     setForm((current) => ({ ...current, [name]: finalValue }));
   };
   const selectedOfficerList = fullOfficerList.filter(
@@ -194,7 +204,7 @@ export default function MaterialEntryFormModal({
       ([, value]) => !String(value || "").trim(),
     );
     if (missingField) {
-      alert(`${missingField[0]} is required.`);
+      alert(`${t(missingField[0])} ${t("is required.")}`);
       return;
     }
     const [year, month, day] = form.date.split("-").map(Number);
@@ -205,11 +215,11 @@ export default function MaterialEntryFormModal({
       entryDate.getMonth() !== month - 1 ||
       entryDate.getDate() !== day
     ) {
-      alert("Enter a valid entry date.");
+      alert(t("Enter a valid entry date."));
       return;
     }
     if (!/^([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(form.time)) {
-      alert("Enter a valid entry time.");
+      alert(t("Enter a valid entry time."));
       return;
     }
     const fieldLimits = [
@@ -241,49 +251,49 @@ export default function MaterialEntryFormModal({
       return;
     }
     if (!/^\d{10}$/.test(form.contractorMobile)) {
-      alert("Contractor mobile must contain exactly 10 digits.");
+      alert(t("Contractor mobile must contain exactly 10 digits."));
       return;
     }
     if (
       !(form.contractorAadhaar == "" || form.contractorAadhaar == undefined) &&
       !/^\d{12}$/.test(form.contractorAadhaar)
     ) {
-      alert("Contractor Aadhaar must contain exactly 12 digits.");
+      alert(t("Contractor Aadhaar must contain exactly 12 digits."));
       return;
     }
     if (
       form.personOrVehicle == "Vehicle" &&
       (form.vehicleNo == "" || form.vehicleNo == undefined)
     ) {
-      alert("Vehicle number is missing.");
+      alert(t("Vehicle number is missing."));
       return;
     }
     if (
       form.personOrVehicle == "Vehicle" &&
       (form.driverName == "" || form.driverName == undefined)
     ) {
-      alert("Driver name is missing.");
+      alert(t("Driver name is missing."));
       return;
     }
     if (
       form.personOrVehicle == "Vehicle" &&
       !/^\d{10}$/.test(form.driverMobile)
     ) {
-      alert("Driver mobile must contain exactly 10 digits.");
+      alert(t("Driver mobile must contain exactly 10 digits."));
       return;
     }
     if (
       !(form.driverAadhaar == "" || form.driverAadhaar == undefined) &&
       !/^\d{12}$/.test(form.driverAadhaar)
     ) {
-      alert("Driver Aadhaar must contain exactly 12 digits.");
+      alert(t("Driver Aadhaar must contain exactly 12 digits."));
       return;
     }
     if (
       form.personOrVehicle == "Vehicle" &&
       (form.driverLicense == "" || form.driverLicense == undefined)
     ) {
-      alert("Driver license is missing.");
+      alert(t("Driver license is missing."));
       return;
     }
     setSubmitting(true);
@@ -318,13 +328,13 @@ export default function MaterialEntryFormModal({
       centered
       scrollable
       backdrop="static"
-      dialogClassName="material-entry-modal"
+      dialogClassName={`material-entry-modal${localLanguageCode && localLanguageCode !== "en" ? " material-entry-bilingual" : ""}`}
     >
       <Modal.Header style={{ cursor: "move" }} closeButton>
         <div>
-          <Modal.Title>Material In / Out Request</Modal.Title>
+          <Modal.Title>{t("Material In / Out Request")}</Modal.Title>
           <div className="material-entry-subtitle">
-            Complete the request details and submit it to the approving officer.
+            {t("Complete the request details and submit it to the approving officer.")}
           </div>
         </div>
       </Modal.Header>
@@ -338,7 +348,7 @@ export default function MaterialEntryFormModal({
             <Col xs={12} md={6} lg={4}>
               <Form.Group controlId="material-entry-location">
                 <Form.Label>
-                  Select Location <span className="text-danger">*</span>
+                  {t("Select Location")} <span className="text-danger">*</span>
                 </Form.Label>
                 <Autocomplete
                   className="w-100"
@@ -374,7 +384,7 @@ export default function MaterialEntryFormModal({
                     <TextField
                       {...params}
                       required
-                      placeholder="Search or select a location"
+                      placeholder={t("Search or select a location")}
                       InputProps={{
                         ...params.InputProps,
                         style: {
@@ -392,7 +402,7 @@ export default function MaterialEntryFormModal({
             <Col xs={12} md={6} lg={4}>
               <Form.Group controlId="material-entry-Typeofrequest">
                 <Form.Label>
-                  Type of request <span className="text-danger">*</span>
+                  {t("Type of request")} <span className="text-danger">*</span>
                 </Form.Label>
                 <Form.Select
                   name="requestType"
@@ -400,10 +410,10 @@ export default function MaterialEntryFormModal({
                   onChange={handleChange}
                   required
                 >
-                  <option value="">Select type of request</option>
+                  <option value="">{t("Select type of request")}</option>
                   {requestTypeList.map((val, index) => (
                     <option key={index} value={val.value}>
-                      {val.label}
+                      {t(val.label)}
                     </option>
                   ))}
                 </Form.Select>
@@ -453,7 +463,7 @@ export default function MaterialEntryFormModal({
             <Col xs={12} md={6} lg={4}>
               <Form.Group controlId="material-entry-officerName">
                 <Form.Label>
-                  Approving officer <span className="text-danger">*</span>
+                  {t("Approving officer")} <span className="text-danger">*</span>
                 </Form.Label>
                 <Form.Select
                   name="officerName"
@@ -461,7 +471,7 @@ export default function MaterialEntryFormModal({
                   onChange={handleChange}
                   required
                 >
-                  <option value="">Select an officer</option>
+                  <option value="">{t("Select an officer")}</option>
                   {FinalOfficerList.map((officer) => (
                     <option key={officer} value={formatOfficerOption(officer)}>
                       {formatOfficerOption(officer)}
@@ -473,7 +483,7 @@ export default function MaterialEntryFormModal({
             <Col xs={12} md={6} lg={4}>
               <Form.Group controlId="material-entry-contractorName">
                 <Form.Label>
-                  Contractor name <span className="text-danger">*</span>
+                  {t("Contractor name")} <span className="text-danger">*</span>
                 </Form.Label>
                 <Autocomplete
                   className="w-100"
@@ -537,7 +547,7 @@ export default function MaterialEntryFormModal({
             <Col xs={12} md={6} lg={4}>
               <Form.Group controlId="material-entry-contractorMobile">
                 <Form.Label>
-                  Contractor mobile (10-digit){" "}
+                  {t("Contractor mobile (10-digit)")}{" "}
                   <span className="text-danger">*</span>
                 </Form.Label>
                 <Autocomplete
@@ -621,7 +631,7 @@ export default function MaterialEntryFormModal({
             </Col>
             <Col xs={12} md={6} lg={4}>
               <Form.Group controlId="material-entry-contractorAadhaar">
-                <Form.Label>Contractor aadhaar (12-digit)</Form.Label>
+                <Form.Label>{t("Contractor aadhaar (12-digit)")}</Form.Label>
                 <Autocomplete
                   className="w-100"
                   options={
@@ -718,7 +728,7 @@ export default function MaterialEntryFormModal({
             <Col xs={12} md={6} lg={4}>
               <Form.Group controlId="material-entry-materials">
                 <Form.Label>
-                  Materials <span className="text-danger">*</span>
+                  {t("Materials")} <span className="text-danger">*</span>
                 </Form.Label>
                 <Form.Control
                   as="textarea"
@@ -734,7 +744,7 @@ export default function MaterialEntryFormModal({
             <Col xs={12} md={6} lg={4}>
               <Form.Group controlId="material-entry-content">
                 <Form.Label>
-                  Content <span className="text-danger">*</span>
+                  {t("Content")} <span className="text-danger">*</span>
                 </Form.Label>
                 <Form.Control
                   as="textarea"
@@ -750,7 +760,7 @@ export default function MaterialEntryFormModal({
             <Col xs={12} md={6} lg={4}>
               <Form.Group controlId="material-entry-purpose">
                 <Form.Label>
-                  Purpose <span className="text-danger">*</span>
+                  {t("Purpose")} <span className="text-danger">*</span>
                 </Form.Label>
                 <Form.Control
                   as="textarea"
@@ -780,7 +790,7 @@ export default function MaterialEntryFormModal({
             />
             <Col xs={12} md={6} lg={4}>
               <Form.Group controlId="material-entry-remarks">
-                <Form.Label>Remarks</Form.Label>
+                <Form.Label>{t("Remarks")}</Form.Label>
                 <Form.Control
                   as="textarea"
                   rows={1}
@@ -801,17 +811,18 @@ export default function MaterialEntryFormModal({
             <Col xs={12} md={6} lg={4}>
               <Form.Group controlId="material-entry-personOrVehicle">
                 <Form.Label>
-                  Person or vehicle <span className="text-danger">*</span>
+                  {t("Person or vehicle")} <span className="text-danger">*</span>
                 </Form.Label>
                 <Form.Select
                   name="personOrVehicle"
                   value={form.personOrVehicle ?? ""}
                   onChange={handleChange}
                   required
+                  disabled={form.requestType === 'vehicle_inward' || form.requestType === 'vehicle_outward'}
                 >
-                  <option value="">By Person or By Vehicle</option>
-                  <option value="Person">Person</option>
-                  <option value="Vehicle">Vehicle</option>
+                  <option value="">{t("By Person or By Vehicle")}</option>
+                  <option value="Person">{t("Person")}</option>
+                  <option value="Vehicle">{t("Vehicle")}</option>
                 </Form.Select>
               </Form.Group>
             </Col>
@@ -875,7 +886,7 @@ export default function MaterialEntryFormModal({
         </Modal.Body>
         <Modal.Footer>
           <Button variant="outline-secondary" onClick={onHide}>
-            Close
+            {t("Close")}
           </Button>
           <Button
             variant="primary"
@@ -885,10 +896,10 @@ export default function MaterialEntryFormModal({
             {submitting ? (
               <>
                 <Spinner size="sm" animation="border" className="me-2" />
-                Submitting...
+                {t("Submitting...")}
               </>
             ) : (
-              "Submit for approval"
+              t("Submit for approval")
             )}
           </Button>
         </Modal.Footer>

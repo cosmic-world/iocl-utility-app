@@ -15,6 +15,7 @@ import { apiUrl } from "../api";
 import Table from "react-bootstrap/Table";
 import NavbarWorkerEntry from "../components/NavbarWorkerEntry";
 import TableSearchBar from "../components/TableSearchBar";
+import useBilingual from "../i18n/useBilingual";
 
 function toTitleCase(value) {
   return String(value || "")
@@ -28,6 +29,7 @@ function toTitleCase(value) {
 }
 
 export default function LabourApprovalDashboard() {
+  const t = useBilingual();
   const { userType, locationCode, contractorList, navBarComponent } =
     useSelector((state) => state.myApp);
   const dispatch = useDispatch();
@@ -163,7 +165,7 @@ export default function LabourApprovalDashboard() {
           <Box>
             <Typography
               variant="h5"
-              sx={{ fontWeight: 700, color: "#12324a", textAlign: "center" }}
+              sx={{ color: "#12324a", textAlign: "center" }}
             >
               Review today's pending requests and monitor approval status
             </Typography>
@@ -219,7 +221,7 @@ export default function LabourApprovalDashboard() {
                 <TextField
                   {...params}
                   placeholder={"Select Contractor from Dropdown"}
-                  label="Contractor"
+                  label={t("Contractor")}
                   InputLabelProps={{
                     ...params.InputLabelProps,
                     shrink: true,
@@ -290,17 +292,17 @@ export default function LabourApprovalDashboard() {
                   />
                 </th>
               </tr>
-              <tr>
-                <th style={{ width: 100 }}>SL NO</th>
-                <th style={{ width: 250 }}>CONTRACTOR NAME</th>
-                <th style={{ width: 250 }}>WORKER NAME</th>
-                <th style={{ width: 140 }}>MOBILE NO</th>
-                <th style={{ width: 140 }}>AADHAAR NO</th>
-                <th>ADDRESS</th>
-                <th style={{ width: 100 }}>TIME IN</th>
-                <th style={{ width: 200 }}>APPROVING OFFICER</th>
-                <th style={{ width: 100 }}>APPROVAL STATUS</th>
-                <th style={{ width: 300 }}>GATE PASS NO</th>
+              <tr style={{ textTransform: "uppercase" }}>
+                <th style={{ width: 100 }}>{t("SL No")}</th>
+                <th style={{ width: 250 }}>{t("Contractor Name")}</th>
+                <th style={{ width: 250 }}>{t("Worker Name")}</th>
+                <th style={{ width: 140 }}>{t("Mobile No")}</th>
+                <th style={{ width: 140 }}>{t("Aadhaar No")}</th>
+                <th>{t("Address")}</th>
+                <th style={{ width: 100 }}>{t("Time In")}</th>
+                <th style={{ width: 200 }}>{t("Approving Officer")}</th>
+                <th style={{ width: 100 }}>{t("Approval Status")}</th>
+                <th style={{ width: 300 }}>{t("Gate Pass No")}</th>
               </tr>
             </thead>
             <tbody>

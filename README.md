@@ -259,3 +259,108 @@ CREATE TABLE Material_Outward (
     Return_Status NVARCHAR(10) NULL,
     CREATED_AT DATETIME DEFAULT GETDATE()
 );
+
+## Location trials and application subscriptions
+
+Before deploying the matching server and UI changes, run
+[`trial_entitlements_migration.sql`](./trial_entitlements_migration.sql) against
+the application Azure SQL database. New registrations start with
+`TRIAL_ELIGIBLE = 0`; when activated, they receive a 30-day trial starting at
+the activation time. Set `TRIAL_ELIGIBLE = 1` explicitly for a legacy location
+that should bypass trial and payment requirements. Root admins can change this
+flag from the location editor.
+
+The migration adds a per-application `*_PAID_ON`, `*_STARTED_AT`, and
+`*_VALID_TILL` field. With payment links deferred, an administrator records a
+manual payment by updating that application's `*_PAID_ON` value. The database
+trigger immediately sets its `*_STARTED_AT` to that payment timestamp and
+`*_VALID_TILL` to one year later. Clearing `*_PAID_ON` clears both related
+dates. Trial and payment dates are nullable and remain `NULL` until set.
+The login response keeps each application's payment dates separate from its
+effective `accessValidTill`, which can be the shared trial end date. When both
+trial and paid access are active, the later expiry determines access.
+Signing in does not update these fields; login
+only reads them to decide which apps are available. The seeded annual pricing
+is ₹15,000 per application and ₹50,000 for the four-application bundle. Payment
+confirmation and purchase history are not automated yet.
+
+To test, register a test location, activate it by changing `ACTIVE` from `N` to
+`Y`, and sign in; all four app cards should show the trial end date. Set
+`TRIAL_ELIGIBLE = 1` in the root admin page to grant legacy access without a
+trial end date. To test trial expiry, set the test row's `TRIAL_STARTED_AT` to a
+past UTC timestamp; the trigger sets the end date to 30 days later. To test a
+single paid application, update its payment date in SQL, then sign in again:
+
+```sql
+UPDATE dbo.IOCLUtilityCredentials
+SET PERMIT_DASHBOARD_PAID_ON = SYSUTCDATETIME()
+WHERE LOCATION_CODE = N'<TEST_LOCATION_CODE>';
+```
+
+The trigger fills `PERMIT_DASHBOARD_STARTED_AT` and
+`PERMIT_DASHBOARD_VALID_TILL` as part of that `UPDATE`. Run the entitlement
+logic tests with `npm run test:entitlements`.
+
+The current entitlement check is returned at login and enforced in the
+application UI. Existing data APIs do not yet authenticate a session or
+enforce application entitlements on every request, so add server-side API
+authorization before treating this as tamper-proof subscription enforcement.
+
+The root-admin location grid shows each application's subscription or trial
+status. `isAllPaid` is calculated from active paid validity for all four
+applications; trial and legacy access do not count as payments. Statuses are
+calculated when the location list is loaded; refresh it to update them.
+
+## Material outward by an inward vehicle
+
+On IOCL and contractor returnable or non-returnable outward pages, select a
+pending vehicle inward when the material is leaving in that vehicle. The
+vehicle and driver details are populated without replacing the material
+details. The selection is optional for other material outwards; empty vehicle
+outward still requires a selection. The inward is linked when the outward is
+approved, or immediately when an already-approved request is completed.
+
+## Location language
+
+Run [`location_language_migration.sql`](./location_language_migration.sql)
+before deploying the matching server changes, including when upgrading from the
+earlier Hindi-only version. Existing and new locations default to English.
+In `/admin`, choose Bengali, English, Gujarati, Hindi, Kannada, Malayalam,
+Marathi, Tamil or Telugu. The setting is loaded at sign-in. On the application
+dashboard, any user can choose English-only or English plus any supported
+language for the current browser session. This does not change the location's
+default; changes to that default take effect at the next sign-in.
+
+The shared `useBilingual` hook and the dictionary in
+[`bilingual.js`](./src/i18n/bilingual.js) can be used on other pages. Pass
+stable English display text to the hook; keep route names, database values,
+field identifiers and validation logic unchanged. Material Management form
+labels, navigation and common required-field messages have initial translations.
+The other three applications have translated navigation and initial bilingual
+form labels and table headings. Some titles, controls and other text remain in
+English. Permit request types display bilingually while their stored values stay
+in English.
+Untranslated text and existing PDFs remain in English.
+Review terminology with speakers of each language before broader rollout.
+
+## Root administration
+
+Run [`root_admin_migration.sql`](./root_admin_migration.sql) against the Azure
+SQL database before deploying the `/admin` page. Set both
+`ROOT_ADMIN_BOOTSTRAP_KEY` and `ROOT_ADMIN_SESSION_SECRET` in the server
+environment to separate random values of at least 32 characters. 
+
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+
+Open `/admin` to create the first root account with the bootstrap key and a password
+of at least 14 characters. Remove `ROOT_ADMIN_BOOTSTRAP_KEY` from the server
+environment after setup. Root passwords are stored as scrypt hashes; root API
+sessions expire after one hour.
+
+The root page can edit location activation and trial dates, per-app paid/start/
+validity dates, add/edit/delete location-master rows, and edit/delete officers.
+Deleting a master location referenced by a registered utility location is
+blocked; deleting the last active super admin for a location is also blocked.
+Payment-gateway processing remains manual and is not included.
+
+Run the authentication helper tests with `npm run test:root-admin`.

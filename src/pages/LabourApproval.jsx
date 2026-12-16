@@ -112,7 +112,7 @@ export default function LabourApproval() {
             py: 4,
           }}
         >
-          <Typography variant="h4" sx={{ fontWeight: 700 }}>
+          <Typography variant="h5" sx={{ fontWeight: 700 }}>
             Labour Entry Approval
           </Typography>
           <Typography sx={{ mt: 1, opacity: 0.86 }}>

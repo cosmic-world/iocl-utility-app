@@ -25,6 +25,7 @@ import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import dayjs from "dayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import NavbarTemporaryPass from "../components/NavbarTemporaryPass";
+import useBilingual from "../i18n/useBilingual";
 
 const StyledDataGrid = styled(DataGrid)(({ theme }) => ({
   border: 0,
@@ -62,6 +63,7 @@ const StyledDataGrid = styled(DataGrid)(({ theme }) => ({
 }));
 
 function EditToolbar({ requestFrom, requestTill }) {
+  const t = useBilingual();
   return (
     <GridToolbarContainer className="d-flex flex-sm-row w-100 justify-content-center justify-content-sm-between align-items-center p-2">
       <GridToolbarExport
@@ -70,8 +72,8 @@ function EditToolbar({ requestFrom, requestTill }) {
         }}
       />
 
-      <Typography variant="h4" align="center">
-        TEMPORARY PASS HISTORY REPORT
+      <Typography variant="h5" align="center" sx={{ textTransform: "uppercase" }}>
+        {t("Temporary Pass History Report")}
       </Typography>
 
       <Box display="flex" justifyContent="center" gap={1}>
@@ -98,7 +100,8 @@ function EditToolbar({ requestFrom, requestTill }) {
 }
 
 export default function ExportCustomToolbar({}) {
-  const { locationCode, selectedTerminal } = useSelector(
+  const t = useBilingual();
+  const { locationCode, selectedTerminal, localLanguageCode } = useSelector(
     (state) => state.myApp,
   );
   const [seaching, setSearching] = useState(false);
@@ -413,6 +416,34 @@ export default function ExportCustomToolbar({}) {
     },
   ];
 
+  const bilingualHeaders = {
+    date1: "Date",
+    crew_type: "Crew Type",
+    crew_name: "Crew Name",
+    vendor: "Vendor",
+    tt_no: "TT No",
+    mobile_no: "Mobile No",
+    govt_id: "Govt ID",
+    driving_licence_no: "Driving Licence No",
+    request_from: "Request From",
+    request_to: "Request To",
+    pass_requested: "Pass Requested (Days)",
+    approval_history: "Approval History",
+    request_letter_path: "Request Letter",
+    Id_proof_path: "ID Proof",
+    driving_licence_front_path: "Driving Licence Front",
+    driving_licence_back_path: "Driving Licence Back",
+    additional_doc_path: "Additional Doc",
+  };
+  const isBilingual = Boolean(localLanguageCode && localLanguageCode !== "en");
+  const displayedColumns = isBilingual
+    ? columns.map((column) => ({
+        ...column,
+        headerName: t(bilingualHeaders[column.field] || column.headerName),
+        minWidth: Math.max(column.minWidth || 0, 220),
+      }))
+    : columns;
+
   const rows = records.map((record, index) => ({
     id: index,
     date1: new Date(record.created_at)
@@ -566,7 +597,7 @@ export default function ExportCustomToolbar({}) {
           <TextField
             fullWidth
             variant="outlined"
-            label="Location Name"
+            label={t("Location Name")}
             value={locationName}
             style={{ backgroundColor: "white" }}
             size="small"
@@ -629,7 +660,7 @@ export default function ExportCustomToolbar({}) {
             renderInput={(params) => (
               <TextField
                 {...params}
-                label="Vendor"
+                label={t("Vendor")}
                 placeholder={"Select From Vendor Dropdown or Type For New..."}
                 InputLabelProps={{
                   ...params.InputLabelProps,
@@ -837,6 +868,7 @@ export default function ExportCustomToolbar({}) {
       >
         <StyledDataGrid
           getRowHeight={() => "auto"}
+          columnHeaderHeight={isBilingual ? 110 : 56}
           sx={{
             borderRadius: "4px",
             paddingRight: "1rem",
@@ -887,7 +919,7 @@ export default function ExportCustomToolbar({}) {
             },
           }}
           rows={showRecords ? filteredRecords : []}
-          columns={columns}
+          columns={displayedColumns}
           filterModel={filterModel}
           onFilterModelChange={handleFilterModelChange}
           slotProps={{ toolbar: { requestFrom, requestTill } }}

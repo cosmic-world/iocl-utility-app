@@ -12,6 +12,20 @@ const cron = require("node-cron");
 const imaps = require("imap-simple");
 const { simpleParser } = require("mailparser");
 const PDFDocument = require("pdfkit");
+const {
+  APPLICATIONS,
+  getLocationEntitlements,
+} = require("./applicationEntitlements");
+const {
+  ROOT_TOKEN_TTL_MS,
+  createRootToken,
+  hashPassword,
+  secretsMatch,
+  verifyPassword,
+  verifyRootToken,
+} = require("./rootAdminAuth");
+const { parseVehicleInwardSelection } = require("./materialVehicleLink");
+const { LANGUAGES } = require("./src/i18n/languages");
 
 const PERMIT_SYNC_INSTANCE_ID = `${process.env.HOSTNAME || process.env.COMPUTERNAME || "unknown-host"}:${process.pid}:${crypto.randomUUID()}`;
 const UPLOAD_DIR = path.join(__dirname, "uploads");
@@ -138,6 +152,286 @@ app.use((req, res, next) => {
   next();
 });
 app.use("/uploads", express.static(UPLOAD_DIR));
+
+const ROOT_PASSWORD_MIN_LENGTH = 6;
+const ROOT_BOOTSTRAP_KEY_MIN_LENGTH = 32;
+const ROOT_SESSION_SECRET_MIN_LENGTH = 32;
+
+const getRootSessionSecret = () =>
+  String(process.env.ROOT_ADMIN_SESSION_SECRET || "");
+
+const requireRootSessionSecret = (res) => {
+  if (getRootSessionSecret().length >= ROOT_SESSION_SECRET_MIN_LENGTH) {
+    return true;
+  }
+  res.status(503).json({
+    success: false,
+    message:
+      "Root admin sessions are not configured. Set ROOT_ADMIN_SESSION_SECRET to a random value of at least 32 characters.",
+  });
+  return false;
+};
+
+const parseRootDate = (value, fieldName) => {
+  if (value === null || value === "") return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    const error = new Error(`${fieldName} must be a valid date.`);
+    error.status = 400;
+    throw error;
+  }
+  return date;
+};
+
+const requireRootAdmin = async (req, res, next) => {
+  if (!requireRootSessionSecret(res)) return;
+
+  const authorization = String(req.get("authorization") || "");
+  const tokenMatch = authorization.match(/^Bearer\s+(.+)$/i);
+  const claims = tokenMatch
+    ? verifyRootToken(tokenMatch[1], getRootSessionSecret())
+    : null;
+  if (!claims) {
+    return res.status(401).json({
+      success: false,
+      message: "Root admin authentication is required. Please sign in again.",
+    });
+  }
+
+  try {
+    await sql.connect(sqlConfig);
+    const request = new sql.Request();
+    request.input("id", sql.Int, claims.userId);
+    const result = await request.query(`
+      SELECT ID, EMAIL
+      FROM dbo.RootAdminUsers
+      WHERE ID = @id AND IS_ACTIVE = 1
+    `);
+    if (!result.recordset?.length) {
+      return res.status(401).json({
+        success: false,
+        message: "Root admin account is inactive or no longer exists.",
+      });
+    }
+
+    req.rootAdmin = result.recordset[0];
+    return next();
+  } catch (error) {
+    console.error("Root admin authentication failed:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to verify root admin access.",
+    });
+  }
+};
+
+app.get("/api/root-admin/setup-status", async (req, res) => {
+  try {
+    await sql.connect(sqlConfig);
+    const result = await sql.query(`
+      SELECT CASE WHEN EXISTS (
+        SELECT 1 FROM dbo.RootAdminUsers
+      ) THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT) END AS IS_INITIALIZED
+    `);
+    return res.json({
+      success: true,
+      initialized: Boolean(result.recordset[0].IS_INITIALIZED),
+    });
+  } catch (error) {
+    console.error("Root admin setup status error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to load root admin setup status.",
+    });
+  }
+});
+
+app.post("/api/root-admin/bootstrap", async (req, res) => {
+  const bootstrapSecret = String(process.env.ROOT_ADMIN_BOOTSTRAP_KEY || "");
+  if (bootstrapSecret.length < ROOT_BOOTSTRAP_KEY_MIN_LENGTH) {
+    return res.status(503).json({
+      success: false,
+      message: `Set ROOT_ADMIN_BOOTSTRAP_KEY to a random value of at least ${ROOT_BOOTSTRAP_KEY_MIN_LENGTH} characters before setup.`,
+    });
+  }
+  if (!requireRootSessionSecret(res)) return;
+  if (!secretsMatch(req.get("x-root-bootstrap-key"), bootstrapSecret)) {
+    return res.status(401).json({
+      success: false,
+      message: "Invalid root setup key.",
+    });
+  }
+
+  const email = String(req.body.email || "")
+    .trim()
+    .toLowerCase();
+  const password = String(req.body.password || "");
+  if (!isValidEmail(email)) {
+    return res.status(400).json({
+      success: false,
+      message: "Enter a valid root admin email address.",
+    });
+  }
+  if (password.length < ROOT_PASSWORD_MIN_LENGTH) {
+    return res.status(400).json({
+      success: false,
+      message: `Root admin password must be at least ${ROOT_PASSWORD_MIN_LENGTH} characters.`,
+    });
+  }
+  if (password.length > 256) {
+    return res.status(400).json({
+      success: false,
+      message: "Root admin password cannot exceed 256 characters.",
+    });
+  }
+
+  const passwordRecord = hashPassword(password);
+  const transaction = new sql.Transaction();
+  let transactionStarted = false;
+  try {
+    await sql.connect(sqlConfig);
+    await transaction.begin(sql.ISOLATION_LEVEL.SERIALIZABLE);
+    transactionStarted = true;
+
+    const existingRequest = new sql.Request(transaction);
+    const existing = await existingRequest.query(`
+      SELECT COUNT_BIG(*) AS ROOT_COUNT
+      FROM dbo.RootAdminUsers WITH (UPDLOCK, HOLDLOCK)
+    `);
+    if (Number(existing.recordset[0].ROOT_COUNT) > 0) {
+      await transaction.rollback();
+      transactionStarted = false;
+      return res.status(409).json({
+        success: false,
+        message: "Root admin setup has already been completed.",
+      });
+    }
+
+    const insertRequest = new sql.Request(transaction);
+    insertRequest.input("email", sql.NVarChar(254), email);
+    insertRequest.input("passwordSalt", sql.Char(32), passwordRecord.salt);
+    insertRequest.input("passwordHash", sql.Char(128), passwordRecord.hash);
+    const created = await insertRequest.query(`
+      INSERT INTO dbo.RootAdminUsers (EMAIL, PASSWORD_SALT, PASSWORD_HASH)
+      OUTPUT INSERTED.ID, INSERTED.EMAIL
+      VALUES (@email, @passwordSalt, @passwordHash)
+    `);
+    await transaction.commit();
+    transactionStarted = false;
+
+    const token = createRootToken(
+      created.recordset[0].ID,
+      getRootSessionSecret(),
+    );
+    return res.status(201).json({
+      success: true,
+      token,
+      expiresIn: ROOT_TOKEN_TTL_MS,
+      rootAdmin: created.recordset[0],
+    });
+  } catch (error) {
+    if (transactionStarted) await transaction.rollback();
+    console.error("Root admin bootstrap error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to create the initial root admin account.",
+    });
+  }
+});
+
+app.post("/api/root-admin/login", async (req, res) => {
+  if (!requireRootSessionSecret(res)) return;
+
+  const email = String(req.body.email || "")
+    .trim()
+    .toLowerCase();
+  const password = String(req.body.password || "");
+  if (!isValidEmail(email) || !password || password.length > 256) {
+    return res.status(400).json({
+      success: false,
+      message: "Enter a valid email address and password.",
+    });
+  }
+
+  try {
+    await sql.connect(sqlConfig);
+    const request = new sql.Request();
+    request.input("email", sql.NVarChar(254), email);
+    const result = await request.query(`
+      SELECT ID, EMAIL, PASSWORD_SALT, PASSWORD_HASH,
+             FAILED_LOGIN_ATTEMPTS, LOCKED_UNTIL
+      FROM dbo.RootAdminUsers
+      WHERE LOWER(EMAIL) = @email AND IS_ACTIVE = 1
+    `);
+    const rootAdmin = result.recordset?.[0];
+    if (!rootAdmin) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid root admin email or password.",
+      });
+    }
+    if (
+      rootAdmin.LOCKED_UNTIL &&
+      new Date(rootAdmin.LOCKED_UNTIL).getTime() > Date.now()
+    ) {
+      return res.status(423).json({
+        success: false,
+        message: "Root admin sign-in is temporarily locked. Try again later.",
+      });
+    }
+
+    if (!verifyPassword(password, rootAdmin.PASSWORD_SALT, rootAdmin.PASSWORD_HASH)) {
+      const failedAttempts = Number(rootAdmin.FAILED_LOGIN_ATTEMPTS || 0) + 1;
+      const isLocked = failedAttempts >= 5;
+      const failureRequest = new sql.Request();
+      failureRequest.input("id", sql.Int, rootAdmin.ID);
+      failureRequest.input(
+        "failedAttempts",
+        sql.Int,
+        isLocked ? 0 : failedAttempts,
+      );
+      failureRequest.input(
+        "lockedUntil",
+        sql.DateTime2,
+        isLocked ? new Date(Date.now() + 15 * 60 * 1000) : null,
+      );
+      await failureRequest.query(`
+        UPDATE dbo.RootAdminUsers
+        SET FAILED_LOGIN_ATTEMPTS = @failedAttempts,
+            LOCKED_UNTIL = @lockedUntil
+        WHERE ID = @id
+      `);
+      return res.status(isLocked ? 423 : 401).json({
+        success: false,
+        message: isLocked
+          ? "Too many failed sign-in attempts. Try again in 15 minutes."
+          : "Invalid root admin email or password.",
+      });
+    }
+
+    const updateRequest = new sql.Request();
+    updateRequest.input("id", sql.Int, rootAdmin.ID);
+    await updateRequest.query(`
+      UPDATE dbo.RootAdminUsers
+      SET LAST_LOGIN_AT = SYSUTCDATETIME(),
+          FAILED_LOGIN_ATTEMPTS = 0,
+          LOCKED_UNTIL = NULL
+      WHERE ID = @id
+    `);
+    return res.json({
+      success: true,
+      token: createRootToken(rootAdmin.ID, getRootSessionSecret()),
+      expiresIn: ROOT_TOKEN_TTL_MS,
+      rootAdmin: { ID: rootAdmin.ID, EMAIL: rootAdmin.EMAIL },
+    });
+  } catch (error) {
+    console.error("Root admin login error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to verify root admin credentials.",
+    });
+  }
+});
 
 app.post("/api/credentials/request-otp", async (req, res) => {
   try {
@@ -1676,7 +1970,7 @@ app.get("/api/utility-locations", (req, res) => {
     try {
       await sql.connect(sqlConfig);
       const result = await sql.query(
-        "SELECT ID, STATE_OFFICE, LOCATION_NAME, LOCATION_CODE, ADMIN_MAIL_ID FROM IOCLUtilityCredentials Where ACTIVE='Y'",
+        "SELECT ID, STATE_OFFICE, LOCATION_NAME, LOCATION_CODE, ADMIN_MAIL_ID FROM IOCLUtilityCredentials",
       );
       res.json(result.recordset);
     } catch (error) {
@@ -1685,6 +1979,469 @@ app.get("/api/utility-locations", (req, res) => {
     }
   })();
 });
+
+app.get("/api/root-admin/utility-locations", requireRootAdmin, async (req, res) => {
+  try {
+    await sql.connect(sqlConfig);
+    const applicationColumns = APPLICATIONS.flatMap((application) => [
+      application.startedAtColumn,
+      application.paidOnColumn,
+      application.validTillColumn,
+    ]);
+    const result = await sql.query(`
+      SELECT ID, STATE_OFFICE, LOCATION_NAME, LOCATION_CODE, ADMIN_MAIL_ID,
+             ACTIVE, LOCAL_LANGUAGE_CODE, TRIAL_ELIGIBLE, TRIAL_STARTED_AT, TRIAL_ENDS_AT,
+             ${applicationColumns.join(", ")}
+      FROM dbo.IOCLUtilityCredentials
+      ORDER BY STATE_OFFICE, LOCATION_NAME
+    `);
+    const pricing = await sql.query(`
+      SELECT PLAN_CODE, PLAN_NAME, ANNUAL_PRICE, IS_BUNDLE, IS_ACTIVE
+      FROM dbo.IOCLUtilityApplicationPricing
+      ORDER BY IS_BUNDLE, PLAN_CODE
+    `);
+    return res.json({
+      success: true,
+      locations: result.recordset.map((location) => {
+        const entitlements = getLocationEntitlements(location);
+        return {
+          ...location,
+          isAllPaid: entitlements.isAllPaid,
+          applicationStatuses: Object.fromEntries(
+            entitlements.applications.map((application) => [
+              application.code,
+              application.status,
+            ]),
+          ),
+        };
+      }),
+      pricing: pricing.recordset,
+    });
+  } catch (error) {
+    console.error("Root admin location list error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to load location access records.",
+    });
+  }
+});
+
+app.patch(
+  "/api/root-admin/utility-locations/:id/access",
+  requireRootAdmin,
+  async (req, res) => {
+    const locationId = Number(req.params.id);
+    if (!Number.isInteger(locationId) || locationId <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid location ID.",
+      });
+    }
+
+    const requestBody =
+      req.body && typeof req.body === "object" ? req.body : {};
+    const assignments = [];
+    const boundValues = [];
+
+    const addValue = (column, parameter, type, value) => {
+      assignments.push(`${column} = @${parameter}`);
+      boundValues.push({ parameter, type, value });
+    };
+
+    if (Object.prototype.hasOwnProperty.call(requestBody, "active")) {
+      const active = String(requestBody.active || "")
+        .trim()
+        .toUpperCase();
+      if (!["Y", "N"].includes(active)) {
+        return res.status(400).json({
+          success: false,
+          message: "Location access must be Y or N.",
+        });
+      }
+      addValue("ACTIVE", "active", sql.NVarChar(1), active);
+    }
+    if (Object.prototype.hasOwnProperty.call(requestBody, "adminMailId")) {
+      const adminMailId =
+        typeof requestBody.adminMailId === "string"
+          ? requestBody.adminMailId.trim().toLowerCase()
+          : "";
+      if (!isValidEmail(adminMailId)) {
+        return res.status(400).json({
+          success: false,
+          message: "Enter a valid admin email address.",
+        });
+      }
+      addValue("ADMIN_MAIL_ID", "adminMailId", sql.NVarChar, adminMailId);
+    }
+    if (Object.prototype.hasOwnProperty.call(requestBody, "localLanguageCode")) {
+      const language = requestBody.localLanguageCode;
+      if (!LANGUAGES.some((item) => item.code === language)) {
+        return res.status(400).json({
+          success: false,
+          message: "Choose a supported location language.",
+        });
+      }
+      addValue("LOCAL_LANGUAGE_CODE", "localLanguageCode", sql.NVarChar(10), language);
+    }
+    if (Object.prototype.hasOwnProperty.call(requestBody, "trialEligible")) {
+      if (typeof requestBody.trialEligible !== "boolean") {
+        return res.status(400).json({
+          success: false,
+          message: "Legacy access must be true or false.",
+        });
+      }
+      addValue(
+        "TRIAL_ELIGIBLE",
+        "trialEligible",
+        sql.Bit,
+        requestBody.trialEligible,
+      );
+    }
+    if (Object.prototype.hasOwnProperty.call(requestBody, "trialStartedAt")) {
+      try {
+        const trialStartedAt = parseRootDate(
+          requestBody.trialStartedAt,
+          "Trial start date",
+        );
+        if (!trialStartedAt) {
+          return res.status(400).json({
+            success: false,
+            message: "Trial start date cannot be cleared.",
+          });
+        }
+        addValue(
+          "TRIAL_STARTED_AT",
+          "trialStartedAt",
+          sql.DateTime2,
+          trialStartedAt,
+        );
+      } catch (error) {
+        return res.status(error.status || 400).json({
+          success: false,
+          message: error.message,
+        });
+      }
+    }
+
+    const applicationUpdates = requestBody.applications;
+    if (
+      applicationUpdates !== undefined &&
+      (!applicationUpdates ||
+        typeof applicationUpdates !== "object" ||
+        Array.isArray(applicationUpdates))
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Application updates must be an object keyed by application code.",
+      });
+    }
+
+    for (const application of APPLICATIONS) {
+      const update = applicationUpdates?.[application.code];
+      if (!update || typeof update !== "object" || Array.isArray(update)) {
+        continue;
+      }
+
+      const paidOnKey = `${application.code}_paidOn`;
+      if (Object.prototype.hasOwnProperty.call(update, "paidOn")) {
+        try {
+          const paidOn = parseRootDate(
+            update.paidOn,
+            `${application.name} paid date`,
+          );
+          addValue(
+            application.paidOnColumn,
+            paidOnKey,
+            sql.DateTime2,
+            paidOn,
+          );
+        } catch (error) {
+          return res.status(error.status || 400).json({
+            success: false,
+            message: error.message,
+          });
+        }
+      }
+    }
+
+    if (!assignments.length) {
+      return res.status(400).json({
+        success: false,
+        message: "No location access changes were provided.",
+      });
+    }
+
+    const transaction = new sql.Transaction();
+    let transactionStarted = false;
+    try {
+      await sql.connect(sqlConfig);
+      await transaction.begin();
+      transactionStarted = true;
+
+      if (assignments.length) {
+        const request = new sql.Request(transaction);
+        request.input("locationId", sql.Int, locationId);
+        for (const value of boundValues) {
+          request.input(value.parameter, value.type, value.value);
+        }
+        const result = await request.query(`
+          UPDATE dbo.IOCLUtilityCredentials
+          SET ${assignments.join(", ")}
+          WHERE ID = @locationId
+        `);
+        if (result.rowsAffected[0] === 0) {
+          await transaction.rollback();
+          transactionStarted = false;
+          return res.status(404).json({
+            success: false,
+            message: "Location was not found.",
+          });
+        }
+      }
+
+      await transaction.commit();
+      transactionStarted = false;
+      return res.json({ success: true, id: locationId });
+    } catch (error) {
+      if (transactionStarted) await transaction.rollback();
+      console.error("Root admin location update error:", error);
+      return res.status(500).json({
+        success: false,
+        message: "Unable to update location access.",
+      });
+    }
+  },
+);
+
+app.get("/api/root-admin/location-master", requireRootAdmin, async (req, res) => {
+  try {
+    await sql.connect(sqlConfig);
+    const result = await sql.query(`
+      SELECT ID, STATE_OFFICE, LOCATION_NAME, LOCATION_CODE, CREATED_AT
+      FROM dbo.LocationMasterDatabase
+      ORDER BY STATE_OFFICE, LOCATION_NAME
+    `);
+    return res.json({ success: true, locations: result.recordset });
+  } catch (error) {
+    console.error("Root admin location master list error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to load the location master list.",
+    });
+  }
+});
+
+app.post(
+  "/api/root-admin/location-master",
+  requireRootAdmin,
+  async (req, res) => {
+    const stateOffice = String(req.body.stateOffice || "").trim();
+    const locationName = String(req.body.locationName || "").trim();
+    const locationCode = String(req.body.locationCode || "").trim();
+    if (!stateOffice || !locationName) {
+      return res.status(400).json({
+        success: false,
+        message: "State office and location name are required.",
+      });
+    }
+    if (stateOffice.length > 100 || locationName.length > 150 || locationCode.length > 50) {
+      return res.status(400).json({
+        success: false,
+        message: "One or more location fields exceed their maximum length.",
+      });
+    }
+
+    try {
+      await sql.connect(sqlConfig);
+      const request = new sql.Request();
+      request.input("stateOffice", sql.NVarChar(100), stateOffice);
+      request.input("locationName", sql.NVarChar(150), locationName);
+      request.input(
+        "locationCode",
+        sql.NVarChar(50),
+        locationCode || null,
+      );
+      const duplicate = await request.query(`
+        SELECT TOP 1 ID
+        FROM dbo.LocationMasterDatabase
+        WHERE LOWER(LTRIM(RTRIM(LOCATION_NAME))) = LOWER(@locationName)
+          OR (@locationCode IS NOT NULL AND LOCATION_CODE = @locationCode)
+      `);
+      if (duplicate.recordset.length) {
+        return res.status(409).json({
+          success: false,
+          message: "A location with this name or code already exists.",
+        });
+      }
+
+      const insertRequest = new sql.Request();
+      insertRequest.input("stateOffice", sql.NVarChar(100), stateOffice);
+      insertRequest.input("locationName", sql.NVarChar(150), locationName);
+      insertRequest.input(
+        "locationCode",
+        sql.NVarChar(50),
+        locationCode || null,
+      );
+      const result = await insertRequest.query(`
+        INSERT INTO dbo.LocationMasterDatabase
+          (STATE_OFFICE, LOCATION_NAME, LOCATION_CODE)
+        OUTPUT INSERTED.ID, INSERTED.STATE_OFFICE, INSERTED.LOCATION_NAME,
+               INSERTED.LOCATION_CODE, INSERTED.CREATED_AT
+        VALUES (@stateOffice, @locationName, @locationCode)
+      `);
+      return res.status(201).json({
+        success: true,
+        location: result.recordset[0],
+      });
+    } catch (error) {
+      console.error("Root admin location master create error:", error);
+      return res.status(500).json({
+        success: false,
+        message: "Unable to add the master location.",
+      });
+    }
+  },
+);
+
+app.patch(
+  "/api/root-admin/location-master/:id",
+  requireRootAdmin,
+  async (req, res) => {
+    const id = Number(req.params.id);
+    const stateOffice = String(req.body.stateOffice || "").trim();
+    const locationName = String(req.body.locationName || "").trim();
+    const locationCode = String(req.body.locationCode || "").trim();
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ success: false, message: "Invalid location ID." });
+    }
+    if (!stateOffice || !locationName) {
+      return res.status(400).json({
+        success: false,
+        message: "State office and location name are required.",
+      });
+    }
+    if (stateOffice.length > 100 || locationName.length > 150 || locationCode.length > 50) {
+      return res.status(400).json({
+        success: false,
+        message: "One or more location fields exceed their maximum length.",
+      });
+    }
+
+    try {
+      await sql.connect(sqlConfig);
+      const request = new sql.Request();
+      request.input("id", sql.Int, id);
+      request.input("stateOffice", sql.NVarChar(100), stateOffice);
+      request.input("locationName", sql.NVarChar(150), locationName);
+      request.input("locationCode", sql.NVarChar(50), locationCode || null);
+      const duplicate = await request.query(`
+        SELECT TOP 1 ID
+        FROM dbo.LocationMasterDatabase
+        WHERE ID <> @id
+          AND (
+            LOWER(LTRIM(RTRIM(LOCATION_NAME))) = LOWER(@locationName)
+            OR (@locationCode IS NOT NULL AND LOCATION_CODE = @locationCode)
+          )
+      `);
+      if (duplicate.recordset.length) {
+        return res.status(409).json({
+          success: false,
+          message: "A location with this name or code already exists.",
+        });
+      }
+
+      const updateRequest = new sql.Request();
+      updateRequest.input("id", sql.Int, id);
+      updateRequest.input("stateOffice", sql.NVarChar(100), stateOffice);
+      updateRequest.input("locationName", sql.NVarChar(150), locationName);
+      updateRequest.input("locationCode", sql.NVarChar(50), locationCode || null);
+      const result = await updateRequest.query(`
+        UPDATE dbo.LocationMasterDatabase
+        SET STATE_OFFICE = @stateOffice,
+            LOCATION_NAME = @locationName,
+            LOCATION_CODE = @locationCode
+        WHERE ID = @id
+      `);
+      if (!result.rowsAffected[0]) {
+        return res.status(404).json({
+          success: false,
+          message: "Master location was not found.",
+        });
+      }
+      return res.json({ success: true, id });
+    } catch (error) {
+      console.error("Root admin location master update error:", error);
+      return res.status(500).json({
+        success: false,
+        message: "Unable to update the master location.",
+      });
+    }
+  },
+);
+
+app.delete(
+  "/api/root-admin/location-master/:id",
+  requireRootAdmin,
+  async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ success: false, message: "Invalid location ID." });
+    }
+
+    try {
+      await sql.connect(sqlConfig);
+      const request = new sql.Request();
+      request.input("id", sql.Int, id);
+      const location = await request.query(`
+        SELECT LOCATION_NAME, LOCATION_CODE
+        FROM dbo.LocationMasterDatabase
+        WHERE ID = @id
+      `);
+      if (!location.recordset.length) {
+        return res.status(404).json({
+          success: false,
+          message: "Master location was not found.",
+        });
+      }
+      const referenceRequest = new sql.Request();
+      referenceRequest.input(
+        "locationName",
+        sql.NVarChar(150),
+        location.recordset[0].LOCATION_NAME,
+      );
+      referenceRequest.input(
+        "locationCode",
+        sql.NVarChar(50),
+        location.recordset[0].LOCATION_CODE || null,
+      );
+      const registered = await referenceRequest.query(`
+        SELECT TOP 1 ID
+        FROM dbo.IOCLUtilityCredentials
+        WHERE LOCATION_NAME = @locationName
+          OR (@locationCode IS NOT NULL AND LOCATION_CODE = @locationCode)
+      `);
+      if (registered.recordset.length) {
+        return res.status(409).json({
+          success: false,
+          message: "This location is referenced by a registered utility location and cannot be deleted.",
+        });
+      }
+
+      const deleteRequest = new sql.Request();
+      deleteRequest.input("id", sql.Int, id);
+      await deleteRequest.query(`
+        DELETE FROM dbo.LocationMasterDatabase WHERE ID = @id
+      `);
+      return res.json({ success: true, id });
+    } catch (error) {
+      console.error("Root admin location master delete error:", error);
+      return res.status(500).json({
+        success: false,
+        message: "Unable to delete the master location.",
+      });
+    }
+  },
+);
 
 app.post("/api/utility-locations/register", async (req, res) => {
   try {
@@ -1743,8 +2500,8 @@ app.post("/api/utility-locations/register", async (req, res) => {
 
     await request.query(`
       INSERT INTO IOCLUtilityCredentials
-        (STATE_OFFICE, LOCATION_NAME, PASSCODE, LOCATION_CODE, ADMIN_MAIL_ID, ACTIVE)
-      VALUES (@stateOffice, @locationName, @passcode, @locationCode, @adminMailId, 'N')
+        (STATE_OFFICE, LOCATION_NAME, PASSCODE, LOCATION_CODE, ADMIN_MAIL_ID, ACTIVE, TRIAL_ELIGIBLE)
+      VALUES (@stateOffice, @locationName, @passcode, @locationCode, @adminMailId, 'N', 0)
     `);
     return res
       .status(201)
@@ -2137,7 +2894,12 @@ app.post("/api/auth/login", async (req, res) => {
     request.input("passcode", sql.NVarChar, passcode);
 
     const result = await request.query(`
-        SELECT TOP 1 LOCATION_CODE, ACTIVE
+        SELECT TOP 1 LOCATION_CODE, ACTIVE, LOCAL_LANGUAGE_CODE
+          , TRIAL_ELIGIBLE, TRIAL_STARTED_AT, TRIAL_ENDS_AT
+          , TT_CREW_TEMP_PASS_STARTED_AT, TT_CREW_TEMP_PASS_PAID_ON, TT_CREW_TEMP_PASS_VALID_TILL
+          , PERMIT_DASHBOARD_STARTED_AT, PERMIT_DASHBOARD_PAID_ON, PERMIT_DASHBOARD_VALID_TILL
+          , WORKER_ENTRY_STARTED_AT, WORKER_ENTRY_PAID_ON, WORKER_ENTRY_VALID_TILL
+          , MATERIAL_MANAGEMENT_STARTED_AT, MATERIAL_MANAGEMENT_PAID_ON, MATERIAL_MANAGEMENT_VALID_TILL
         FROM IOCLUtilityCredentials
         WHERE LOCATION_NAME = @locationName
           AND PASSCODE = @passcode
@@ -2227,11 +2989,21 @@ app.post("/api/auth/login", async (req, res) => {
       userName = contractorResult.recordset?.[0]?.CONTRACTOR_NAME || "";
     }
 
+    const pricingResult = await new sql.Request().query(`
+      SELECT PLAN_CODE, PLAN_NAME, ANNUAL_PRICE, IS_BUNDLE
+      FROM dbo.IOCLUtilityApplicationPricing
+      WHERE IS_ACTIVE = 1
+      ORDER BY IS_BUNDLE, PLAN_CODE
+    `);
+
     return res.json({
       success: true,
       role: authenticatedRole,
       locationCode: result.recordset[0].LOCATION_CODE,
+      localLanguageCode: result.recordset[0].LOCAL_LANGUAGE_CODE,
       userName,
+      applicationEntitlements: getLocationEntitlements(result.recordset[0]),
+      applicationPricing: pricingResult.recordset,
     });
   } catch (error) {
     console.error("Login query error:", error);
@@ -2497,6 +3269,225 @@ app.get("/api/officer-master-data", (req, res) => {
     }
   })();
 });
+
+app.get("/api/root-admin/officers", requireRootAdmin, async (req, res) => {
+  try {
+    await sql.connect(sqlConfig);
+    const locationCode = String(req.query.locationCode || "").trim();
+    const request = new sql.Request();
+    request.input("locationCode", sql.NVarChar(50), locationCode);
+    const result = await request.query(`
+      SELECT ID, LOCATION_CODE, OFFICER_NAME, MAIL_ID, MOBILE_NO, CREATED_AT,
+             [ROLE], Emp_ID, [STATUS], DESIGNATION
+      FROM dbo.OfficerCredentials
+      WHERE (@locationCode = '' OR LOCATION_CODE = @locationCode)
+      ORDER BY LOCATION_CODE, OFFICER_NAME
+    `);
+    return res.json({ success: true, officers: result.recordset });
+  } catch (error) {
+    console.error("Root admin officer list error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to load officer records.",
+    });
+  }
+});
+
+app.patch(
+  "/api/root-admin/officers/:id",
+  requireRootAdmin,
+  async (req, res) => {
+    const id = Number(req.params.id);
+    const locationCode = String(req.body.locationCode || "").trim();
+    const officerName = String(req.body.officerName || "").trim();
+    const mailId = String(req.body.mailId || "")
+      .trim()
+      .toLowerCase();
+    const mobileNo = String(req.body.mobileNo || "").trim();
+    const role = String(req.body.role || "")
+      .trim()
+      .toUpperCase();
+    const status = String(req.body.status || "")
+      .trim()
+      .toUpperCase();
+    const empId = String(req.body.empId || "").trim();
+    const designation = String(req.body.designation || "").trim();
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ success: false, message: "Invalid officer ID." });
+    }
+    if (!locationCode || !officerName || !mobileNo) {
+      return res.status(400).json({
+        success: false,
+        message: "Location code, officer name, and mobile number are required.",
+      });
+    }
+    if (!mailId || !isValidEmail(mailId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Enter a valid officer email address.",
+      });
+    }
+    if (!["ADMIN", "SUPER_ADMIN", "SECURITY", "USER"].includes(role)) {
+      return res.status(400).json({ success: false, message: "Invalid officer role." });
+    }
+    if (!["ACTIVE", "INACTIVE"].includes(status)) {
+      return res.status(400).json({ success: false, message: "Invalid officer status." });
+    }
+    if (
+      locationCode.length > 50 ||
+      officerName.length > 150 ||
+      mailId.length > 150 ||
+      mobileNo.length > 50 ||
+      empId.length > 50 ||
+      designation.length > 150
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "One or more officer fields exceed their maximum length.",
+      });
+    }
+
+    try {
+      await sql.connect(sqlConfig);
+      if (mailId) {
+        const duplicateRequest = new sql.Request();
+        duplicateRequest.input("id", sql.Int, id);
+        duplicateRequest.input("locationCode", sql.NVarChar(50), locationCode);
+        duplicateRequest.input("mailId", sql.NVarChar(150), mailId);
+        const duplicate = await duplicateRequest.query(`
+          SELECT TOP 1 ID
+          FROM dbo.OfficerCredentials
+          WHERE ID <> @id
+            AND LOCATION_CODE = @locationCode
+            AND LOWER(LTRIM(RTRIM(MAIL_ID))) = @mailId
+        `);
+        if (duplicate.recordset.length) {
+          return res.status(409).json({
+            success: false,
+            message: "This email is already assigned to an officer at this location.",
+          });
+        }
+      }
+
+      const updateRequest = new sql.Request();
+      updateRequest.input("id", sql.Int, id);
+      updateRequest.input("locationCode", sql.NVarChar(50), locationCode);
+      updateRequest.input("officerName", sql.NVarChar(150), officerName);
+      updateRequest.input("mailId", sql.NVarChar(150), mailId);
+      updateRequest.input("mobileNo", sql.NVarChar(50), mobileNo);
+      updateRequest.input("role", sql.NVarChar(20), role);
+      updateRequest.input("status", sql.NVarChar(20), status);
+      updateRequest.input("empId", sql.NVarChar(50), empId || null);
+      updateRequest.input("designation", sql.NVarChar(150), designation || null);
+      const result = await updateRequest.query(`
+        UPDATE dbo.OfficerCredentials
+        SET LOCATION_CODE = @locationCode,
+            OFFICER_NAME = @officerName,
+            MAIL_ID = @mailId,
+            MOBILE_NO = @mobileNo,
+            [ROLE] = @role,
+            [STATUS] = @status,
+            Emp_ID = @empId,
+            DESIGNATION = @designation
+        WHERE ID = @id
+      `);
+      if (!result.rowsAffected[0]) {
+        return res.status(404).json({
+          success: false,
+          message: "Officer was not found.",
+        });
+      }
+      return res.json({ success: true, id });
+    } catch (error) {
+      console.error("Root admin officer update error:", error);
+      const status = error.number === 2601 || error.number === 2627 ? 409 : 500;
+      return res.status(status).json({
+        success: false,
+        message: error.message || "Unable to update the officer.",
+      });
+    }
+  },
+);
+
+app.delete(
+  "/api/root-admin/officers/:id",
+  requireRootAdmin,
+  async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ success: false, message: "Invalid officer ID." });
+    }
+
+    try {
+      await sql.connect(sqlConfig);
+      const request = new sql.Request();
+      request.input("id", sql.Int, id);
+      const officerResult = await request.query(`
+        SELECT LOCATION_CODE, [ROLE], [STATUS]
+        FROM dbo.OfficerCredentials
+        WHERE ID = @id
+      `);
+      const officer = officerResult.recordset[0];
+      if (!officer) {
+        return res.status(404).json({
+          success: false,
+          message: "Officer was not found.",
+        });
+      }
+
+      if (
+        String(officer.ROLE || "").trim().toUpperCase() === "SUPER_ADMIN" &&
+        String(officer.STATUS || "").trim().toUpperCase() === "ACTIVE"
+      ) {
+        const dependencyRequest = new sql.Request();
+        dependencyRequest.input(
+          "id",
+          sql.Int,
+          id,
+        );
+        dependencyRequest.input(
+          "locationCode",
+          sql.NVarChar(50),
+          officer.LOCATION_CODE,
+        );
+        const remainingAdmins = await dependencyRequest.query(`
+          SELECT COUNT(*) AS ADMIN_COUNT
+          FROM dbo.OfficerCredentials
+          WHERE ID <> @id
+            AND LOCATION_CODE = @locationCode
+            AND UPPER(LTRIM(RTRIM([ROLE]))) = 'SUPER_ADMIN'
+            AND UPPER(LTRIM(RTRIM([STATUS]))) = 'ACTIVE'
+        `);
+        if (Number(remainingAdmins.recordset[0].ADMIN_COUNT) === 0) {
+          return res.status(409).json({
+            success: false,
+            message: "Cannot delete the location's last active super admin.",
+          });
+        }
+      }
+
+      const deleteRequest = new sql.Request();
+      deleteRequest.input("id", sql.Int, id);
+      await deleteRequest.query(`
+        DELETE FROM dbo.OfficerCredentials WHERE ID = @id
+      `);
+      return res.json({ success: true, id });
+    } catch (error) {
+      console.error("Root admin officer delete error:", error);
+      if (Number(error.number) === 547) {
+        return res.status(409).json({
+          success: false,
+          message: "Officer is referenced by other records and cannot be deleted.",
+        });
+      }
+      return res.status(500).json({
+        success: false,
+        message: "Unable to delete the officer.",
+      });
+    }
+  },
+);
 
 app.delete("/api/officer-master-data/:id", async (req, res) => {
   try {
@@ -5219,37 +6210,19 @@ app.post("/api/upload-material", async (req, res) => {
       message: "Select a valid source material request.",
     });
   }
-  const selectedInwardNo = String(payload.sourceInwardNo || "").trim();
-  let vehicleInwardId = null;
-  if (
-    config.register === "Material_Outward" &&
-    String(payload.type || "")
-      .trim()
-      .toLowerCase() === "vehicle" &&
-    !selectedInwardNo
-  ) {
+  const vehicleSelection = parseVehicleInwardSelection({
+    isOutward: config.register === "Material_Outward",
+    requiresInward: payload.materialType === "vehicle_outward",
+    personOrVehicle: payload.personOrVehicle,
+    sourceInwardNo: payload.sourceInwardNo,
+  });
+  if (vehicleSelection.error) {
     return res.status(400).json({
       success: false,
-      message: "Select a pending vehicle inward for outward.",
+      message: vehicleSelection.error,
     });
   }
-  if (selectedInwardNo) {
-    const parsedInwardId = Number(selectedInwardNo);
-    if (
-      config.register !== "Material_Outward" ||
-      String(payload.type || "")
-        .trim()
-        .toLowerCase() !== "vehicle" ||
-      !Number.isInteger(parsedInwardId) ||
-      parsedInwardId <= 0
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Select a valid pending vehicle inward for outward.",
-      });
-    }
-    vehicleInwardId = parsedInwardId;
-  }
+  const vehicleInwardId = vehicleSelection.inwardId;
     const sendValidationError = (message) => {
     return res.status(400).json({
       success: false,

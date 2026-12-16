@@ -29,6 +29,7 @@ import {
 } from "@mui/icons-material";
 import { SetMasterList } from "../action/userSlice";
 import CameraModal from "./CameraModal";
+import useBilingual from "../i18n/useBilingual";
 
 function toTitleCase(value) {
   return String(value || "")
@@ -43,7 +44,8 @@ function toTitleCase(value) {
 
 export default function tempPassDashboard() {
   const dispatch = useDispatch();
-  const { masterList, userType, locationCode, selectedTerminal } = useSelector(
+  const t = useBilingual();
+  const { masterList, userType, locationCode, selectedTerminal, localLanguageCode } = useSelector(
     (state) => state.myApp,
   );
   const locationName = selectedTerminal[selectedTerminal.length - 1];
@@ -466,9 +468,7 @@ export default function tempPassDashboard() {
 
   return (
     <div
-      className={
-        "d-flex flex-column justify-content-start align-items-center w-100 h-100"
-      }
+      className={`d-flex flex-column justify-content-start align-items-center w-100 h-100${localLanguageCode && localLanguageCode !== "en" ? " tt-bilingual-page" : ""}`}
     >
       <NavbarTemporaryPass />
       <div
@@ -480,21 +480,20 @@ export default function tempPassDashboard() {
         }}
       >
         <Typography
-          variant="h4"
+          variant="h5"
           className="w-75 d-flex justify-content-center align-items-center"
           style={{ borderBottom: "1px dashed black" }}
         >
-          New Request
+          {t("New Request")}
         </Typography>
         <Typography
           variant="h7"
           className="w-75 d-flex justify-content-center align-items-center"
           style={{ borderBottom: "1px dashed black" }}
         >
-          If Pass Request for the TT crew is already given for this period,
-          please check the Existing Request Table and ask for today's approval
+          {t("If Pass Request for the TT crew is already given for this period, please check the Existing Request Table and ask for today's approval")}
         </Typography>
-        <div className="d-flex flex-wrap justify-content-center align-items-center w-100 p-2">
+        <div className={`d-flex flex-wrap justify-content-center align-items-center w-100 p-2${localLanguageCode && localLanguageCode !== "en" ? " tt-bilingual-fields" : ""}`}>
           {saveLoader ? (
             <CircularProgress
               color="success"
@@ -510,7 +509,7 @@ export default function tempPassDashboard() {
           ) : null}
 
           <div style={{ width: "100%", maxWidth: 350, margin: 5 }}>
-            <Typography>Location Name</Typography>
+            <Typography>{t("Location Name")}</Typography>
             <TextField
               fullWidth
               variant="outlined"
@@ -540,7 +539,7 @@ export default function tempPassDashboard() {
           </div>
 
           <div style={{ width: "100%", maxWidth: 350, margin: 5 }}>
-            <Typography>Crew Type</Typography>
+            <Typography>{t("Crew Type")}</Typography>
             <Autocomplete
               className="w-100"
               options={["DRIVER", "HELPER"]}
@@ -584,7 +583,7 @@ export default function tempPassDashboard() {
           </div>
 
           <div style={{ width: "100%", maxWidth: 350, margin: 5 }}>
-            <Typography>Vendor</Typography>
+            <Typography>{t("Vendor")}</Typography>
             <Autocomplete
               name="Vendor"
               className="w-100"
@@ -667,7 +666,7 @@ export default function tempPassDashboard() {
           </div>
 
           <div style={{ width: "100%", maxWidth: 350, margin: 5 }}>
-            <Typography>Crew Name</Typography>
+            <Typography>{t("Crew Name")}</Typography>
             <Autocomplete
               name="CrewName"
               className="w-100"
@@ -758,7 +757,7 @@ export default function tempPassDashboard() {
           </div>
 
           <div style={{ width: "100%", maxWidth: 350, margin: 5 }}>
-            <Typography>TT No</Typography>
+            <Typography>{t("TT No")}</Typography>
             <Autocomplete
               name="TTNo"
               className="w-100"
@@ -850,7 +849,7 @@ export default function tempPassDashboard() {
           </div>
 
           <div style={{ width: "100%", maxWidth: 350, margin: 5 }}>
-            <Typography>Mobile No (10-digit)</Typography>
+            <Typography>{t("Mobile No (10-digit)")}</Typography>
             <Autocomplete
               name="Mobile No"
               className="w-100"
@@ -931,7 +930,7 @@ export default function tempPassDashboard() {
           </div>
 
           <div style={{ width: "100%", maxWidth: 350, margin: 5 }}>
-            <Typography>ID Proof No</Typography>
+            <Typography>{t("ID Proof No")}</Typography>
             <Autocomplete
               name="Aadhaar No"
               className="w-100"
@@ -1008,7 +1007,7 @@ export default function tempPassDashboard() {
           </div>
 
           <div style={{ width: "100%", maxWidth: 350, margin: 5 }}>
-            <Typography>Driving Licence No</Typography>
+            <Typography>{t("Driving Licence No")}</Typography>
             <Autocomplete
               name="Driving Licence"
               className="w-100"
@@ -1089,7 +1088,7 @@ export default function tempPassDashboard() {
           </div>
 
           <div style={{ width: "100%", maxWidth: 350, margin: 5 }}>
-            <Typography>Request From</Typography>
+            <Typography>{t("Request From")}</Typography>
             <div style={{ backgroundColor: "white" }}>
               <LocalizationProvider dateAdapter={AdapterDayjs}>
                 <DemoItem>
@@ -1129,7 +1128,7 @@ export default function tempPassDashboard() {
           </div>
 
           <div style={{ width: "100%", maxWidth: 350, margin: 5 }}>
-            <Typography>Request To</Typography>
+            <Typography>{t("Request To")}</Typography>
             <div style={{ backgroundColor: "white" }}>
               <LocalizationProvider dateAdapter={AdapterDayjs}>
                 <DemoItem>
@@ -1167,7 +1166,7 @@ export default function tempPassDashboard() {
           </div>
         </div>
 
-        <div className="d-flex flex-wrap justify-content-center align-items-center w-100 p-2">
+        <div className={`d-flex flex-wrap justify-content-center align-items-center w-100 p-2${localLanguageCode && localLanguageCode !== "en" ? " tt-bilingual-documents" : ""}`}>
           {[
             "Request Letter",
             "ID Proof",
@@ -1180,7 +1179,7 @@ export default function tempPassDashboard() {
               style={{ width: "300px" }}
               className="d-flex flex-column align-items-center align-items-sm-start"
             >
-              <Typography>{field}</Typography>
+              <Typography>{t(field)}</Typography>
 
               <ButtonGroup variant="contained">
                 <Button
@@ -1192,7 +1191,7 @@ export default function tempPassDashboard() {
                   }}
                   onClick={() => fileInputRefs.current[index]?.click()}
                 >
-                  Choose File
+                  {"Choose File"}
                 </Button>
                 <Button
                   // color="secondary"
@@ -1211,7 +1210,7 @@ export default function tempPassDashboard() {
               >
                 {documents[index]
                   ? `Selected: ${documents[index].name.slice(0, 20)}`
-                  : "No file chosen"}
+                  : t("No file chosen")}
               </Typography>
 
               <input
@@ -1257,17 +1256,17 @@ export default function tempPassDashboard() {
               handlePostData(e);
             }}
           >
-            {submitting ? "Submitting..." : "SUBMIT"}
+            {submitting ? t("Submitting...") : t("Submit")}
           </Button>
         </div>
       </div>
 
       <Typography
-        variant="h4"
+        variant="h5"
         className="w-75 d-flex justify-content-center align-items-start"
         style={{ borderBottom: "1px dashed black" }}
       >
-        Existing Request
+        {t("Existing Request")}
       </Typography>
 
       <div className="d-flex flex-wrap justify-content-center gap-2 align-items-center w-100 p-2">
@@ -1275,7 +1274,7 @@ export default function tempPassDashboard() {
           <TextField
             fullWidth
             variant="outlined"
-            label="Location Name"
+            label={t("Location Name")}
             value={locationName}
             style={{ backgroundColor: "white" }}
             size="small"
@@ -1334,7 +1333,7 @@ export default function tempPassDashboard() {
             renderInput={(params) => (
               <TextField
                 {...params}
-                label="Vendor"
+                label={t("Vendor")}
                 placeholder={"Select From Vendor Dropdown or Type For New..."}
                 InputLabelProps={{
                   ...params.InputLabelProps,
@@ -1422,7 +1421,7 @@ export default function tempPassDashboard() {
             fetchRecords(e, "search");
           }}
         >
-          {seaching ? "Searching..." : "SEARCH RECORDS"}
+          {seaching ? "Searching..." : t("Search Records")}
         </Button>
 
         <Button
@@ -1435,7 +1434,7 @@ export default function tempPassDashboard() {
             setSearchVendor("");
           }}
         >
-          CLEAR VIEW
+          {t("Clear View")}
         </Button>
       </div>
 
@@ -1508,24 +1507,24 @@ export default function tempPassDashboard() {
                 </div>
               </th>
             </tr>
-            <tr>
-              <th style={{ width: 100 }}>DATE</th>
-              <th style={{ width: 100 }}>CREW TYPE</th>
-              <th style={{ width: 150 }}>CREW NAME</th>
-              <th>VENDOR</th>
-              <th style={{ width: 100 }}>TT NO</th>
-              <th style={{ width: 100 }}>MOBILE NO</th>
-              <th style={{ width: 150 }}>GOVT ID</th>
-              <th style={{ width: 150 }}>DRIVING LICENSE NO</th>
-              <th>REQUEST FROM</th>
-              <th>REQUEST TO</th>
-              <th>PASS REQUESTED (DAYS)</th>
-              <th>APPROVAL HISTORY</th>
-              <th style={{ width: 100 }}>REQUEST LETTER</th>
-              <th style={{ width: 100 }}>ID PROOF</th>
-              <th style={{ width: 100 }}>DRIVING LICENCE FRONT</th>
-              <th style={{ width: 100 }}>DRIVING LICENCE BACK</th>
-              <th style={{ width: 100 }}>ADDITIONAL DOC</th>
+            <tr style={{ textTransform: "uppercase" }}>
+              <th style={{ width: 100 }}>{t("Date")}</th>
+              <th style={{ width: 100 }}>{t("Crew Type")}</th>
+              <th style={{ width: 150 }}>{t("Crew Name")}</th>
+              <th>{t("Vendor")}</th>
+              <th style={{ width: 100 }}>{t("TT No")}</th>
+              <th style={{ width: 100 }}>{t("Mobile No")}</th>
+              <th style={{ width: 150 }}>{t("Govt ID")}</th>
+              <th style={{ width: 150 }}>{t("Driving Licence No")}</th>
+              <th>{t("Request From")}</th>
+              <th>{t("Request To")}</th>
+              <th>{t("Pass Requested (Days)")}</th>
+              <th>{t("Approval History")}</th>
+              <th style={{ width: 100 }}>{t("Request Letter")}</th>
+              <th style={{ width: 100 }}>{t("ID Proof")}</th>
+              <th style={{ width: 100 }}>{t("Driving Licence Front")}</th>
+              <th style={{ width: 100 }}>{t("Driving Licence Back")}</th>
+              <th style={{ width: 100 }}>{t("Additional Doc")}</th>
             </tr>
           </thead>
           <tbody>

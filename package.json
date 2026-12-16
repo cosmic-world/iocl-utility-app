@@ -53,7 +53,9 @@
   "scripts": {
     "start": "concurrently \"npm run server\" \"cross-env SKIP_PREFLIGHT_CHECK=true PORT=3001 react-app-rewired start\"",
     "build": "cross-env GENERATE_SOURCEMAP=false react-scripts build",
-    "server": "node server.js"
+    "server": "node server.js",
+    "test:entitlements": "node --test applicationEntitlements.test.js",
+    "test:root-admin": "node --test rootAdminAuth.test.js"
   },
   "proxy": "http://localhost:5000",
   "browserslist": {

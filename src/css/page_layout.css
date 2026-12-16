@@ -28,6 +28,63 @@
   height: auto;
 }
 
+.tt-bilingual-page {
+  height: auto !important;
+  min-height: 100%;
+}
+
+.tt-bilingual-page .ttes_table_view {
+  min-height: 180px;
+  flex-basis: 180px;
+}
+
+@supports (grid-template-rows: subgrid) {
+  .tt-bilingual-fields,
+  .tt-bilingual-documents,
+  .bilingual-admin-fields {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 350px));
+    gap: 10px;
+  }
+
+  .tt-bilingual-fields > div,
+  .tt-bilingual-documents > div,
+  .bilingual-admin-fields > div:not(.break) {
+    display: grid;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    width: 100% !important;
+    min-width: 0;
+    margin: 0 !important;
+  }
+
+  .tt-bilingual-fields > div {
+    grid-row: span 2;
+  }
+
+  .tt-bilingual-documents > div {
+    grid-row: span 3;
+  }
+
+  .bilingual-admin-fields > div:not(.break) {
+    grid-row: span 3;
+  }
+
+  .bilingual-admin-fields > .break {
+    grid-column: 1 / -1;
+  }
+
+  .tt-bilingual-fields > div > :not(.MuiTypography-root) {
+    align-self: start;
+  }
+
+  .tt-bilingual-fields .MuiTypography-root,
+  .tt-bilingual-documents .MuiTypography-root,
+  .bilingual-admin-fields .MuiTypography-root {
+    overflow-wrap: anywhere;
+  }
+}
+
 .ttes_table {
   /* background-color: #dee4ea; */
   width: 100% !important;

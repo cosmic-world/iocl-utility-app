@@ -16,6 +16,7 @@ import dayjs from "dayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import NavbarWorkerEntry from "../components/NavbarWorkerEntry";
 import TableSearchBar from "../components/TableSearchBar";
+import useBilingual from "../i18n/useBilingual";
 
 function toTitleCase(value) {
   return String(value || "")
@@ -29,6 +30,7 @@ function toTitleCase(value) {
 }
 
 export default function LabourApprovalHistory() {
+  const t = useBilingual();
   const { locationCode, selectedTerminal, contractorList } = useSelector(
     (state) => state.myApp,
   );
@@ -199,7 +201,7 @@ export default function LabourApprovalHistory() {
                 <TextField
                   {...params}
                   placeholder={"Select Contractor from Dropdown"}
-                  label="Contractor"
+                  label={t("Contractor")}
                   InputLabelProps={{
                     ...params.InputLabelProps,
                     shrink: true,
@@ -334,16 +336,16 @@ export default function LabourApprovalHistory() {
                   />
                 </th>
               </tr>
-              <tr>
-                <th style={{ width: 100 }}>SL NO</th>
-                <th style={{ width: 150 }}>DATE</th>
-                <th style={{ width: 250 }}>CONTRACTOR NAME</th>
-                <th style={{ width: 250 }}>WORKER NAME</th>
-                <th style={{ width: 160 }}>MOBILE NO</th>
-                <th style={{ width: 160 }}>AADHAAR NO</th>
-                <th style={{ flex: 1 }}>ADDRESS</th>
-                <th style={{ width: 120 }}>TIME IN</th>
-                <th style={{ width: 180 }}>GATE PASS NO</th>
+              <tr style={{ textTransform: "uppercase" }}>
+                <th style={{ width: 100 }}>{t("SL No")}</th>
+                <th style={{ width: 150 }}>{t("Date")}</th>
+                <th style={{ width: 250 }}>{t("Contractor Name")}</th>
+                <th style={{ width: 250 }}>{t("Worker Name")}</th>
+                <th style={{ width: 160 }}>{t("Mobile No")}</th>
+                <th style={{ width: 160 }}>{t("Aadhaar No")}</th>
+                <th style={{ flex: 1 }}>{t("Address")}</th>
+                <th style={{ width: 120 }}>{t("Time In")}</th>
+                <th style={{ width: 180 }}>{t("Gate Pass No")}</th>
               </tr>
             </thead>
             <tbody>

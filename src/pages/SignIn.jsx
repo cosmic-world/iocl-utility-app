@@ -23,11 +23,14 @@ import {
   SelectedTerminal,
   SetAuthorized,
   SetLocationCode,
+  SetLocationLanguageCode,
   SetSelectedApplication,
   SetUserType,
   SetLocationList,
   SetLocationMasterList,
   SetUserName,
+  SetApplicationEntitlements,
+  SetApplicationPricing,
 } from "../action/userSlice";
 import { apiUrl } from "../api";
 import { useOtpCooldown } from "../otpCooldown";
@@ -326,8 +329,11 @@ function SignIn({ showEntryForm, setShowEntryForm }) {
       if (!response.ok)
         throw new Error(data.message || "Unable to verify access.");
       dispatch(SetLocationCode(data.locationCode));
+      dispatch(SetLocationLanguageCode(data.localLanguageCode));
       dispatch(SetUserType(data.role));
       dispatch(SetUserName(data.userName || ""));
+      dispatch(SetApplicationEntitlements(data.applicationEntitlements));
+      dispatch(SetApplicationPricing(data.applicationPricing || []));
       dispatch(SetAuthorized(true));
       dispatch(SetSelectedApplication("Application Dashboard"));
       dispatch(NavBarComponent("home2"));
