@@ -283,7 +283,8 @@ function App() {
   useEffect(() => {
     if (
       window.location.pathname.startsWith("/approve-labour/") ||
-      window.location.pathname.startsWith("/approve-material")
+      window.location.pathname.startsWith("/approve-material") ||
+      window.location.pathname.startsWith("/admin")
     ) {
       return;
     }
