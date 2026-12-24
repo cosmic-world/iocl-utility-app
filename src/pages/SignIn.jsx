@@ -17,6 +17,7 @@ import {
   Stack,
   TextField,
   Typography,
+  Link
 } from "@mui/material";
 import {
   NavBarComponent,
@@ -1359,6 +1360,18 @@ function SignIn({ showEntryForm, setShowEntryForm }) {
             >
               Back to login
             </Button>
+            <Button
+              type="button"
+              variant="text"
+              size="small"
+              style={{ width: 200, marginTop: 8, borderBottom: "1px solid", borderRadius: 0 }}
+              onClick={() => {
+                dispatch(NavBarComponent("contacts"));
+                dispatch(SetSelectedApplication("Contacts"));
+              }}
+            >
+              Contacts
+            </Button>
           </CardContent>
         </Card>
       </Box>
@@ -1583,6 +1596,18 @@ function SignIn({ showEntryForm, setShowEntryForm }) {
               {isRefreshing ? "Refreshing..." : "Refresh"}
             </Button>
           </div>
+          <Button
+              type="button"
+              variant="text"
+              size="large"
+              style={{ width: 200, marginTop: 8, borderBottom: "1px solid", borderRadius: 0 }}
+              onClick={() => {
+                dispatch(NavBarComponent("contacts"));
+                dispatch(SetSelectedApplication("Contacts"));
+              }}
+            >
+              Contacts
+            </Button>
         </CardContent>
       </Card>
     </Box>
