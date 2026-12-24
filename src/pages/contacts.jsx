@@ -3,7 +3,7 @@ import CardContent from "@mui/material/CardContent";
 import PhoneIcon from "@mui/icons-material/Phone";
 import Button from "@mui/material/Button";
 import AlternateEmailIcon from "@mui/icons-material/AlternateEmail";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import {
   NavBarComponent,
   SetSelectedApplication,
@@ -11,6 +11,7 @@ import {
 
 export default function contacts() {
   const dispatch = useDispatch();
+  const {userType} = useSelector((state) => state.myApp); 
   return (
     <div className="d-flex w-100 h-100 justify-content-center align-items-center">
       <Card className="card-style" style={{position: "relative",}}>
@@ -36,6 +37,7 @@ export default function contacts() {
             <span><AlternateEmailIcon className="icon-size" /></span>
             sales@tasrnd.in
           </label>
+          {userType === "" && (
           <Button
             type="button"
             variant="text"
@@ -48,6 +50,7 @@ export default function contacts() {
               borderRadius: 0,
               position: "absolute",
               bottom: 0,
+              padding: "8px 11px",
             }}
             onClick={() => {
               dispatch(NavBarComponent("sign-in"));
@@ -56,6 +59,7 @@ export default function contacts() {
           >
             Go to Sign In
           </Button>
+          )}
         </CardContent>
       </Card>
     </div>
