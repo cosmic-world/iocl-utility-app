@@ -14,7 +14,9 @@ export default function NavbarTT_InOut() {
           <RoleRestrictedTooltip show={userType == "User"}>
             <Button
               variant={
-                navBarComponent === "ttInOutDashboard" ? "contained" : "outlined"
+                navBarComponent === "ttInOutDashboard"
+                  ? "contained"
+                  : "outlined"
               }
               color="warning"
               disabled={userType == "User"}
@@ -26,9 +28,9 @@ export default function NavbarTT_InOut() {
                   navBarComponent === "ttInOutDashboard" ? "null" : "white",
               }}
               onClick={() => {
-              dispatch(SetSelectedApplication("TT IN-OUT Dashboard"));
-              dispatch(NavBarComponent("ttInOutDashboard"));
-            }}
+                dispatch(SetSelectedApplication("TT IN-OUT Dashboard"));
+                dispatch(NavBarComponent("ttInOutDashboard"));
+              }}
             >
               TT IN-OUT Dashboard
             </Button>

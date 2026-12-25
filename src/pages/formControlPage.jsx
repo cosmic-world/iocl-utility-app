@@ -41,10 +41,14 @@ function toTitleCase(value) {
 
 export default function formControlPage({ show, setShow }) {
   const t = useBilingual();
-  const { officerList, contractorList, locationCode, locationList, localLanguageCode } =
-    useSelector((state) => state.myApp);
+  const {
+    officerList,
+    contractorList,
+    locationCode,
+    locationList,
+    localLanguageCode,
+  } = useSelector((state) => state.myApp);
   const isBilingual = Boolean(localLanguageCode && localLanguageCode !== "en");
-
   const [saveLoader, setSaveLoader] = useState(false);
   const [permitType, setPermitType] = useState("");
   const [workDesc, setWorkDesc] = useState("");
@@ -210,7 +214,9 @@ export default function formControlPage({ show, setShow }) {
               <span className="material-entry-section-number">01</span>
               <div>
                 <h3>{t("Permit details")}</h3>
-                <p>{t("Choose the permit type and describe the planned work.")}</p>
+                <p>
+                  {t("Choose the permit type and describe the planned work.")}
+                </p>
               </div>
             </div>
             <Row className="g-3">
@@ -230,7 +236,11 @@ export default function formControlPage({ show, setShow }) {
                     value={permitType || null}
                     getOptionLabel={(option) => t(option)}
                     ListboxProps={{
-                      sx: { "& .MuiAutocomplete-option": { overflowWrap: "anywhere" } },
+                      sx: {
+                        "& .MuiAutocomplete-option": {
+                          overflowWrap: "anywhere",
+                        },
+                      },
                     }}
                     isOptionEqualToValue={(option, value) => option === value}
                     onChange={(_, newValue) => setPermitType(newValue || "")}
@@ -296,7 +306,8 @@ export default function formControlPage({ show, setShow }) {
               <Col xs={12} md={6}>
                 <Form.Group controlId="permit-work-description">
                   <Form.Label>
-                    {t("Work description")} <span className="text-danger">*</span>
+                    {t("Work description")}{" "}
+                    <span className="text-danger">*</span>
                   </Form.Label>
                   <TextField
                     className="w-100"
@@ -333,7 +344,9 @@ export default function formControlPage({ show, setShow }) {
               <span className="material-entry-section-number">02</span>
               <div>
                 <h3>{t("Clearance and contractor")}</h3>
-                <p>{t("Set the authorized time window and contractor details.")}</p>
+                <p>
+                  {t("Set the authorized time window and contractor details.")}
+                </p>
               </div>
             </div>
             <Row className="g-3">
@@ -414,7 +427,8 @@ export default function formControlPage({ show, setShow }) {
               <Col xs={12} md={6} lg={4}>
                 <Form.Group controlId="permit-contractor">
                   <Form.Label>
-                    {t("Contractor name")} <span className="text-danger">*</span>
+                    {t("Contractor name")}{" "}
+                    <span className="text-danger">*</span>
                   </Form.Label>
                   <Autocomplete
                     className="w-100"
@@ -455,7 +469,12 @@ export default function formControlPage({ show, setShow }) {
             color="success"
             variant="contained"
             disabled={saveLoader}
-            style={{ minWidth: 180, minHeight: 42, height: isBilingual ? "auto" : 42, fontSize: "0.9rem" }}
+            style={{
+              minWidth: 180,
+              minHeight: 42,
+              height: isBilingual ? "auto" : 42,
+              fontSize: "0.9rem",
+            }}
           >
             {saveLoader ? (
               <CircularProgress color="inherit" size={20} />
@@ -469,7 +488,12 @@ export default function formControlPage({ show, setShow }) {
             color="inherit"
             disabled={saveLoader}
             onClick={handleCloseModal}
-            style={{ minWidth: 140, minHeight: 42, height: isBilingual ? "auto" : 42, fontSize: "0.9rem" }}
+            style={{
+              minWidth: 140,
+              minHeight: 42,
+              height: isBilingual ? "auto" : 42,
+              fontSize: "0.9rem",
+            }}
           >
             <Close style={{ marginRight: "5px" }} />
             {t("Close")}

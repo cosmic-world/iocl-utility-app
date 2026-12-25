@@ -17,7 +17,7 @@ import {
   Stack,
   TextField,
   Typography,
-  Link
+  Link,
 } from "@mui/material";
 import {
   NavBarComponent,
@@ -921,7 +921,7 @@ function SignIn({ showEntryForm, setShowEntryForm }) {
                 <TextField
                   required
                   type="password"
-                  placeholder="Enter Location Passcode"
+                  placeholder="Enter location passcode"
                   value={registration.passcode}
                   onChange={update("passcode")}
                   sx={{
@@ -967,7 +967,7 @@ function SignIn({ showEntryForm, setShowEntryForm }) {
                   variant="outlined"
                   type="text"
                   value={superUserDetail.empID}
-                  placeholder="Emp id must be 8-digit for officer role else enter '1'"
+                  placeholder="Emp id must be 8-digit"
                   inputProps={{ inputMode: "numeric", maxLength: 10 }}
                   style={{ backgroundColor: "white" }}
                   onChange={(e) =>
@@ -1020,7 +1020,7 @@ function SignIn({ showEntryForm, setShowEntryForm }) {
                   fullWidth
                   variant="outlined"
                   type="text"
-                  placeholder="Enter Mobile No"
+                  placeholder="Enter mobile number"
                   value={superUserDetail.mobileNo}
                   error={
                     superUserDetail.mobileNo &&
@@ -1364,7 +1364,12 @@ function SignIn({ showEntryForm, setShowEntryForm }) {
               type="button"
               variant="text"
               size="small"
-              style={{ width: 200, marginTop: 8, borderBottom: "1px solid", borderRadius: 0 }}
+              style={{
+                width: 200,
+                marginTop: 8,
+                borderBottom: "1px solid",
+                borderRadius: 0,
+              }}
               onClick={() => {
                 dispatch(NavBarComponent("contacts"));
                 dispatch(SetSelectedApplication("Contacts"));
@@ -1389,7 +1394,7 @@ function SignIn({ showEntryForm, setShowEntryForm }) {
         fullOfficerList={fullOfficerList}
         contractorList={contractorList.length > 0 ? contractorList : []}
       />
-      <Card variant="outlined" sx={{ width: "100%", maxWidth: 500, m: 1 }}>
+      <Card variant="outlined" sx={{ width: "100%", maxWidth: 570, m: 1 }}>
         <CardContent
           component="form"
           onSubmit={handleSubmit}
@@ -1460,10 +1465,18 @@ function SignIn({ showEntryForm, setShowEntryForm }) {
               ),
             }}
           />
-          <FormControl sx={{ mb: 1 }} disabled={locationName == ""}>
+          <FormControl fullWidth sx={{ mb: 1 }} disabled={locationName == ""}>
             <RadioGroup
               row
               value={role}
+              sx={{
+                display: "grid",
+                gridTemplateColumns: {
+                  xs: "repeat(2, minmax(0, 1fr))",
+                  sm: "repeat(4, minmax(0, 1fr))",
+                },
+                "& .MuiFormControlLabel-root": { m: 0 },
+              }}
               onChange={(event) => {
                 setRole(event.target.value);
                 setOtpSent(false);
@@ -1597,17 +1610,22 @@ function SignIn({ showEntryForm, setShowEntryForm }) {
             </Button>
           </div>
           <Button
-              type="button"
-              variant="text"
-              size="large"
-              style={{ width: 200, marginTop: 8, borderBottom: "1px solid", borderRadius: 0 }}
-              onClick={() => {
-                dispatch(NavBarComponent("contacts"));
-                dispatch(SetSelectedApplication("Contacts"));
-              }}
-            >
-              Contacts
-            </Button>
+            type="button"
+            variant="text"
+            size="large"
+            style={{
+              width: 200,
+              marginTop: 8,
+              borderBottom: "1px solid",
+              borderRadius: 0,
+            }}
+            onClick={() => {
+              dispatch(NavBarComponent("contacts"));
+              dispatch(SetSelectedApplication("Contacts"));
+            }}
+          >
+            Contacts
+          </Button>
         </CardContent>
       </Card>
     </Box>

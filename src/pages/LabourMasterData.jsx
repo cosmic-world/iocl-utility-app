@@ -391,7 +391,9 @@ export default function LabourMasterData({ handleSync }) {
               className="d-flex flex-column justify-content-center align-items-center w-100 p-2 mt-2"
               style={{ border: "1px dashed #ccc" }}
             >
-              <div className={`d-flex flex-wrap justify-content-center gap-2 align-items-center w-100 p-2${localLanguageCode && localLanguageCode !== "en" ? " tt-bilingual-fields" : ""}`}>
+              <div
+                className={`d-flex flex-wrap justify-content-center gap-2 align-items-center w-100 p-2${localLanguageCode && localLanguageCode !== "en" ? " tt-bilingual-fields" : ""}`}
+              >
                 <div style={{ width: "100%", maxWidth: 350 }}>
                   <Typography>{t("Location Name")}</Typography>
                   <TextField
@@ -612,10 +614,16 @@ export default function LabourMasterData({ handleSync }) {
                 </th>
               </tr>
               <tr>
-                <th style={{ textTransform: "uppercase" }}>{t("Contractor")}</th>
-                <th style={{ textTransform: "uppercase" }}>{t("Worker Name")}</th>
+                <th style={{ textTransform: "uppercase" }}>
+                  {t("Contractor")}
+                </th>
+                <th style={{ textTransform: "uppercase" }}>
+                  {t("Worker Name")}
+                </th>
                 <th style={{ textTransform: "uppercase" }}>{t("Mobile No")}</th>
-                <th style={{ textTransform: "uppercase" }}>{t("Aadhaar / ID Proof")}</th>
+                <th style={{ textTransform: "uppercase" }}>
+                  {t("Aadhaar / ID Proof")}
+                </th>
                 <th style={{ textTransform: "uppercase" }}>{t("Address")}</th>
                 {userType != "Contractor" && userType != "User" ? (
                   <th style={{ textTransform: "uppercase" }}>{t("Action")}</th>

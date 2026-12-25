@@ -44,9 +44,7 @@ export default function NavbarTemporaryPass() {
               navBarComponent === "tempPassHistory" ? "null" : "white",
           }}
           onClick={() => {
-            dispatch(
-              SetSelectedApplication("TT Crew Temporary Pass History"),
-            );
+            dispatch(SetSelectedApplication("TT Crew Temporary Pass History"));
             dispatch(NavBarComponent("tempPassHistory"));
           }}
         >

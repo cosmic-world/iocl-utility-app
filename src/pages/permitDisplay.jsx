@@ -7,7 +7,9 @@ import useBilingual from "../i18n/useBilingual";
 
 export default function PermitDisplay() {
   const t = useBilingual();
-  const { PermitList, officerList, localLanguageCode } = useSelector((state) => state.myApp);
+  const { PermitList, officerList, localLanguageCode } = useSelector(
+    (state) => state.myApp,
+  );
   const [startIndex, setstartIndex] = useState(0);
   const tableRef = useRef(null);
   const tableHeadRef = useRef(null);
@@ -24,11 +26,13 @@ export default function PermitDisplay() {
     };
     measureTable();
     window.addEventListener("resize", measureTable);
-    const observer = typeof ResizeObserver !== "undefined"
-      ? new ResizeObserver(measureTable)
-      : null;
+    const observer =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(measureTable)
+        : null;
     if (observer && tableRef.current) observer.observe(tableRef.current);
-    if (observer && tableHeadRef.current) observer.observe(tableHeadRef.current);
+    if (observer && tableHeadRef.current)
+      observer.observe(tableHeadRef.current);
     return () => {
       window.removeEventListener("resize", measureTable);
       if (observer) observer.disconnect();

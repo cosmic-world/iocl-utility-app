@@ -816,7 +816,9 @@ export default function LabourPassDashboard() {
               </th>
             </tr>
             <tr>
-              <th style={{ width: 250, textTransform: "uppercase" }}>{t("Contractor")}</th>
+              <th style={{ width: 250, textTransform: "uppercase" }}>
+                {t("Contractor")}
+              </th>
               <th style={{ width: 120, textTransform: "uppercase" }}>
                 {t("Select")}
                 <Checkbox
@@ -862,12 +864,24 @@ export default function LabourPassDashboard() {
                   }}
                 />
               </th>
-              <th style={{ width: 250, textTransform: "uppercase" }}>{t("Worker Name")}</th>
-              <th style={{ width: 200, textTransform: "uppercase" }}>{t("Mobile No")}</th>
-              <th style={{ width: 200, textTransform: "uppercase" }}>{t("Aadhaar No")}</th>
-              <th style={{ flex: 1, textTransform: "uppercase" }}>{t("Address")}</th>
-              <th style={{ width: 250, textTransform: "uppercase" }}>{t("Approving Officer")}</th>
-              <th style={{ width: 200, textTransform: "uppercase" }}>{t("Approval Status")}</th>
+              <th style={{ width: 250, textTransform: "uppercase" }}>
+                {t("Worker Name")}
+              </th>
+              <th style={{ width: 200, textTransform: "uppercase" }}>
+                {t("Mobile No")}
+              </th>
+              <th style={{ width: 200, textTransform: "uppercase" }}>
+                {t("Aadhaar No")}
+              </th>
+              <th style={{ flex: 1, textTransform: "uppercase" }}>
+                {t("Address")}
+              </th>
+              <th style={{ width: 250, textTransform: "uppercase" }}>
+                {t("Approving Officer")}
+              </th>
+              <th style={{ width: 200, textTransform: "uppercase" }}>
+                {t("Approval Status")}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -1015,7 +1029,9 @@ export default function LabourPassDashboard() {
         If the Worker is new and expected to come regularly, please add in the
         Contractor Master Data for ease of apply.
       </Typography>
-      <div className={`d-flex flex-wrap justify-content-center ${localLanguageCode && localLanguageCode !== "en" ? "align-items-end" : "align-items-center"} w-100 p-2`}>
+      <div
+        className={`d-flex flex-wrap justify-content-center ${localLanguageCode && localLanguageCode !== "en" ? "align-items-end" : "align-items-center"} w-100 p-2`}
+      >
         {saveLoader ? (
           <CircularProgress
             color="success"

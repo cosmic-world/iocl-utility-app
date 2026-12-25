@@ -45,9 +45,13 @@ function toTitleCase(value) {
 export default function tempPassDashboard() {
   const dispatch = useDispatch();
   const t = useBilingual();
-  const { masterList, userType, locationCode, selectedTerminal, localLanguageCode } = useSelector(
-    (state) => state.myApp,
-  );
+  const {
+    masterList,
+    userType,
+    locationCode,
+    selectedTerminal,
+    localLanguageCode,
+  } = useSelector((state) => state.myApp);
   const locationName = selectedTerminal[selectedTerminal.length - 1];
   const [records, setRecords] = useState([]);
 
@@ -491,9 +495,13 @@ export default function tempPassDashboard() {
           className="w-75 d-flex justify-content-center align-items-center"
           style={{ borderBottom: "1px dashed black" }}
         >
-          {t("If Pass Request for the TT crew is already given for this period, please check the Existing Request Table and ask for today's approval")}
+          {t(
+            "If Pass Request for the TT crew is already given for this period, please check the Existing Request Table and ask for today's approval",
+          )}
         </Typography>
-        <div className={`d-flex flex-wrap justify-content-center align-items-center w-100 p-2${localLanguageCode && localLanguageCode !== "en" ? " tt-bilingual-fields" : ""}`}>
+        <div
+          className={`d-flex flex-wrap justify-content-center align-items-center w-100 p-2${localLanguageCode && localLanguageCode !== "en" ? " tt-bilingual-fields" : ""}`}
+        >
           {saveLoader ? (
             <CircularProgress
               color="success"
@@ -1166,7 +1174,9 @@ export default function tempPassDashboard() {
           </div>
         </div>
 
-        <div className={`d-flex flex-wrap justify-content-center align-items-center w-100 p-2${localLanguageCode && localLanguageCode !== "en" ? " tt-bilingual-documents" : ""}`}>
+        <div
+          className={`d-flex flex-wrap justify-content-center align-items-center w-100 p-2${localLanguageCode && localLanguageCode !== "en" ? " tt-bilingual-documents" : ""}`}
+        >
           {[
             "Request Letter",
             "ID Proof",

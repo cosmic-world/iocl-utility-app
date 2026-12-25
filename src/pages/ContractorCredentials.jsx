@@ -43,8 +43,13 @@ function toTitleCase(value) {
 export default function ContractorCredentials({ handleSyncContractor }) {
   const dispatch = useDispatch();
   const t = useBilingual();
-  const { locationCode, selectedTerminal, contractorList, userType, localLanguageCode } =
-    useSelector((state) => state.myApp);
+  const {
+    locationCode,
+    selectedTerminal,
+    contractorList,
+    userType,
+    localLanguageCode,
+  } = useSelector((state) => state.myApp);
   const [saveLoader, setSaveLoader] = useState(false);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -807,9 +812,13 @@ export default function ContractorCredentials({ handleSyncContractor }) {
                 </th>
               </tr>
               <tr>
-                <th style={{ textTransform: "uppercase" }}>{t("Contractor Name")}</th>
+                <th style={{ textTransform: "uppercase" }}>
+                  {t("Contractor Name")}
+                </th>
                 <th style={{ textTransform: "uppercase" }}>{t("Mail ID")}</th>
-                <th style={{ textTransform: "uppercase" }}>{t("Mobile No (10-digit)")}</th>
+                <th style={{ textTransform: "uppercase" }}>
+                  {t("Mobile No (10-digit)")}
+                </th>
                 <th style={{ textTransform: "uppercase" }}>{t("Status")}</th>
                 {!(userType == "User" || userType == "Contractor") ? (
                   <th style={{ textTransform: "uppercase" }}>{t("Action")}</th>
@@ -1014,7 +1023,11 @@ export default function ContractorCredentials({ handleSyncContractor }) {
                       <td>
                         <TextField
                           select
-                          disabled={userType == "Contractor" || userType == "User" || saveLoader}
+                          disabled={
+                            userType == "Contractor" ||
+                            userType == "User" ||
+                            saveLoader
+                          }
                           size="small"
                           value={
                             selectedStatus[record.ID] ||

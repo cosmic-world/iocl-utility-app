@@ -27,7 +27,7 @@ import {
   Toolbar,
   Tooltip,
   Typography,
-  Divider
+  Divider,
 } from "@mui/material";
 import {
   DataGrid,
@@ -46,14 +46,16 @@ import RefreshIcon from "@mui/icons-material/Refresh";
 import { apiUrl } from "../api";
 import "../css/root_admin.css";
 import { LANGUAGES } from "../i18n/languages";
-import { Check, Clear,} from "@mui/icons-material"
+import { Check, Clear } from "@mui/icons-material";
 
 const ROOT_ADMIN_SESSION_STORAGE_KEY = "ioclRootAdminSession";
 const ROOT_ADMIN_SESSION_DURATION_MS = 60 * 60 * 1000;
 
 function readStoredRootAdminSession() {
   try {
-    const storedSession = sessionStorage.getItem(ROOT_ADMIN_SESSION_STORAGE_KEY);
+    const storedSession = sessionStorage.getItem(
+      ROOT_ADMIN_SESSION_STORAGE_KEY,
+    );
     if (!storedSession) return null;
 
     const session = JSON.parse(storedSession);
@@ -333,19 +335,16 @@ function RootAdminPage() {
       return undefined;
     }
 
-    const timeoutId = window.setTimeout(
-      () => {
-        clearStoredRootAdminSession();
-        setAuthToken("");
-        setRootAdmin(null);
-        setSessionExpiresAt(null);
-        setNotice({
-          severity: "info",
-          message: "Your root admin session expired. Please sign in again.",
-        });
-      },
-      remainingTime,
-    );
+    const timeoutId = window.setTimeout(() => {
+      clearStoredRootAdminSession();
+      setAuthToken("");
+      setRootAdmin(null);
+      setSessionExpiresAt(null);
+      setNotice({
+        severity: "info",
+        message: "Your root admin session expired. Please sign in again.",
+      });
+    }, remainingTime);
     return () => window.clearTimeout(timeoutId);
   }, [authToken, sessionExpiresAt]);
 
@@ -458,7 +457,9 @@ function RootAdminPage() {
       setMasterEditor(null);
       setNotice({
         severity: "success",
-        message: isEditing ? "Master location updated." : "Master location added.",
+        message: isEditing
+          ? "Master location updated."
+          : "Master location added.",
       });
       await loadAdminData();
     } catch (error) {
@@ -532,10 +533,30 @@ function RootAdminPage() {
 
   const locationColumns = useMemo(
     () => [
-      { field: "STATE_OFFICE", headerName: "State office", minWidth: 130, flex: 0.7 },
-      { field: "LOCATION_NAME", headerName: "Location Name", minWidth: 190, flex: 1.2 },
-      { field: "LOCATION_CODE", headerName: "Location Code", minWidth: 100, flex: 0.55 },
-      { field: "ADMIN_MAIL_ID", headerName: "Admin Email", minWidth: 190, flex: 1.2 },
+      {
+        field: "STATE_OFFICE",
+        headerName: "State office",
+        minWidth: 130,
+        flex: 0.7,
+      },
+      {
+        field: "LOCATION_NAME",
+        headerName: "Location Name",
+        minWidth: 190,
+        flex: 1.2,
+      },
+      {
+        field: "LOCATION_CODE",
+        headerName: "Location Code",
+        minWidth: 100,
+        flex: 0.55,
+      },
+      {
+        field: "ADMIN_MAIL_ID",
+        headerName: "Admin Email",
+        minWidth: 190,
+        flex: 1.2,
+      },
       {
         field: "ACTIVE",
         headerName: "App status",
@@ -557,7 +578,7 @@ function RootAdminPage() {
             <Check size="small" color="success" />
           ) : (
             <Clear size="small" color="warning" />
-          )
+          ),
       },
       {
         field: "TRIAL_ENDS_AT",
@@ -622,9 +643,24 @@ function RootAdminPage() {
 
   const masterColumns = useMemo(
     () => [
-      { field: "STATE_OFFICE", headerName: "State office", minWidth: 150, flex: 0.8 },
-      { field: "LOCATION_NAME", headerName: "Location name", minWidth: 240, flex: 1.4 },
-      { field: "LOCATION_CODE", headerName: "Location code", minWidth: 140, flex: 0.8 },
+      {
+        field: "STATE_OFFICE",
+        headerName: "State office",
+        minWidth: 150,
+        flex: 0.8,
+      },
+      {
+        field: "LOCATION_NAME",
+        headerName: "Location name",
+        minWidth: 240,
+        flex: 1.4,
+      },
+      {
+        field: "LOCATION_CODE",
+        headerName: "Location code",
+        minWidth: 140,
+        flex: 0.8,
+      },
       {
         field: "actions",
         headerName: "Actions",
@@ -671,7 +707,9 @@ function RootAdminPage() {
         renderCell: ({ value }) => (
           <Chip
             size="small"
-            color={String(value).toUpperCase() === "ACTIVE" ? "success" : "default"}
+            color={
+              String(value).toUpperCase() === "ACTIVE" ? "success" : "default"
+            }
             label={value || "Unknown"}
           />
         ),
@@ -875,10 +913,10 @@ function RootAdminPage() {
 
   const handleDialogClose = (event, reason) => {
     // Prevent closing when clicking/tapping outside the dialog
-    if (reason && reason === 'backdropClick') {
+    if (reason && reason === "backdropClick") {
       return;
     }
-    !saveBusy && setLocationEditor(null)
+    !saveBusy && setLocationEditor(null);
   };
 
   return (
@@ -926,10 +964,15 @@ function RootAdminPage() {
               Administration
             </Typography>
             <Typography color="text.secondary">
-              Manage location subscriptions, master locations, and officer access.
+              Manage location subscriptions, master locations, and officer
+              access.
             </Typography>
           </Box>
-          <Chip label="Root access verified" color="success" variant="outlined" />
+          <Chip
+            label="Root access verified"
+            color="success"
+            variant="outlined"
+          />
         </Box>
 
         <Card className="root-admin-card" elevation={0}>
@@ -953,11 +996,18 @@ function RootAdminPage() {
                       Registered locations
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
-                      Activate locations and manage legacy access, trials, and per-app payment validity.
+                      Activate locations and manage legacy access, trials, and
+                      per-app payment validity.
                     </Typography>
                   </Box>
                 </Box>
-                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 2 }}>
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  flexWrap="wrap"
+                  useFlexGap
+                  sx={{ mb: 2 }}
+                >
                   {pricing.map((plan) => (
                     <Chip
                       key={plan.PLAN_CODE}
@@ -994,7 +1044,8 @@ function RootAdminPage() {
                       Location master
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
-                      Maintain the official location list used during registration.
+                      Maintain the official location list used during
+                      registration.
                     </Typography>
                   </Box>
                   <Button
@@ -1041,7 +1092,10 @@ function RootAdminPage() {
                       Update officer details, roles, and active status.
                     </Typography>
                   </Box>
-                  <FormControl size="small" className="root-admin-location-filter">
+                  <FormControl
+                    size="small"
+                    className="root-admin-location-filter"
+                  >
                     <InputLabel id="officer-location-filter-label">
                       Location
                     </InputLabel>
@@ -1103,7 +1157,9 @@ function RootAdminPage() {
               </Typography>
               <Stack spacing={2.5}>
                 <FormControl fullWidth>
-                  <InputLabel id="location-active-label">Application access</InputLabel>
+                  <InputLabel id="location-active-label">
+                    Application access
+                  </InputLabel>
                   <Select
                     labelId="location-active-label"
                     label="Application access"
@@ -1142,13 +1198,18 @@ function RootAdminPage() {
                   helperText="Enter the admin email for this location."
                 />
                 <FormControl fullWidth>
-                  <InputLabel id="location-language-label">Default language</InputLabel>
+                  <InputLabel id="location-language-label">
+                    Default language
+                  </InputLabel>
                   <Select
                     labelId="location-language-label"
                     label="Default language"
                     value={locationEditor.current.localLanguageCode}
                     onChange={(event) =>
-                      updateLocationForm("localLanguageCode", event.target.value)
+                      updateLocationForm(
+                        "localLanguageCode",
+                        event.target.value,
+                      )
                     }
                   >
                     {LANGUAGES.map((language) => (
@@ -1172,15 +1233,15 @@ function RootAdminPage() {
                     InputLabelProps={{ shrink: true }}
                     helperText="Enter local time; the end is set automatically to 30 days later. Dates remain NULL until the trial starts."
                   />
-                    <TextField
-                      label="Trial ends at (30 days later)"
-                      type="datetime-local"
-                      value={trialEndAfterThirtyDays(
-                        locationEditor.current.trialStartedAt,
-                      )}
-                      InputLabelProps={{ shrink: true }}
-                      InputProps={{ readOnly: true }}
-                    />
+                  <TextField
+                    label="Trial ends at (30 days later)"
+                    type="datetime-local"
+                    value={trialEndAfterThirtyDays(
+                      locationEditor.current.trialStartedAt,
+                    )}
+                    InputLabelProps={{ shrink: true }}
+                    InputProps={{ readOnly: true }}
+                  />
                 </Box>
                 <Divider />
                 <Typography variant="subtitle1" fontWeight={700}>
@@ -1200,9 +1261,7 @@ function RootAdminPage() {
                           {application.name}
                         </Typography>
                         <Box className="root-admin-date-grid">
-                          {[
-                            ["paidOn", "Paid on"],
-                          ].map(([field, label]) => (
+                          {[["paidOn", "Paid on"]].map(([field, label]) => (
                             <TextField
                               key={field}
                               label={label}
@@ -1319,7 +1378,8 @@ function RootAdminPage() {
         <DialogContent>
           <Typography>
             Delete {masterDeleteTarget?.LOCATION_NAME} from the master list? A
-            location referenced by registered utility credentials cannot be deleted.
+            location referenced by registered utility credentials cannot be
+            deleted.
           </Typography>
         </DialogContent>
         <DialogActions>
@@ -1455,7 +1515,10 @@ function RootAdminPage() {
               </FormControl>
             </DialogContent>
             <DialogActions>
-              <Button onClick={() => setOfficerEditor(null)} disabled={saveBusy}>
+              <Button
+                onClick={() => setOfficerEditor(null)}
+                disabled={saveBusy}
+              >
                 Cancel
               </Button>
               <Button

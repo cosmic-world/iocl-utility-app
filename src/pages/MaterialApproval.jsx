@@ -76,9 +76,7 @@ export default function MaterialApproval() {
   useEffect(() => {
     let active = true;
     fetch(
-      apiUrl(
-        `/api/material-approval?token=${encodeURIComponent(token || "")}`,
-      ),
+      apiUrl(`/api/material-approval?token=${encodeURIComponent(token || "")}`),
     )
       .then(async (response) => {
         const data = await response.json();
@@ -91,8 +89,8 @@ export default function MaterialApproval() {
           record: {
             ...record,
             type_Of_Request,
-            direction
-          }
+            direction,
+          },
         };
         if (active) setRequest(updatedData);
       })
@@ -153,7 +151,7 @@ export default function MaterialApproval() {
       >
         <Box sx={{ bgcolor: "#0b5cab", color: "white", px: 4, py: 3 }}>
           <Typography variant="h5" sx={{ fontWeight: 700 }}>
-            {request?.title||""} Request Approval
+            {request?.title || ""} Request Approval
           </Typography>
           <Typography sx={{ mt: 1, opacity: 0.86 }}>
             Review the details before approving.
@@ -210,11 +208,15 @@ export default function MaterialApproval() {
                 >
                   <TableBody>
                     {materialFields.map(([label, key, alternateKey]) => {
-                      const value = label=='Time'?request.record.direction === "IN" ? request.record.Time_IN : request.record.Time_OUT:
-                        request.record?.[key] ??
-                        (alternateKey
-                          ? request.record?.[alternateKey]
-                          : undefined);
+                      const value =
+                        label == "Time"
+                          ? request.record.direction === "IN"
+                            ? request.record.Time_IN
+                            : request.record.Time_OUT
+                          : (request.record?.[key] ??
+                            (alternateKey
+                              ? request.record?.[alternateKey]
+                              : undefined));
                       if (
                         value === null ||
                         value === undefined ||

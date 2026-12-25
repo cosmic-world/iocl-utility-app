@@ -21,6 +21,42 @@ test("lists the supported location languages alphabetically", () => {
   );
 });
 
+test("translates the location passcode label in every supported language", () => {
+  const expected = {
+    bn: "অবস্থানের পাসকোড",
+    gu: "સ્થળનો પાસકોડ",
+    hi: "स्थान का पासकोड",
+    kn: "ಸ್ಥಳದ ಪಾಸ್‌ಕೋಡ್",
+    ml: "സ്ഥലത്തിന്റെ പാസ്‌കോഡ്",
+    mr: "ठिकाणाचा पासकोड",
+    ta: "இடத்தின் கடவுக்குறியீடு",
+    te: "ప్రదేశం పాస్‌కోడ్",
+  };
+  for (const language of LANGUAGES.filter((item) => item.code !== "en")) {
+    assert.equal(
+      bilingual("Location passcode", language.code),
+      `Location passcode / ${expected[language.code]}`,
+    );
+  }
+  assert.equal(bilingual("Location passcode", "en"), "Location passcode");
+});
+
+test("preserves digit counts in translated driver field labels", () => {
+  const expectedDigits = {
+    bn: ["১০", "১২"],
+    gu: ["૧૦", "૧૨"],
+    kn: ["10", "12"],
+    ml: ["10", "12"],
+    mr: ["१०", "१२"],
+    ta: ["10", "12"],
+    te: ["10", "12"],
+  };
+  for (const [language, [mobileDigits, aadhaarDigits]] of Object.entries(expectedDigits)) {
+    assert.ok(bilingual("Driver mobile (10-digit)", language).split(" / ")[1].includes(mobileDigits));
+    assert.ok(bilingual("Driver Aadhaar (12-digit)", language).split(" / ")[1].includes(aadhaarDigits));
+  }
+});
+
 test("provides bilingual material labels for every regional language", () => {
   const labels = [
     "Material Management", "From Location", "To Location", "Contractor Name",

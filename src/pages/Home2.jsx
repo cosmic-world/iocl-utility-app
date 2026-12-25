@@ -66,7 +66,7 @@ export default function Home2() {
   const pricingByCode = Object.fromEntries(
     (applicationPricing || []).map((item) => [item.PLAN_CODE, item]),
   );
-  
+
   const applications = [
     {
       code: "TT_CREW_TEMP_PASS",
@@ -109,8 +109,8 @@ export default function Home2() {
   const bundle = pricingByCode.ALL_FOUR_BUNDLE;
   const trialEndTime = applicationEntitlements?.trial?.endsAt
     ? new Date(applicationEntitlements.trial.endsAt).getTime()
-    : Number.NaN;   
-  const isLegacy = applicationEntitlements?.trial?.status === "legacy"
+    : Number.NaN;
+  const isLegacy = applicationEntitlements?.trial?.status === "legacy";
   const trialIsActive =
     applicationEntitlements?.trial?.status === "active" &&
     Number.isFinite(trialEndTime) &&
@@ -151,15 +151,19 @@ export default function Home2() {
           labelId="display-language-label"
           label="Display language"
           value={localLanguageCode || "en"}
-          sx={{backgroundColor:'white'}}
-          onChange={(event) => dispatch(SetLocalLanguageCode(event.target.value))}
+          sx={{ backgroundColor: "white" }}
+          onChange={(event) =>
+            dispatch(SetLocalLanguageCode(event.target.value))
+          }
         >
           <MenuItem value="en">English Only</MenuItem>
-          {LANGUAGES.filter((language) => language.code !== "en").map((language) => (
-            <MenuItem key={language.code} value={language.code}>
-              {`English + ${language.name} (${language.native})`}
-            </MenuItem>
-          ))}
+          {LANGUAGES.filter((language) => language.code !== "en").map(
+            (language) => (
+              <MenuItem key={language.code} value={language.code}>
+                {`English + ${language.name} (${language.native})`}
+              </MenuItem>
+            ),
+          )}
         </Select>
         <FormHelperText>Applies to this session only</FormHelperText>
       </FormControl>
@@ -180,21 +184,18 @@ export default function Home2() {
             access.accessType === "legacy" ||
             (access.enabled && !timedAccessExpired);
           const pricing = pricingByCode[application.code];
-          const accessText =
-            timedAccessExpired
-              ? "Subscription ended"
-              : access?.accessType === "trial"
-                ? `Trial ends ${formatDate(accessValidTill)}`
-                : access?.accessType === "paid"
-                  ? `Subscribed and Valid till ${formatDate(access.validTill)}`
-                  : access?.accessType === "legacy"
+          const accessText = timedAccessExpired
+            ? "Subscription ended"
+            : access?.accessType === "trial"
+              ? `Trial ends ${formatDate(accessValidTill)}`
+              : access?.accessType === "paid"
+                ? `Subscribed and Valid till ${formatDate(access.validTill)}`
+                : access?.accessType === "legacy"
+                  ? ""
+                  : available
                     ? ""
-                    : available
-                      ? ""
-                      : "Trial ended - access not active";
-          const cardDetails = [accessText]
-            .filter(Boolean)
-            .join("\n");
+                    : "Trial ended - access not active";
+          const cardDetails = [accessText].filter(Boolean).join("\n");
 
           return (
             <Card
@@ -225,11 +226,17 @@ export default function Home2() {
                 }}
               >
                 <CardContent className="w-100 h-100 text-center d-flex flex-column align-items-center justify-content-center">
-                  <Typography className="app-name" sx={{ overflowWrap: "anywhere" }}>
+                  <Typography
+                    className="app-name"
+                    sx={{ overflowWrap: "anywhere" }}
+                  >
                     <Icon color="primary" sx={{ zoom: 3, mb: 1 }} />
                     <span>{t(application.title)}</span>
                   </Typography>
-                  <Typography variant="body2" sx={{ mt: 1, whiteSpace: "pre-line" }}>
+                  <Typography
+                    variant="body2"
+                    sx={{ mt: 1, whiteSpace: "pre-line" }}
+                  >
                     {cardDetails}
                   </Typography>
                 </CardContent>
@@ -240,7 +247,8 @@ export default function Home2() {
       </Box>
       {bundle && !isLegacy && !allActivePaidApplication && (
         <Typography variant="body2" sx={{ mt: 1, mb: 2, textAlign: "center" }}>
-          {bundle.PLAN_NAME}: {formatPrice(bundle.ANNUAL_PRICE)} / year (Savings 16.67%)
+          {bundle.PLAN_NAME}: {formatPrice(bundle.ANNUAL_PRICE)} / year (Savings
+          16.67%)
         </Typography>
       )}
       {bundle && !isLegacy && !allActivePaidApplication && (
@@ -254,24 +262,27 @@ export default function Home2() {
           {formatDate(applicationEntitlements.trial.endsAt)}.
         </Typography>
       )}
-      {trialHasExpired &&
-        !hasActivePaidApplication && (
-          <Typography color="error" variant="body2" sx={{ mb: 2, textAlign: "center" }}>
-            Make payment and{" "}
-            <Link
-              component="button"
-              type="button"
-              color="primary"
-              onClick={() => {
-                dispatch(NavBarComponent("contacts"));
-                dispatch(SetSelectedApplication("Contacts"));
-              }}
-            >
-              Contact
-            </Link>{" "}
-            the administrator to activate again.
-          </Typography>
-        )}
+      {trialHasExpired && !hasActivePaidApplication && (
+        <Typography
+          color="error"
+          variant="body2"
+          sx={{ mb: 2, textAlign: "center" }}
+        >
+          Make payment and{" "}
+          <Link
+            component="button"
+            type="button"
+            color="primary"
+            onClick={() => {
+              dispatch(NavBarComponent("contacts"));
+              dispatch(SetSelectedApplication("Contacts"));
+            }}
+          >
+            Contact
+          </Link>{" "}
+          the administrator to activate again.
+        </Typography>
+      )}
     </Box>
   );
 }

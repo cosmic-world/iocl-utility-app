@@ -72,7 +72,11 @@ function EditToolbar({ requestFrom, requestTill }) {
         }}
       />
 
-      <Typography variant="h5" align="center" sx={{ textTransform: "uppercase" }}>
+      <Typography
+        variant="h5"
+        align="center"
+        sx={{ textTransform: "uppercase" }}
+      >
         {t("Temporary Pass History Report")}
       </Typography>
 

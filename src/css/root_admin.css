@@ -113,7 +113,11 @@
   justify-content: center;
   padding: 24px;
   background:
-    radial-gradient(circle at 15% 15%, rgba(35, 91, 137, 0.14), transparent 30%),
+    radial-gradient(
+      circle at 15% 15%,
+      rgba(35, 91, 137, 0.14),
+      transparent 30%
+    ),
     linear-gradient(135deg, #f3f6fb, #eaf0f7);
 }
 

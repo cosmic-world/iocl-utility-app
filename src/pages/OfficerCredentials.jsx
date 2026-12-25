@@ -87,9 +87,13 @@ export default function OfficerCredentials({
 }) {
   const dispatch = useDispatch();
   const t = useBilingual();
-  const { officerList, locationCode, selectedTerminal, userType, localLanguageCode } = useSelector(
-    (state) => state.myApp,
-  );
+  const {
+    officerList,
+    locationCode,
+    selectedTerminal,
+    userType,
+    localLanguageCode,
+  } = useSelector((state) => state.myApp);
 
   const [saveLoader, setSaveLoader] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -909,7 +913,9 @@ export default function OfficerCredentials({
             className="d-flex flex-column justify-content-center align-items-center w-100 p-2 mt-2"
             style={{ border: "1px dashed #ccc" }}
           >
-            <div className={`d-flex flex-wrap justify-content-center align-items-start w-100 p-2${localLanguageCode && localLanguageCode !== "en" ? " bilingual-admin-fields" : ""}`}>
+            <div
+              className={`d-flex flex-wrap justify-content-center align-items-start w-100 p-2${localLanguageCode && localLanguageCode !== "en" ? " bilingual-admin-fields" : ""}`}
+            >
               <div style={{ width: "100%", maxWidth: 350, margin: 5 }}>
                 <Typography>{t("Location Name")}</Typography>
                 <TextField
@@ -1193,14 +1199,28 @@ export default function OfficerCredentials({
               </th>
             </tr>
             <tr>
-              <th style={{ width: 200, textTransform: "uppercase" }}>{t("Name")}</th>
-              <th style={{ width: 200, textTransform: "uppercase" }}>{t("Designation")}</th>
-              <th style={{ width: 100, textTransform: "uppercase" }}>{t("Emp ID")}</th>
-              <th style={{ width: 120, textTransform: "uppercase" }}>{t("Mobile No")}</th>
+              <th style={{ width: 200, textTransform: "uppercase" }}>
+                {t("Name")}
+              </th>
+              <th style={{ width: 200, textTransform: "uppercase" }}>
+                {t("Designation")}
+              </th>
+              <th style={{ width: 100, textTransform: "uppercase" }}>
+                {t("Emp ID")}
+              </th>
+              <th style={{ width: 120, textTransform: "uppercase" }}>
+                {t("Mobile No")}
+              </th>
               <th style={{ textTransform: "uppercase" }}>{t("Mail ID")}</th>
-              <th style={{ width: 200, textTransform: "uppercase" }}>{t("Role")}</th>
-              <th style={{ width: 150, textTransform: "uppercase" }}>{t("Status")}</th>
-              <th style={{ minWidth: 800, textTransform: "uppercase" }}>{t("Action")}</th>
+              <th style={{ width: 200, textTransform: "uppercase" }}>
+                {t("Role")}
+              </th>
+              <th style={{ width: 150, textTransform: "uppercase" }}>
+                {t("Status")}
+              </th>
+              <th style={{ minWidth: 800, textTransform: "uppercase" }}>
+                {t("Action")}
+              </th>
             </tr>
           </thead>
           <tbody>

@@ -5950,6 +5950,8 @@ app.post("/api/material-entry-form", async (req, res) => {
   const payload = req.body || {};
   const config = materialRequestTypes[String(payload.requestType || "")];
   const locationCode = String(payload.locationCode || "").trim();
+  const locationName = String(payload.locationName || "").trim();
+  const locationPasscode = String(payload.locationPasscode || "").trim();
   const requestType = String(payload.requestType || "").trim();
   const dateEntry = parseMaterialEntryDate(payload.date);
   const rawTime = String(payload.time || "").trim();
@@ -6042,6 +6044,31 @@ app.post("/api/material-entry-form", async (req, res) => {
   let transaction;
   try {
     pool = await new sql.ConnectionPool(getSqlConfig()).connect();
+
+    if (locationPasscode) {
+      const passcodeRequest = pool.request();
+      passcodeRequest.input("locationCode", sql.NVarChar(100), locationCode);
+      passcodeRequest.input("locationName", sql.NVarChar(200), locationName);
+      passcodeRequest.input("locationPasscode", sql.NVarChar(50), locationPasscode);
+      const passcodeResult = await passcodeRequest.query(`
+        SELECT TOP 1 ID
+        FROM dbo.IOCLUtilityCredentials
+        WHERE
+          (
+            LOCATION_CODE = @locationCode
+            OR (@locationName <> '' AND LOCATION_NAME = @locationName)
+          )
+          AND PASSCODE = @locationPasscode
+      `);
+
+      if (!passcodeResult.recordset?.length) {
+        return res.status(401).json({
+          success: false,
+          message: "Invalid passcode for the selected location.",
+        });
+      }
+    }
+
     const selectedOfficer = officerSelection.match(/^(.*?)\s*\(([^()]*)\)$/);
     const officerName = selectedOfficer
       ? selectedOfficer[1].trim()

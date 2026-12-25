@@ -79,9 +79,9 @@ function FormField({
   insertedMaterialEntryId,
   ...props
 }) {
-  const {userName, userType} = useSelector((state) => state.myApp);
- const t = useBilingual();
- const isSuperAdmin = userType === "SUPER_ADMIN";
+  const { userName, userType } = useSelector((state) => state.myApp);
+  const t = useBilingual();
+  const isSuperAdmin = userType === "SUPER_ADMIN";
   return (
     <label className={`mm-field`}>
       <span className="mm-field-label">{t(label)}</span>
@@ -91,7 +91,11 @@ function FormField({
           multiline
           variant="outlined"
           value={value}
-          disabled={insertedMaterialEntryId && issuerName.trim().toLowerCase()!=userName.trim().toLowerCase() && !isSuperAdmin}
+          disabled={
+            insertedMaterialEntryId &&
+            issuerName.trim().toLowerCase() != userName.trim().toLowerCase() &&
+            !isSuperAdmin
+          }
           {...props}
           style={{ backgroundColor: "white" }}
           inputProps={{
@@ -132,7 +136,12 @@ function FormField({
               value={value ? dayjs(value, "DD-MM-YYYY") : null}
               format="DD-MM-YYYY"
               onChange={props.onChange}
-              disabled={insertedMaterialEntryId  && issuerName.trim().toLowerCase()!=userName.trim().toLowerCase() && !isSuperAdmin}
+              disabled={
+                insertedMaterialEntryId &&
+                issuerName.trim().toLowerCase() !=
+                  userName.trim().toLowerCase() &&
+                !isSuperAdmin
+              }
               slotProps={{
                 textField: {
                   fullWidth: true,
@@ -162,7 +171,12 @@ function FormField({
               value={value ? dayjs(value, "HH:mm:ss") : null}
               format="HH:mm:ss"
               onChange={props.onChange}
-              disabled={insertedMaterialEntryId && issuerName.trim().toLowerCase()!=userName.trim().toLowerCase() && !isSuperAdmin}
+              disabled={
+                insertedMaterialEntryId &&
+                issuerName.trim().toLowerCase() !=
+                  userName.trim().toLowerCase() &&
+                !isSuperAdmin
+              }
               slotProps={{
                 textField: {
                   fullWidth: true,
@@ -262,7 +276,11 @@ function FormField({
           fullWidth
           variant="outlined"
           value={value}
-          disabled={insertedMaterialEntryId && issuerName.trim().toLowerCase()!=userName.trim().toLowerCase() && !isSuperAdmin}
+          disabled={
+            insertedMaterialEntryId &&
+            issuerName.trim().toLowerCase() != userName.trim().toLowerCase() &&
+            !isSuperAdmin
+          }
           {...props}
           style={{ backgroundColor: "white" }}
           inputProps={{
@@ -423,7 +441,9 @@ function ImportTable({
                     );
                     return (
                       <td key={column}>
-                        {isEditing && column !== "Approval_Status" && column !== "Officer_Name" ? (
+                        {isEditing &&
+                        column !== "Approval_Status" &&
+                        column !== "Officer_Name" ? (
                           <TextField
                             size="small"
                             type={column === "Date_Entry" ? "date" : "text"}
@@ -446,9 +466,11 @@ function ImportTable({
                             }}
                           />
                         ) : column === "Date_Entry" ? (
-                          parsedDate.isValid()
-                            ? parsedDate.format("DD-MM-YYYY")
-                            : ""
+                          parsedDate.isValid() ? (
+                            parsedDate.format("DD-MM-YYYY")
+                          ) : (
+                            ""
+                          )
                         ) : (
                           (record[column] ?? "")
                         )}
@@ -570,122 +592,128 @@ function RegisterTable({
       <div className="mm-register-scroll">
         <Table bordered hover className="ttes_table">
           <thead className="table-head">
-          <tr>
-            {hasSelectionColumn ? (
-              <th
-                className="mm-register-select-column"
-                style={{ width: "42px", textAlign: "center" }}
-              >
-                <input
-                  ref={selectAllRef}
-                  type="checkbox"
-                  aria-label="Select all register rows"
-                  checked={allRowsSelected}
-                  disabled={rows.length === 0}
-                  onChange={(event) => onSelectAllRows?.(event.target.checked)}
-                />
-              </th>
-            ) : null}
-            {columns.map((column) => (
-              <th
-                key={column}
-                className={
-                  [
-                    "SL No",
-                    "ID",
-                    "Quantity",
-                    "Vehicle No",
-                    "Date",
-                    "From",
-                    "To",
-                    "Gate Pass No",
-                  ].includes(column)
-                    ? "mm-centered-column"
-                    : undefined
-                }
-              >
-                {t(column)}
-              </th>
-            ))}
-            {className === "mm-entry-table" ? null : (
-              <th style={{ textAlign: "center", width: "160px" }}>{t("Print")}</th>
-            )}
-          </tr>
+            <tr>
+              {hasSelectionColumn ? (
+                <th
+                  className="mm-register-select-column"
+                  style={{ width: "42px", textAlign: "center" }}
+                >
+                  <input
+                    ref={selectAllRef}
+                    type="checkbox"
+                    aria-label="Select all register rows"
+                    checked={allRowsSelected}
+                    disabled={rows.length === 0}
+                    onChange={(event) =>
+                      onSelectAllRows?.(event.target.checked)
+                    }
+                  />
+                </th>
+              ) : null}
+              {columns.map((column) => (
+                <th
+                  key={column}
+                  className={
+                    [
+                      "SL No",
+                      "ID",
+                      "Quantity",
+                      "Vehicle No",
+                      "Date",
+                      "From",
+                      "To",
+                      "Gate Pass No",
+                    ].includes(column)
+                      ? "mm-centered-column"
+                      : undefined
+                  }
+                >
+                  {t(column)}
+                </th>
+              ))}
+              {className === "mm-entry-table" ? null : (
+                <th style={{ textAlign: "center", width: "160px" }}>
+                  {t("Print")}
+                </th>
+              )}
+            </tr>
           </thead>
           <tbody>
-          {filteredRows.length ? (
-            filteredRows.map((row, index) => {
-              const isSelected = selectedRowIds.includes(String(row.ID));
-              const selectedCellStyle = isSelected
-                ? { backgroundColor: "#eaf4ff" }
-                : undefined;
-              return (
-                <tr
-                  key={row.ID || `${row["SL No"]}-${index}`}
-                  aria-selected={hasSelectionColumn ? isSelected : undefined}
-                  onClick={onToggleRow ? () => onToggleRow(row.ID) : undefined}
-                  style={{
-                    cursor: onToggleRow ? "pointer" : undefined,
-                  }}
-                >
-                  {hasSelectionColumn ? (
-                    <td
-                      className="mm-register-select-column"
-                      style={{
-                        width: "42px",
-                        textAlign: "center",
-                        ...(selectedCellStyle || {}),
-                      }}
-                    >
-                      <input
-                        type="checkbox"
-                        aria-label={`Select gate pass ${row["Gate Pass No"] || ""}`}
-                        checked={isSelected}
-                        disabled={!onToggleRow}
-                        onClick={(event) => event.stopPropagation()}
-                        onChange={() => onToggleRow?.(row.ID)}
-                      />
-                    </td>
-                  ) : null}
-                  {columns.map((column) => (
-                    <td key={column} style={selectedCellStyle}>
-                      {row[column] ?? ""}
-                    </td>
-                  ))}
-                  {className === "mm-entry-table" ? null : (
-                    <td
-                      style={{
-                        textAlign: "center",
-                        ...(selectedCellStyle || {}),
-                      }}
-                    >
-                      <IconButton
-                        type="button"
-                        size="small"
-                        aria-label={`Print gate pass ${row["Gate Pass No"] || ""}`}
-                        title="Print gate pass"
-                        disabled={!onPrintRow || printing}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          onPrintRow?.(row);
+            {filteredRows.length ? (
+              filteredRows.map((row, index) => {
+                const isSelected = selectedRowIds.includes(String(row.ID));
+                const selectedCellStyle = isSelected
+                  ? { backgroundColor: "#eaf4ff" }
+                  : undefined;
+                return (
+                  <tr
+                    key={row.ID || `${row["SL No"]}-${index}`}
+                    aria-selected={hasSelectionColumn ? isSelected : undefined}
+                    onClick={
+                      onToggleRow ? () => onToggleRow(row.ID) : undefined
+                    }
+                    style={{
+                      cursor: onToggleRow ? "pointer" : undefined,
+                    }}
+                  >
+                    {hasSelectionColumn ? (
+                      <td
+                        className="mm-register-select-column"
+                        style={{
+                          width: "42px",
+                          textAlign: "center",
+                          ...(selectedCellStyle || {}),
                         }}
                       >
-                        <PrintIcon color="secondary" />
-                      </IconButton>
-                    </td>
-                  )}
-                </tr>
-              );
-            })
-          ) : (
-            <tr className="mm-empty-row">
-              <td colSpan={columns.length + (hasSelectionColumn ? 2 : 0)}>
-                {normalizedTableSearch
-                  ? `No records match “${tableSearch.trim()}”.`
-                  : "No records to display"}
-              </td>
-            </tr>
-          )}
+                        <input
+                          type="checkbox"
+                          aria-label={`Select gate pass ${row["Gate Pass No"] || ""}`}
+                          checked={isSelected}
+                          disabled={!onToggleRow}
+                          onClick={(event) => event.stopPropagation()}
+                          onChange={() => onToggleRow?.(row.ID)}
+                        />
+                      </td>
+                    ) : null}
+                    {columns.map((column) => (
+                      <td key={column} style={selectedCellStyle}>
+                        {row[column] ?? ""}
+                      </td>
+                    ))}
+                    {className === "mm-entry-table" ? null : (
+                      <td
+                        style={{
+                          textAlign: "center",
+                          ...(selectedCellStyle || {}),
+                        }}
+                      >
+                        <IconButton
+                          type="button"
+                          size="small"
+                          aria-label={`Print gate pass ${row["Gate Pass No"] || ""}`}
+                          title="Print gate pass"
+                          disabled={!onPrintRow || printing}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            onPrintRow?.(row);
+                          }}
+                        >
+                          <PrintIcon color="secondary" />
+                        </IconButton>
+                      </td>
+                    )}
+                  </tr>
+                );
+              })
+            ) : (
+              <tr className="mm-empty-row">
+                <td colSpan={columns.length + (hasSelectionColumn ? 2 : 0)}>
+                  {normalizedTableSearch
+                    ? `No records match “${tableSearch.trim()}”.`
+                    : "No records to display"}
+                </td>
+              </tr>
+            )}
           </tbody>
         </Table>
       </div>
@@ -800,13 +828,10 @@ function MaterialForm({
   const [selectedImportRow, setSelectedImportRow] = useState(null);
   const [importActionLoadingId, setImportActionLoadingId] = useState(null);
   const [formClearKey, setFormClearKey] = useState(0);
-    const {
-      locationCode,
-      userName,
-      userType,
-      navBarComponent
-    } = useSelector((state) => state.myApp);
-    const isSuperAdmin = userType === "SUPER_ADMIN";
+  const { locationCode, userName, userType, navBarComponent } = useSelector(
+    (state) => state.myApp,
+  );
+  const isSuperAdmin = userType === "SUPER_ADMIN";
   useEffect(() => {
     registerRequestId.current += 1;
     setRegisterRows([]);
@@ -876,7 +901,7 @@ function MaterialForm({
     setOutwardNo,
     setOutwardOptions,
     setPendingTTListForOutward,
-    registerRows
+    registerRows,
   ]);
   const isInwardOutward =
     details.type === "vehicle_inward" || details.type === "vehicle_outward";
@@ -997,7 +1022,9 @@ function MaterialForm({
   };
 
   const handleDeleteImportRow = async (record) => {
-    if (!window.confirm("Are you sure you want to delete this material request?")) {
+    if (
+      !window.confirm("Are you sure you want to delete this material request?")
+    ) {
       return;
     }
 
@@ -1286,7 +1313,8 @@ function MaterialForm({
     if (time == "") return alert(t("Please select Time"));
     if (issuerName == "") return alert(t("Please select Issuer Name"));
     if (contractorName == "") return alert(t("Please enter Contractor Name"));
-    if (contractorMobile == "") return alert(t("Please enter Contractor Mobile"));
+    if (contractorMobile == "")
+      return alert(t("Please enter Contractor Mobile"));
     if (!/^\d{10}$/.test(contractorMobile)) {
       alert(t("Contractor mobile must contain exactly 10 digits."));
       return;
@@ -1296,7 +1324,8 @@ function MaterialForm({
       !/^\d{12}$/.test(contractorAadhaar)
     )
       return alert(t("Contractor Aadhaar must contain exactly 12 digits."));
-    if (contractorPerson == "") return alert(t("Please enter Contractor Person"));
+    if (contractorPerson == "")
+      return alert(t("Please enter Contractor Person"));
     if (securityName == "") return alert(t("Please enter Security Name"));
     if (material == "") return alert(t("Please enter Material"));
     if (content == "") return alert(t("Please enter Content"));
@@ -1385,7 +1414,7 @@ function MaterialForm({
         alert(
           `${result.message || "Record submitted successfully!"}\n${
             result.gatePassNo
-              ? `${(details.type === "vehicle_inward" || isIncoming) ? "Inward" : "Outward"} Gate Pass No : ${result.gatePassNo}`
+              ? `${details.type === "vehicle_inward" || isIncoming ? "Inward" : "Outward"} Gate Pass No : ${result.gatePassNo}`
               : ""
           }`,
         );
@@ -1401,9 +1430,9 @@ function MaterialForm({
     }
   };
 
-  useEffect(()=>{
-    handleClear()
-  },[navBarComponent])
+  useEffect(() => {
+    handleClear();
+  }, [navBarComponent]);
 
   return (
     <>
@@ -1649,7 +1678,10 @@ function MaterialForm({
             issuerName={issuerName}
             onChange={(e) => setRemarks(e.target.value)}
           />
-          {!(details.type === "vehicle_inward" || details.type === "vehicle_outward") ? (
+          {!(
+            details.type === "vehicle_inward" ||
+            details.type === "vehicle_outward"
+          ) ? (
             <div
               className="mm-person-choice mm-field"
               role="group"
@@ -1664,7 +1696,11 @@ function MaterialForm({
                     type="radio"
                     name="mm-entry-mode"
                     value="By Person"
-                    disabled={insertedMaterialEntryId && issuerName.trim().toLowerCase()!=userName.trim().toLowerCase()}
+                    disabled={
+                      insertedMaterialEntryId &&
+                      issuerName.trim().toLowerCase() !=
+                        userName.trim().toLowerCase()
+                    }
                     checked={isByVehicle === false}
                     onChange={() => {
                       setIsByVehicle(false);
@@ -1678,7 +1714,11 @@ function MaterialForm({
                     type="radio"
                     name="mm-entry-mode"
                     value="By Vehicle"
-                    disabled={insertedMaterialEntryId && issuerName.trim().toLowerCase()!=userName.trim().toLowerCase()}
+                    disabled={
+                      insertedMaterialEntryId &&
+                      issuerName.trim().toLowerCase() !=
+                        userName.trim().toLowerCase()
+                    }
                     checked={isByVehicle === true}
                     onChange={() => setIsByVehicle(true)}
                   />{" "}
@@ -1819,7 +1859,10 @@ function MaterialForm({
           rows={importRows}
           loading={importLoading}
           selectedRowId={selectedImportRow?.ID}
-          canManageRows={issuerName.trim().toLowerCase()==userName.trim().toLowerCase() || isSuperAdmin}
+          canManageRows={
+            issuerName.trim().toLowerCase() == userName.trim().toLowerCase() ||
+            isSuperAdmin
+          }
           actionLoadingId={importActionLoadingId}
           onSaveRow={handleSaveImportRow}
           onDeleteRow={handleDeleteImportRow}
@@ -1830,14 +1873,8 @@ function MaterialForm({
         />
 
         <div className="mm-actions sec-3">
-          <label
-            className="mm-field mm-register-date"
-          >
-            <span
-              className="mm-field-label"
-            >
-              {t("FROM")}
-            </span>
+          <label className="mm-field mm-register-date">
+            <span className="mm-field-label">{t("FROM")}</span>
             <LocalizationProvider dateAdapter={AdapterDayjs}>
               <DemoItem>
                 <DatePicker
@@ -1874,14 +1911,8 @@ function MaterialForm({
               </DemoItem>
             </LocalizationProvider>
           </label>
-          <label
-            className="mm-field mm-register-date"
-          >
-            <span
-              className="mm-field-label"
-            >
-              {t("TO")}
-            </span>
+          <label className="mm-field mm-register-date">
+            <span className="mm-field-label">{t("TO")}</span>
             <LocalizationProvider dateAdapter={AdapterDayjs}>
               <DemoItem>
                 <DatePicker
@@ -1951,15 +1982,15 @@ function MaterialForm({
             PRINT GATEPASS
           </ActionButton>
           <ActionButton
-          onClick={()=>{
-            setRegisterRows([])
-            setRegisterView("details");
-            setRegisterLoadingView('')
-            setSelectedRegisterRowIds([]);
-          }}
+            onClick={() => {
+              setRegisterRows([]);
+              setRegisterView("details");
+              setRegisterLoadingView("");
+              setSelectedRegisterRowIds([]);
+            }}
           >
             CLEAR GRIDVIEW
-            </ActionButton>
+          </ActionButton>
           {details.type === "ioc_returnable" ||
           details.type === "contractor_returnable" ? (
             <ActionButton
@@ -1974,7 +2005,8 @@ function MaterialForm({
                 : "SHOW NOT RETURNED"}
             </ActionButton>
           ) : null}
-          {details.type === "vehicle_outward" || details.type === "vehicle_inward" ? (
+          {details.type === "vehicle_outward" ||
+          details.type === "vehicle_inward" ? (
             <ActionButton
               type="button"
               disabled={pdfLoading}
@@ -2014,10 +2046,11 @@ function MaterialForm({
 
 export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
   const t = useBilingual();
-  const localLanguageCode = useSelector((state) => state.myApp.localLanguageCode);
-  const { officerList, contractorList, fullOfficerList, userName, userType } = useSelector(
-    (state) => state.myApp,
+  const localLanguageCode = useSelector(
+    (state) => state.myApp.localLanguageCode,
   );
+  const { officerList, contractorList, fullOfficerList, userName, userType } =
+    useSelector((state) => state.myApp);
   const [fromLocation, setFromLocation] = useState("");
   const [toLocation, setToLocation] = useState("");
   const [contractorName, setContractorName] = useState("");
@@ -2096,7 +2129,9 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
     : [...new Set(location_securityList.map((item) => item["OFFICER_NAME"]))];
 
   return (
-    <div className={`mm-page d-flex flex-column align-items-start justify-content-start w-100${localLanguageCode && localLanguageCode !== "en" ? " mm-bilingual" : ""}`}>
+    <div
+      className={`mm-page d-flex flex-column align-items-start justify-content-start w-100${localLanguageCode && localLanguageCode !== "en" ? " mm-bilingual" : ""}`}
+    >
       <NavbarMaterialManagement
         onOpenEntryForm={() => setShowEntryForm(true)}
         showEntryForm={showEntryForm}
@@ -2121,7 +2156,9 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
                       Boolean(insertedMaterialEntryId) &&
                       userType !== "SUPER_ADMIN" &&
                       issuerName.trim().toLowerCase() !==
-                        String(userName || "").trim().toLowerCase()
+                        String(userName || "")
+                          .trim()
+                          .toLowerCase()
                     }
                     options={pendingTTListForOutward.map((option) => ({
                       value: String(option.inwardNo),
@@ -2138,31 +2175,30 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
                       if (!selectedInward) return;
 
                       const values = selectedInward.formValues || {};
-                        setFromLocation(values.toLocation || "");
-                        setToLocation(values.fromLocation || "");
-                        setContractorName(toTitleCase(values.contractorName));
-                        setContractorMobile(
-                          String(values.contractorMobile || ""),
-                        );
-                        setContractorAadhaar(
-                          String(values.contractorAadhaar || ""),
-                        );
-                        setContractorPerson(values.contractorPerson || "");
-                        if(details.type === "vehicle_outward") {
+                      setFromLocation(values.toLocation || "");
+                      setToLocation(values.fromLocation || "");
+                      setContractorName(toTitleCase(values.contractorName));
+                      setContractorMobile(
+                        String(values.contractorMobile || ""),
+                      );
+                      setContractorAadhaar(
+                        String(values.contractorAadhaar || ""),
+                      );
+                      setContractorPerson(values.contractorPerson || "");
+                      if (details.type === "vehicle_outward") {
                         setMaterial(values.material || "");
                         setContent(values.content || "");
                         setPurpose(values.purpose || "");
                         setRemarks(values.remarks || "");
                         setQuantity(String(values.quantity || ""));
-                        }
-                        setIsByVehicle(true);
-                        setVehicleNo(values.vehicleNo || "");
+                      }
+                      setIsByVehicle(true);
+                      setVehicleNo(values.vehicleNo || "");
                       setDriverName(values.driverName || "");
                       setHelperName(values.helperName || "");
                       setDriverMobile(String(values.driverMobile || ""));
                       setDriverAadhaar(String(values.driverAadhaar || ""));
                       setDriverLicense(values.driverLicense || "");
-                      
                     }}
                   />
                   <IconButton

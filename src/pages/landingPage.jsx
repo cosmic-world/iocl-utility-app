@@ -54,11 +54,9 @@ export default function LandingPage({
   setShowEntryForm,
 }) {
   const dispatch = useDispatch();
-  const {
-    navBarComponent,
-    authorized,
-    applicationEntitlements,
-  } = useSelector((state) => state.myApp);
+  const { navBarComponent, authorized, applicationEntitlements } = useSelector(
+    (state) => state.myApp,
+  );
 
   useEffect(() => {
     const applicationCode = APPLICATION_ROUTE_CODES[navBarComponent];
@@ -71,7 +69,8 @@ export default function LandingPage({
       return undefined;
     }
 
-    const accessValidTill = entitlement.accessValidTill ?? entitlement.validTill;
+    const accessValidTill =
+      entitlement.accessValidTill ?? entitlement.validTill;
     const validTill = accessValidTill
       ? new Date(accessValidTill).getTime()
       : Number.NaN;
@@ -160,7 +159,7 @@ export default function LandingPage({
           setShowEntryForm={setShowEntryForm}
         />
       ) : null}
-      {navBarComponent === "ttInOutDashboard" ? <TT_In_Out/> : null}
+      {navBarComponent === "ttInOutDashboard" ? <TT_In_Out /> : null}
     </div>
   );
 }

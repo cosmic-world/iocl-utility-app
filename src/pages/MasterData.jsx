@@ -255,7 +255,9 @@ export default function MasterData() {
         className="d-flex flex-column justify-content-center align-items-center w-100 p-2 mt-2"
         style={{ border: "1px dashed #ccc" }}
       >
-        <div className={`d-flex flex-wrap justify-content-center gap-2 align-items-center w-100 p-2${localLanguageCode && localLanguageCode !== "en" ? " tt-bilingual-fields" : ""}`}>
+        <div
+          className={`d-flex flex-wrap justify-content-center gap-2 align-items-center w-100 p-2${localLanguageCode && localLanguageCode !== "en" ? " tt-bilingual-fields" : ""}`}
+        >
           <div style={{ width: "100%", maxWidth: 350 }}>
             <Typography>{t("Location Name")}</Typography>
             <TextField

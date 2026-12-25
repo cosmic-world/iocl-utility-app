@@ -417,17 +417,20 @@ const ModifyRecords = () => {
             borderRadius: "1rem",
             padding: "0px",
             fontFamily: "Lucida Sans",
-            ...(localLanguageCode && localLanguageCode !== "en" && {
-              "& .MuiDataGrid-columnHeaderTitle": {
-                whiteSpace: "normal",
-                overflowWrap: "anywhere",
-                lineHeight: 1.3,
-              },
-            }),
+            ...(localLanguageCode &&
+              localLanguageCode !== "en" && {
+                "& .MuiDataGrid-columnHeaderTitle": {
+                  whiteSpace: "normal",
+                  overflowWrap: "anywhere",
+                  lineHeight: 1.3,
+                },
+              }),
           }}
           rows={rows}
           rowHeight={60}
-          columnHeaderHeight={localLanguageCode && localLanguageCode !== "en" ? 110 : 56}
+          columnHeaderHeight={
+            localLanguageCode && localLanguageCode !== "en" ? 110 : 56
+          }
           columns={
             localLanguageCode && localLanguageCode !== "en"
               ? columns.map((column) => ({

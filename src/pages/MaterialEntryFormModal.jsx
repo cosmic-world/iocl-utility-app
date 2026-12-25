@@ -87,9 +87,9 @@ export default function MaterialEntryFormModal({
   setShowEntryForm,
 }) {
   const t = useBilingual();
-  const { navBarComponent, locationList, locationCode, localLanguageCode } = useSelector(
-    (state) => state.myApp,
-  );
+  const { locationList, locationCode, localLanguageCode, selectedTerminal } =
+    useSelector((state) => state.myApp);
+  const locationName = selectedTerminal[selectedTerminal.length - 1];
   const [form, setForm] = useState({});
   const options = [];
   (locationList || [])
@@ -100,7 +100,6 @@ export default function MaterialEntryFormModal({
         value: location.LOCATION_NAME,
       });
     });
-
   const onHide = () => {
     setShowEntryForm(false);
     setForm({});
@@ -111,14 +110,14 @@ export default function MaterialEntryFormModal({
     .filter((item) => item.STATUS == "ACTIVE")
     .map((item) => toTitleCase(item["CONTRACTOR_NAME"]));
   const requestTypeList = [
-    {label:"IOCL Incoming", value: 'ioc_incoming'},
-    {label:"IOCL Non-Returnable", value: 'ioc_non_return'},
-    {label:"IOCL Returnable", value: 'ioc_returnable'},
-    {label:"Contractor Incoming", value: 'contractor_incoming'},
-    {label:"Contractor Non-Returnable", value: 'contractor_non_return'},
-    {label:"Contractor Returnable", value: 'contractor_returnable'},
-    {label:"Vehicle Inward", value: 'vehicle_inward'},
-    {label:"Vehicle Outward", value: 'vehicle_outward'},
+    { label: "IOCL Incoming", value: "ioc_incoming" },
+    { label: "IOCL Non-Returnable", value: "ioc_non_return" },
+    { label: "IOCL Returnable", value: "ioc_returnable" },
+    { label: "Contractor Incoming", value: "contractor_incoming" },
+    { label: "Contractor Non-Returnable", value: "contractor_non_return" },
+    { label: "Contractor Returnable", value: "contractor_returnable" },
+    { label: "Vehicle Inward", value: "vehicle_inward" },
+    { label: "Vehicle Outward", value: "vehicle_outward" },
   ];
   useEffect(() => {
     if (show) {
@@ -150,10 +149,16 @@ export default function MaterialEntryFormModal({
     const finalValue = numericFieldLimits[name]
       ? nextValue.replace(/\D/g, "").slice(0, numericFieldLimits[name])
       : nextValue;
-    if(name=='requestType' && (finalValue === 'vehicle_inward' || finalValue === 'vehicle_outward')) {
+    if (
+      name == "requestType" &&
+      (finalValue === "vehicle_inward" || finalValue === "vehicle_outward")
+    ) {
       setForm((current) => ({ ...current, ["personOrVehicle"]: "Vehicle" }));
-    }
-    else if(name=='requestType' && (finalValue !== 'vehicle_inward' && finalValue !== 'vehicle_outward')) {
+    } else if (
+      name == "requestType" &&
+      finalValue !== "vehicle_inward" &&
+      finalValue !== "vehicle_outward"
+    ) {
       setForm((current) => ({ ...current, ["personOrVehicle"]: "" }));
     }
     setForm((current) => ({ ...current, [name]: finalValue }));
@@ -185,6 +190,9 @@ export default function MaterialEntryFormModal({
     const requiredFields = [
       ["Location name", form.locationName],
       ["Location code", form.locationCode],
+      ...(selectedTerminal == ""
+        ? [["Location passcode", form.locationPasscode]]
+        : []),
       ["Type of request", form.requestType],
       ["Entry date", form.date],
       ["Entry time", form.time],
@@ -301,8 +309,7 @@ export default function MaterialEntryFormModal({
       const response = await fetch(apiUrl("/api/material-entry-form"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, locationCode: form.locationCode
-         }),
+        body: JSON.stringify({ ...form, locationCode: form.locationCode }),
       });
       const data = await response.json();
       if (!response.ok) {
@@ -334,7 +341,9 @@ export default function MaterialEntryFormModal({
         <div>
           <Modal.Title>{t("Material In / Out Request")}</Modal.Title>
           <div className="material-entry-subtitle">
-            {t("Complete the request details and submit it to the approving officer.")}
+            {t(
+              "Complete the request details and submit it to the approving officer.",
+            )}
           </div>
         </div>
       </Modal.Header>
@@ -369,6 +378,7 @@ export default function MaterialEntryFormModal({
                       ...current,
                       locationName: selectedLocation?.value || "",
                       locationCode: selectedLocation?.label || "",
+                      locationPasscode: "",
                       officerName: "",
                     }));
                   }}
@@ -398,6 +408,18 @@ export default function MaterialEntryFormModal({
                 />
               </Form.Group>
             </Col>
+
+            {selectedTerminal == "" ? (
+              <EntryField
+                label="Location passcode"
+                name="locationPasscode"
+                value={form.locationPasscode}
+                onChange={handleChange}
+                required
+                maxLength={50}
+                placeholder="Confirm location passcode"
+              />
+            ) : null}
 
             <Col xs={12} md={6} lg={4}>
               <Form.Group controlId="material-entry-Typeofrequest">
@@ -444,6 +466,7 @@ export default function MaterialEntryFormModal({
               onChange={handleChange}
               required
               maxLength={50}
+              placeholder="Enter from location"
             />
             <EntryField
               label="To"
@@ -452,6 +475,7 @@ export default function MaterialEntryFormModal({
               onChange={handleChange}
               required
               maxLength={50}
+              placeholder="Enter to location"
             />
           </FormSection>
 
@@ -463,7 +487,8 @@ export default function MaterialEntryFormModal({
             <Col xs={12} md={6} lg={4}>
               <Form.Group controlId="material-entry-officerName">
                 <Form.Label>
-                  {t("Approving officer")} <span className="text-danger">*</span>
+                  {t("Approving officer")}{" "}
+                  <span className="text-danger">*</span>
                 </Form.Label>
                 <Form.Select
                   name="officerName"
@@ -717,6 +742,7 @@ export default function MaterialEntryFormModal({
               onChange={handleChange}
               required
               maxLength={50}
+              placeholder="Enter person responsible"
             />
           </FormSection>
 
@@ -738,6 +764,7 @@ export default function MaterialEntryFormModal({
                   onChange={handleChange}
                   required
                   maxLength={200}
+                  placeholder="Enter material details"
                 />
               </Form.Group>
             </Col>
@@ -754,6 +781,7 @@ export default function MaterialEntryFormModal({
                   onChange={handleChange}
                   required
                   maxLength={200}
+                  placeholder="Enter contents"
                 />
               </Form.Group>
             </Col>
@@ -770,6 +798,7 @@ export default function MaterialEntryFormModal({
                   onChange={handleChange}
                   required
                   maxLength={200}
+                  placeholder="Enter purpose"
                 />
               </Form.Group>
             </Col>
@@ -780,6 +809,7 @@ export default function MaterialEntryFormModal({
               onChange={handleChange}
               required
               maxLength={50}
+              placeholder="Enter quantity"
             />
             <EntryField
               label="Challan number / LR no"
@@ -787,6 +817,7 @@ export default function MaterialEntryFormModal({
               value={form.challanNo}
               onChange={handleChange}
               maxLength={50}
+              placeholder="Enter challan number / LR no"
             />
             <Col xs={12} md={6} lg={4}>
               <Form.Group controlId="material-entry-remarks">
@@ -798,6 +829,7 @@ export default function MaterialEntryFormModal({
                   value={form.remarks ?? ""}
                   onChange={handleChange}
                   maxLength={50}
+                  placeholder="Enter remarks"
                 />
               </Form.Group>
             </Col>
@@ -811,14 +843,18 @@ export default function MaterialEntryFormModal({
             <Col xs={12} md={6} lg={4}>
               <Form.Group controlId="material-entry-personOrVehicle">
                 <Form.Label>
-                  {t("Person or vehicle")} <span className="text-danger">*</span>
+                  {t("Person or vehicle")}{" "}
+                  <span className="text-danger">*</span>
                 </Form.Label>
                 <Form.Select
                   name="personOrVehicle"
                   value={form.personOrVehicle ?? ""}
                   onChange={handleChange}
                   required
-                  disabled={form.requestType === 'vehicle_inward' || form.requestType === 'vehicle_outward'}
+                  disabled={
+                    form.requestType === "vehicle_inward" ||
+                    form.requestType === "vehicle_outward"
+                  }
                 >
                   <option value="">{t("By Person or By Vehicle")}</option>
                   <option value="Person">{t("Person")}</option>
@@ -835,6 +871,7 @@ export default function MaterialEntryFormModal({
                   onChange={handleChange}
                   required
                   maxLength={50}
+                  placeholder="Enter vehicle number"
                 />
                 <EntryField
                   label="Driver name"
@@ -843,6 +880,7 @@ export default function MaterialEntryFormModal({
                   onChange={handleChange}
                   required
                   maxLength={50}
+                  placeholder="Enter driver name"
                 />
                 <EntryField
                   label="Helper name"
@@ -850,6 +888,7 @@ export default function MaterialEntryFormModal({
                   value={form.helperName}
                   onChange={handleChange}
                   maxLength={50}
+                  placeholder="Enter helper name"
                 />
                 <EntryField
                   label="Driver mobile (10-digit)"
@@ -879,6 +918,7 @@ export default function MaterialEntryFormModal({
                   onChange={handleChange}
                   required
                   maxLength={50}
+                  placeholder="Enter driver license"
                 />
               </>
             ) : null}
