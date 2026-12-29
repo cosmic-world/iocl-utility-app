@@ -5025,7 +5025,7 @@ const materialRequestTypes = {
     incoming: false,
     returnable: false,
     typeOfRequest: "Contractor Material Non-Returnable Outward",
-    destinationTable: "Contractor Non-Return",
+    destinationTable: "Contractor Non-Returnable",
   },
   vehicle_inward: {
     table: null,
