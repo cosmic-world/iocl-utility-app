@@ -95,13 +95,17 @@ export default function Header({}) {
       expiresAt = Date.now() + SESSION_DURATION_MS;
       window.sessionStorage.setItem(SESSION_EXPIRY_KEY, String(expiresAt));
     }
-
+    
     const timeout = window.setTimeout(
       () => signOut(dispatch, true),
       Math.max(0, expiresAt - Date.now()),
     );
     return () => window.clearTimeout(timeout);
   }, [authorized, dispatch]);
+  let expiresAt = Number(window.sessionStorage.getItem(SESSION_EXPIRY_KEY));
+  const sessionTime = parseInt(
+    (expiresAt - Date.now()) / 1000,
+  );
 
   return (
     <div
@@ -369,21 +373,14 @@ export default function Header({}) {
         </label>
       </div>
 
-      <div
-        className={`header-locationName h-100 flex-grow-1
-      d-none d-xxl-flex justify-content-center align-items-center text-white user-select-none`}
-      >
-        {`${selectedApplication} ${selectedTerminal != "" ? "-" : ""} ${selectedTerminal[1] || ""}`}
-      </div>
-
-      {userName ? (
+            {userName ? (
         <div
           className="d-none d-xxl-flex justify-content-center align-items-center h-100 mx-1"
           title={userName}
           style={{
             color: "#1976d2",
             fontWeight: "bold",
-            borderRight: userType != "" ? "1px solid #1976d2" : null,
+            borderLeft: userType != "" ? "1px solid #1976d2" : null,
             width: 300,
             overflow: "hidden",
           }}
@@ -406,6 +403,13 @@ export default function Header({}) {
         </div>
       ) : null}
 
+      <div
+        className={`header-locationName h-100 flex-grow-1
+      d-none d-xxl-flex justify-content-center align-items-center text-white user-select-none`}
+      >
+        {`${selectedApplication} ${selectedTerminal != "" ? "-" : ""} ${selectedTerminal[1] || ""}`}
+      </div>
+
       {userType != "" ? (
         <div
           className="d-none d-xxl-flex justify-content-center align-items-center h-100"
@@ -413,6 +417,7 @@ export default function Header({}) {
             color: "#1976d2",
             fontWeight: "bold",
             width: 250,
+            borderRight: userType != "" ? "1px solid #1976d2" : null,
           }}
         >
           <label>{`Role:`}&nbsp;</label>
@@ -430,13 +435,82 @@ export default function Header({}) {
         </div>
       ) : null}
 
+        {userType != "" ? (
+        <div
+          className="d-none d-xxl-flex justify-content-center align-items-center h-100"
+          style={{
+          color: "#1976d2",
+          fontWeight: "bold",
+          margin: "0px 10px 0px 10px",
+          }}
+        >
+          <label>
+            {"Session Time :"}&nbsp;
+          </label>
+          <div>
+            <label
+              style={{
+                fontWeight: "bold",
+                fontSize: 25,
+                fontFamily: "monospace",
+                color: "orange",
+              }}
+            >
+              {Math.floor(sessionTime / 3600)
+                .toString()
+                .padStart(2, "0")}
+            </label>
+            <label
+            style={{
+                fontWeight: "bold",
+                fontSize: 25,
+                fontFamily: "monospace",
+                color: "orange",
+              }}
+            >
+              :
+            </label>
+            <label
+              style={{
+                fontWeight: "bold",
+                fontSize: 25,
+                fontFamily: "monospace",
+                color: "orange",
+              }}
+            >
+              {Math.floor((sessionTime % 3600) / 60)
+                .toString()
+                .padStart(2, "0")}
+            </label>
+            <label
+              style={{
+                fontWeight: "bold",
+                fontSize: 25,
+                fontFamily: "monospace",
+                color: "orange",
+              }}
+            >
+              :
+            </label>
+            <label
+              style={{
+                fontWeight: "bold",fontSize: 25,
+                fontFamily: "monospace",
+                color: "orange",
+              }}
+            >
+              {((sessionTime % 3600) % 60).toString().padStart(2, "0")}
+            </label>
+          </div>
+        </div>
+        ) : null}
+
       <div
         className="d-none d-xxl-flex justify-content-center align-items-center h-100"
         style={{
           color: "#6c757d",
           fontWeight: 400,
           fontStyle: "italic",
-          // fontSize: "1.2rem",
           borderLeft: userType != "" ? "1px solid #1976d2" : null,
           width: 250,
         }}

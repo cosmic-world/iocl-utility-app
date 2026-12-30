@@ -1304,7 +1304,7 @@ function MaterialForm({
     setSelectedImportRow(null);
     setInsertedMaterialEntryId(null);
   };
-
+  
   const handleGenerate = async (e) => {
     e.preventDefault();
     if (fromLocation == "") return alert(t("Please enter From Location"));
@@ -1389,7 +1389,7 @@ function MaterialForm({
         isReturnable: isIncoming && isReturnable,
         personOrVehicle: isVehicleEntry ? "Vehicle" : "Person",
         materialType: details.type,
-        type: isInwardOutward ? "vehicle" : "material",
+        type: isInwardOutward || inwardNo!="" ? "vehicle" : "material",
       };
       // Submit to server
       const response = await fetch(apiUrl("/api/upload-material"), {
