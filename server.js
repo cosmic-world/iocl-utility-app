@@ -5582,7 +5582,7 @@ app.get("/api/material-register", async (req, res) => {
     pool = await new sql.ConnectionPool(getSqlConfig()).connect();
     const request = pool.request();
     request.input("locationCode", sql.NVarChar(100), locationCode);
-    const isEmptyVehicleRegister = sourceType === "vehicle_outward" || sourceType === "vehicle_inward";
+    const isEmptyVehicleRegister = sourceType === "vehicle_outward";
     const registerAlias = isEmptyVehicleRegister ? "outward" : "registerRecord";
     let query = isEmptyVehicleRegister
       ? `
