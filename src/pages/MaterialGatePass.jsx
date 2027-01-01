@@ -81,11 +81,11 @@ function FormField({
 }) {
   const { userName, userType } = useSelector((state) => state.myApp);
   const t = useBilingual();
-  const isSuperAdmin = userType === "SUPER_ADMIN";
+  const isSuperAdmin = userType == "SUPER_ADMIN";
   return (
     <label className={`mm-field`}>
       <span className="mm-field-label">{t(label)}</span>
-      {type === "textarea" ? (
+      {type == "textarea" ? (
         <TextField
           fullWidth
           multiline
@@ -129,7 +129,7 @@ function FormField({
             },
           }}
         />
-      ) : type === "date" ? (
+      ) : type == "date" ? (
         <LocalizationProvider dateAdapter={AdapterDayjs}>
           <DemoItem>
             <DatePicker
@@ -164,7 +164,7 @@ function FormField({
             />
           </DemoItem>
         </LocalizationProvider>
-      ) : type === "time" ? (
+      ) : type == "time" ? (
         <LocalizationProvider dateAdapter={AdapterDayjs}>
           <DemoItem>
             <TimePicker
@@ -198,7 +198,7 @@ function FormField({
             />
           </DemoItem>
         </LocalizationProvider>
-      ) : type === "select" ? (
+      ) : type == "select" ? (
         <Autocomplete
           className="w-100"
           options={options}
@@ -217,16 +217,16 @@ function FormField({
               ? value || null
               : options.find(
                   (option) =>
-                    (typeof option === "object" ? option.value : option) ===
+                    (typeof option == "object" ? option.value : option) ==
                     value,
                 ) || null
           }
           getOptionLabel={(option) =>
-            typeof option === "object" ? option.label : option
+            typeof option == "object" ? option.label : option
           }
           isOptionEqualToValue={(option, selected) =>
-            (typeof option === "object" ? option.value : option) ===
-            (typeof selected === "object" ? selected.value : selected)
+            (typeof option == "object" ? option.value : option) ==
+            (typeof selected == "object" ? selected.value : selected)
           }
           sx={{
             width: "100%",
@@ -414,10 +414,10 @@ function ImportTable({
           {filteredRows.length ? (
             filteredRows.map((record, index) => {
               const isSelected =
-                String(record.ID ?? index) === String(selectedRowId ?? "");
-              const isEditing = editingRowId === String(record.ID);
+                String(record.ID ?? index) == String(selectedRowId ?? "");
+              const isEditing = editingRowId == String(record.ID);
               const isActionLoading =
-                String(actionLoadingId ?? "") === String(record.ID);
+                String(actionLoadingId ?? "") == String(record.ID);
               return (
                 <tr
                   key={record.ID ?? index}
@@ -446,7 +446,7 @@ function ImportTable({
                         column !== "Officer_Name" ? (
                           <TextField
                             size="small"
-                            type={column === "Date_Entry" ? "date" : "text"}
+                            type={column == "Date_Entry" ? "date" : "text"}
                             value={editingRow[column] ?? ""}
                             onChange={(event) =>
                               setEditingRow((current) => ({
@@ -455,7 +455,7 @@ function ImportTable({
                               }))
                             }
                             inputProps={
-                              column === "Date_Entry"
+                              column == "Date_Entry"
                                 ? undefined
                                 : { "aria-label": `Edit ${column}` }
                             }
@@ -465,7 +465,7 @@ function ImportTable({
                               },
                             }}
                           />
-                        ) : column === "Date_Entry" ? (
+                        ) : column == "Date_Entry" ? (
                           parsedDate.isValid() ? (
                             parsedDate.format("DD-MM-YYYY")
                           ) : (
@@ -571,7 +571,7 @@ function RegisterTable({
   const selectedCount = rows.filter((row) =>
     selectedRowIds.includes(String(row.ID)),
   ).length;
-  const allRowsSelected = rows.length > 0 && selectedCount === rows.length;
+  const allRowsSelected = rows.length > 0 && selectedCount == rows.length;
   const someRowsSelected = selectedCount > 0 && !allRowsSelected;
 
   useEffect(() => {
@@ -603,7 +603,7 @@ function RegisterTable({
                     type="checkbox"
                     aria-label="Select all register rows"
                     checked={allRowsSelected}
-                    disabled={rows.length === 0}
+                    disabled={rows.length == 0}
                     onChange={(event) =>
                       onSelectAllRows?.(event.target.checked)
                     }
@@ -631,7 +631,7 @@ function RegisterTable({
                   {t(column)}
                 </th>
               ))}
-              {className === "mm-entry-table" ? null : (
+              {className == "mm-entry-table" ? null : (
                 <th style={{ textAlign: "center", width: "160px" }}>
                   {t("Print")}
                 </th>
@@ -680,7 +680,7 @@ function RegisterTable({
                         {row[column] ?? ""}
                       </td>
                     ))}
-                    {className === "mm-entry-table" ? null : (
+                    {className == "mm-entry-table" ? null : (
                       <td
                         style={{
                           textAlign: "center",
@@ -740,7 +740,7 @@ function ActionButton({
       }}
       {...props}
     >
-      {typeof children === "string" ? t(children.trim()) : children}
+      {typeof children == "string" ? t(children.trim()) : children}
     </Button>
   );
 }
@@ -832,7 +832,7 @@ function MaterialForm({
   const { locationCode, userName, userType, navBarComponent } = useSelector(
     (state) => state.myApp,
   );
-  const isSuperAdmin = userType === "SUPER_ADMIN";
+  const isSuperAdmin = userType == "SUPER_ADMIN";
   useEffect(() => {
     registerRequestId.current += 1;
     setRegisterRows([]);
@@ -869,7 +869,7 @@ function MaterialForm({
             const rows = data.rows || [];
             setPendingTTListForOutward(rows);
             setInwardNo((selectedId) =>
-              rows.some((row) => String(row.inwardNo) === String(selectedId))
+              rows.some((row) => String(row.inwardNo) == String(selectedId))
                 ? selectedId
                 : "",
             );
@@ -877,7 +877,7 @@ function MaterialForm({
             const rows = data.rows || [];
             setOutwardOptions(rows);
             setOutwardNo((selectedId) =>
-              rows.some((row) => String(row.outwardNo) === String(selectedId))
+              rows.some((row) => String(row.outwardNo) == String(selectedId))
                 ? selectedId
                 : "",
             );
@@ -905,7 +905,7 @@ function MaterialForm({
     registerRows,
   ]);
   const isInwardOutward =
-    details.type === "vehicle_inward" || details.type === "vehicle_outward";
+    details.type == "vehicle_inward" || details.type == "vehicle_outward";
   const isVehicleEntry = isInwardOutward || isByVehicle;
   const isOutward = [
     "ioc_returnable",
@@ -948,7 +948,7 @@ function MaterialForm({
       if (!response.ok) {
         throw new Error(result.message || "Unable to import pending entries.");
       }
-      if (requestId === importRequestId.current) {
+      if (requestId == importRequestId.current) {
         setImportRows(
           result.rows.filter(
             (val) => val["Type_Of_Request"] == details.title,
@@ -956,11 +956,11 @@ function MaterialForm({
         );
       }
     } catch (error) {
-      if (requestId === importRequestId.current) {
+      if (requestId == importRequestId.current) {
         alert(error.message);
       }
     } finally {
-      if (requestId === importRequestId.current) {
+      if (requestId == importRequestId.current) {
         setImportLoading(false);
       }
     }
@@ -1006,11 +1006,11 @@ function MaterialForm({
       };
       setImportRows((rows) =>
         rows.map((row) =>
-          String(row.ID) === String(record.ID) ? updatedRow : row,
+          String(row.ID) == String(record.ID) ? updatedRow : row,
         ),
       );
       setSelectedImportRow((row) =>
-        String(row?.ID) === String(record.ID) ? updatedRow : row,
+        String(row?.ID) == String(record.ID) ? updatedRow : row,
       );
       alert("Material request updated.");
       return true;
@@ -1050,7 +1050,7 @@ function MaterialForm({
         rows.filter((row) => String(row.ID) !== String(record.ID)),
       );
       setSelectedImportRow((row) =>
-        String(row?.ID) === String(record.ID) ? null : row,
+        String(row?.ID) == String(record.ID) ? null : row,
       );
       alert("Material request deleted.");
     } catch (error) {
@@ -1103,13 +1103,13 @@ function MaterialForm({
     setOutwardNo("");
     setInwardNo("");
     setIsByVehicle(
-      String(values.Person_OR_Vehicle || "").toUpperCase() === "VEHICLE",
+      String(values.Person_OR_Vehicle || "").toUpperCase() == "VEHICLE",
     );
     setInsertedMaterialEntryId(Number(values.ID));
   };
 
   const loadRegister = async (view) => {
-    if (view === "details") {
+    if (view == "details") {
       const parsedFromDate = dayjs(fromDate, "DD-MM-YYYY", true);
       const parsedToDate = dayjs(toDate, "DD-MM-YYYY", true);
       if (!parsedFromDate.isValid() || !parsedToDate.isValid()) {
@@ -1133,7 +1133,7 @@ function MaterialForm({
       sourceType: details.type,
       view,
     });
-    if (view === "details") {
+    if (view == "details") {
       params.set("fromDate", fromDate);
       params.set("toDate", toDate);
     }
@@ -1151,17 +1151,17 @@ function MaterialForm({
       if (!response.ok) {
         throw new Error(result.message || "Unable to load register records.");
       }
-      if (requestId === registerRequestId.current) {
+      if (requestId == registerRequestId.current) {
         setRegisterRows(result.rows || []);
         setRegisterView(view);
         setSelectedRegisterRowIds([]);
       }
     } catch (error) {
-      if (requestId === registerRequestId.current) {
+      if (requestId == registerRequestId.current) {
         alert(error.message);
       }
     } finally {
-      if (requestId === registerRequestId.current) {
+      if (requestId == registerRequestId.current) {
         setRegisterLoading(false);
         setRegisterLoadingView("");
       }
@@ -1212,7 +1212,7 @@ function MaterialForm({
       : selectedRegisterRowIds.length > 0
         ? selectedRegisterRowIds
         : registerRows.map((registerRow) => String(registerRow.ID));
-    if (ids.length === 0) {
+    if (ids.length == 0) {
       alert("Load register records before printing gate passes.");
       return;
     }
@@ -1264,7 +1264,7 @@ function MaterialForm({
     try {
       await openPdfReport(
         apiUrl(`/api/material-register?${params.toString()}`),
-        details.type === "vehicle_outward"
+        details.type == "vehicle_outward"
           ? "Unable to create the vehicle in/out register PDF."
           : "Unable to create the material register PDF.",
       );
@@ -1345,9 +1345,9 @@ function MaterialForm({
       if (driverLicense == "") return alert(t("Please enter Driver License."));
     }
     if (quantity == "") return alert(t("Please enter Quantity."));
-    if (details.type === "vehicle_outward" && inwardNo === "")
+    if (details.type == "vehicle_outward" && inwardNo == "")
       return alert(t("No inward found with the given vehicle no. Please check."));
-    if (isIncoming && isReturnable && outwardNo === "")
+    if (isIncoming && isReturnable && outwardNo == "")
       return alert(t("Please select the returnable Outward No."));
 
     const materialEntryFormId = insertedMaterialEntryId;
@@ -1408,14 +1408,14 @@ function MaterialForm({
             rows.filter((row) => Number(row.ID) !== materialEntryFormId),
           );
           setSelectedImportRow((row) =>
-            Number(row?.ID) === materialEntryFormId ? null : row,
+            Number(row?.ID) == materialEntryFormId ? null : row,
           );
           setInsertedMaterialEntryId(null);
         }
         alert(
           `${result.message || "Record submitted successfully!"}\n${
             result.gatePassNo
-              ? `${details.type === "vehicle_inward" || isIncoming ? "Inward" : "Outward"} Gate Pass No : ${result.gatePassNo}`
+              ? `${details.type == "vehicle_inward" || isIncoming ? "Inward" : "Outward"} Gate Pass No : ${result.gatePassNo}`
               : ""
           }`,
         );
@@ -1518,12 +1518,12 @@ function MaterialForm({
             inputValue={contractorName}
             freeSolo
             isOptionEqualToValue={(option, value) =>
-              String(option).toLowerCase() === String(value).toLowerCase()
+              String(option).toLowerCase() == String(value).toLowerCase()
             }
             onInputChange={(event, newValue, reason) => {
-              if (reason === "input") {
+              if (reason == "input") {
                 setContractorName(toTitleCase(newValue));
-              } else if (reason === "clear") {
+              } else if (reason == "clear") {
                 setContractorName("");
               }
             }}
@@ -1560,7 +1560,7 @@ function MaterialForm({
             freeSolo
             disabled={contractorName == ""}
             isOptionEqualToValue={(option, value) =>
-              String(option).toLowerCase() === String(value).toLowerCase()
+              String(option).toLowerCase() == String(value).toLowerCase()
             }
             onInputChange={(event, newValue) => {
               newValue !== null
@@ -1603,7 +1603,7 @@ function MaterialForm({
             freeSolo
             disabled={contractorName == ""}
             isOptionEqualToValue={(option, value) =>
-              String(option).toLowerCase() === String(value).toLowerCase()
+              String(option).toLowerCase() == String(value).toLowerCase()
             }
             onInputChange={(event, newValue) => {
               newValue !== null
@@ -1632,12 +1632,12 @@ function MaterialForm({
             inputValue={toTitleCase(securityName)}
             freeSolo
             isOptionEqualToValue={(option, value) =>
-              String(option).toLowerCase() === String(value).toLowerCase()
+              String(option).toLowerCase() == String(value).toLowerCase()
             }
             onInputChange={(event, newValue, reason) => {
-              if (reason === "input") {
+              if (reason == "input") {
                 setSecurityName(toTitleCase(newValue));
-              } else if (reason === "clear") {
+              } else if (reason == "clear") {
                 setSecurityName("");
               }
             }}
@@ -1680,8 +1680,8 @@ function MaterialForm({
             onChange={(e) => setRemarks(e.target.value)}
           />
           {!(
-            details.type === "vehicle_inward" ||
-            details.type === "vehicle_outward"
+            details.type == "vehicle_inward" ||
+            details.type == "vehicle_outward"
           ) ? (
             <div
               className="mm-person-choice mm-field"
@@ -1702,7 +1702,7 @@ function MaterialForm({
                       issuerName.trim().toLowerCase() !=
                         userName.trim().toLowerCase()
                     }
-                    checked={isByVehicle === false}
+                    checked={isByVehicle == false}
                     onChange={() => {
                       setIsByVehicle(false);
                       setInwardNo("");
@@ -1720,7 +1720,7 @@ function MaterialForm({
                       issuerName.trim().toLowerCase() !=
                         userName.trim().toLowerCase()
                     }
-                    checked={isByVehicle === true}
+                    checked={isByVehicle == true}
                     onChange={() => setIsByVehicle(true)}
                   />{" "}
                   {t("By Vehicle")}
@@ -1729,8 +1729,8 @@ function MaterialForm({
             </div>
           ) : null}
           {isByVehicle ||
-          details.type === "vehicle_inward" ||
-          details.type === "vehicle_outward" ? (
+          details.type == "vehicle_inward" ||
+          details.type == "vehicle_outward" ? (
             <>
               <FormField
                 label="Vehicle No"
@@ -1746,7 +1746,7 @@ function MaterialForm({
                   );
 
                   setInwardNo(
-                    e.target.value && matchedTT.length === 1
+                    e.target.value && matchedTT.length == 1
                       ? matchedTT[0]?.inwardNo || ""
                       : ""
                   );
@@ -1847,7 +1847,7 @@ function MaterialForm({
             disabled={
               userType == "User" ||
               userType == "Contractor" ||
-              importRows.length === 0
+              importRows.length == 0
             }
             onClick={() => {
               setImportRows([]);
@@ -1966,7 +1966,7 @@ function MaterialForm({
             disabled={registerLoading}
             onClick={() => loadRegister("details")}
           >
-            {registerLoading && registerLoadingView === "details"
+            {registerLoading && registerLoadingView == "details"
               ? "LOADING..."
               : "SHOW DETAILS"}
           </ActionButton>
@@ -1982,7 +1982,7 @@ function MaterialForm({
           <ActionButton
             type="button"
             disabled={
-              registerLoading || pdfLoading || registerRows.length === 0
+              registerLoading || pdfLoading || registerRows.length == 0
             }
             onClick={() => handlePrintGatepass()}
             title={
@@ -2003,8 +2003,8 @@ function MaterialForm({
           >
             CLEAR GRIDVIEW
           </ActionButton>
-          {details.type === "ioc_returnable" ||
-          details.type === "contractor_returnable" ? (
+          {details.type == "ioc_returnable" ||
+          details.type == "contractor_returnable" ? (
             <ActionButton
               type="button"
               disabled={registerLoading}
@@ -2012,12 +2012,12 @@ function MaterialForm({
               registerView={registerView}
               onClick={() => loadRegister("not-returned")}
             >
-              {registerLoading && registerLoadingView === "not-returned"
+              {registerLoading && registerLoadingView == "not-returned"
                 ? "LOADING..."
                 : "SHOW NOT RETURNED"}
             </ActionButton>
           ) : null}
-          {details.type === "vehicle_outward" ? (
+          {details.type == "vehicle_outward" ? (
             <ActionButton
               type="button"
               disabled={pdfLoading}
@@ -2039,7 +2039,7 @@ function MaterialForm({
             "Quantity",
             "Gate Pass No",
             "Vehicle No",
-            ...(registerView === "not-returned" ? ["Return Status"] : []),
+            ...(registerView == "not-returned" ? ["Return Status"] : []),
             "Approval Status",
           ]}
 
@@ -2096,7 +2096,7 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
   const navBarComponent = useSelector((state) => state.myApp.navBarComponent);
   const details = pageDetails[navBarComponent];
   const isIncoming =
-    details.type === "ioc_incoming" || details.type === "contractor_incoming";
+    details.type == "ioc_incoming" || details.type == "contractor_incoming";
   const isOutgoing = [
     "vehicle_outward",
     "ioc_returnable",
@@ -2123,7 +2123,7 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
       ]
     : [...new Set(location_officerList.map((item) => item["OFFICER_NAME"]))];
   const location_securityList = officerList.filter(
-    (item) => item.ROLE === "SECURITY" && item.STATUS == "ACTIVE",
+    (item) => item.ROLE == "SECURITY" && item.STATUS == "ACTIVE",
   );
   const checkIfSecurityListHasDuplicates =
     location_securityList.length !=
@@ -2175,23 +2175,21 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
                       value: String(option.inwardNo),
                       label: `#${option.inwardGatePassNo} - ${option.dateEntry || ""} -${option.Vehicle_No || ""} - ${option.contractorName || ""} - ${option.purpose || ""}`,
                     }))}
-                    // TN47BX6376
                     value={String(inwardNo)}
-                    inputValue={inwardNo!=="" ? pendingTTListForOutward.filter(val=>val.inwardNo === inwardNo)
+                    inputValue={inwardNo!=="" ? pendingTTListForOutward.filter(val=>val.inwardNo == inwardNo)
                       .map(val => `${val.inwardGatePassNo || ""} - ${val.dateEntry || ""} - ${val.Vehicle_No || ""} - ${val.contractorName || ""} - ${val.purpose || ""}`)[0] : ""}
                     freeSolo
                     isOptionEqualToValue={(option, value) =>
-                      String(option) === String(value)
+                      String(option) == String(value)
                     }
                     onChange={(e, newValue) => {
                       const selectedInwardNo = newValue?.value || "";
                       setInwardNo(selectedInwardNo);
                       const selectedInward = pendingTTListForOutward.find(
                         (option) =>
-                          String(option.inwardNo) === selectedInwardNo,
+                          String(option.inwardNo) == selectedInwardNo,
                       );
                       if (!selectedInward) return;
-
                       const values = selectedInward.formValues || {};
                       setFromLocation(values.toLocation || "");
                       setToLocation(values.fromLocation || "");
@@ -2203,7 +2201,7 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
                         String(values.contractorAadhaar || ""),
                       );
                       setContractorPerson(values.contractorPerson || "");
-                      if (details.type === "vehicle_outward") {
+                      if (details.type == "vehicle_outward") {
                         setMaterial(values.material || "");
                         setContent(values.content || "");
                         setPurpose(values.purpose || "");
@@ -2266,7 +2264,7 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
                         setOutwardNo(selectedOutwardNo);
                         const selectedOutward = outwardOptions.find(
                           (option) =>
-                            String(option.outwardNo) === selectedOutwardNo,
+                            String(option.outwardNo) == selectedOutwardNo,
                         );
                         if (!selectedOutward) return;
 
