@@ -1250,7 +1250,9 @@ function MaterialForm({
       alert(t("From date must be on or before To date."));
       return;
     }
-
+    console.log('fromDate',fromDate);
+    console.log('toDate',toDate);
+    
     const params = new URLSearchParams({
       locationCode: String(locationCode || ""),
       sourceType: details.type,

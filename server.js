@@ -4888,7 +4888,6 @@ function createMaterialRegisterReport(
         },
       );
     doc.restore();
-
     y = headerY + 50;
     let x = left;
     columns.forEach(([label, weight]) => {
@@ -5657,7 +5656,6 @@ app.get("/api/material-register", async (req, res) => {
         sourceType,
         sourceTitle,
         registerType,
-        config,
         fromDate,
         toDate,
       );
