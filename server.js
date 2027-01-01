@@ -4714,10 +4714,22 @@ function createMaterialRegisterReport(
   rows,
   sourceType,
   sourceTitle,
-  config,
+  registerType,
   fromDate,
   toDate,
 ) {
+  const showTimeIn = [
+    "ioc_incoming",
+    "contractor_incoming",
+    "vehicle_inward",
+  ].includes(sourceType) || registerType=="vehicle in_out";
+  const showTimeOut = [
+    "ioc_returnable",
+    "ioc_non_return",
+    "contractor_returnable",
+    "contractor_non_return",
+    "vehicle_outward",
+  ].includes(sourceType);
   const doc = new PDFDocument({
     size: "A4",
     layout: "landscape",
@@ -4730,30 +4742,37 @@ function createMaterialRegisterReport(
   const width = doc.page.width - doc.page.margins.left - doc.page.margins.right;
   const logoPath = path.join(__dirname, "public", "iocl.png");
   const title =
-    sourceType === "outward" || sourceType === "inward"
-      ? "VEHICLE IN/OUT REGISTER"
+  registerType=="vehicle in_out"? `VEHICLE ${sourceType === "vehicle_inward" ? "IN" : "IN / OUT"} REGISTER` :
+    sourceType === "vehicle_outward" || sourceType === "vehicle_inward"
+      ? `${sourceType === "vehicle_inward" ? "INWARD" : "OUTWARD"} REGISTER`
       : `${sourceTitle} MATERIAL REGISTER`;
   const columns =
-    sourceType === "outward" || sourceType === "inward"
+    registerType=="vehicle in_out"
       ? [
           ["SL No", 0.4, (row, index) => index + 1],
           [
             "Date Entry",
-            0.7,
-            (row) => formatMaterialReportDate(row.Inward_Date),
+            0.8,
+            (row) => formatMaterialReportDate(sourceType === "vehicle_inward" ? row.Date_Entry : row.Inward_Date),
           ],
-          ["Date Exit", 0.7, (row) => formatMaterialReportDate(row.Date_Entry)],
-          ["Vehicle No", 0.8, (row) => row.Vehicle_No],
+          ...(showTimeOut
+            ? [["Date Exit", 0.8, (row) => formatMaterialReportDate(row.Date_Entry)]]
+            : []),
+          ["Vehicle No", 0.9, (row) => row.Vehicle_No],
           ["Driver Name", 0.8, (row) => row.Driver_Name],
-          ["Driver Aadhaar", 0.8, (row) => row.Driver_Aadhaar],
-          ["Driver Mobile", 0.7, (row) => row.Driver_Mobile],
+          ["Driver Aadhaar", 1.0, (row) => row.Driver_Aadhaar],
+          ["Driver Mobile", 0.85, (row) => row.Driver_Mobile],
           ["Driver License", 0.8, (row) => row.Driver_License],
           ["Helper Name", 0.8, (row) => row.Helper_Name],
           ["Contractor Name", 1, (row) => row.Contractor_Name],
-          ["Contractor Aadhaar", 0.8, (row) => row.Contractor_Aadhaar],
-          ["Contractor Mobile", 0.75, (row) => row.Contractor_Mobile],
-          ["Time IN", 0.5, (row) => formatMaterialReportTime(row.Time_IN)],
-          ["Time OUT", 0.5, (row) => formatMaterialReportTime(row.Time_OUT)],
+          ["Contractor Aadhaar", 1.0, (row) => row.Contractor_Aadhaar],
+          ["Contractor Mobile", 0.85, (row) => row.Contractor_Mobile],
+          ...(showTimeIn
+            ? [["Time In", 0.65, (row) => formatMaterialReportTime(row.Time_IN)]]
+            : []),
+          ...(showTimeOut
+            ? [["Time Out", 0.65, (row) => formatMaterialReportTime(row.Time_OUT)]]
+            : []),
           ["Security Name", 0.85, (row) => row.Security_Name],
           ["Signature of Security", 0.75, () => ""],
           ["Officer Name", 0.85, (row) => row.Officer_Name],
@@ -4770,13 +4789,11 @@ function createMaterialRegisterReport(
             0.85,
             (row) => (isMaterialRecordApproved(row) ? row.Approval_Status : ""),
           ],
-          ["Remarks Inward", 0.85, (row) => row.Inward_Remarks],
-          ["Remarks Outward", 0.85, (row) => row.Remarks],
         ]
       : [
           ["SL No", 0.45, (row, index) => index + 1],
           [
-            "Date Entry",
+            "Date",
             0.75,
             (row) => formatMaterialReportDate(row.Date_Entry),
           ],
@@ -4792,8 +4809,12 @@ function createMaterialRegisterReport(
           ["Quantity", 0.65, (row) => row.Quantity],
           ["Person responsible", 1, (row) => row.Person_responsible],
           ["Challan No. / LR No.", 0.65, (row) => row.Challan_No],
-          ["Time IN", 0.5, (row) => formatMaterialReportTime(row.Time_IN)],
-          ["Time OUT", 0.5, (row) => formatMaterialReportTime(row.Time_OUT)],
+          ...(showTimeIn
+            ? [["Time In", 0.65, (row) => formatMaterialReportTime(row.Time_IN)]]
+            : []),
+          ...(showTimeOut
+            ? [["Time Out", 0.65, (row) => formatMaterialReportTime(row.Time_OUT)]]
+            : []),
           [
             "Gate Pass No",
             0.65,
@@ -5529,6 +5550,7 @@ app.get("/api/material-register", async (req, res) => {
     const locationCode = String(req.query.locationCode || "").trim();
     const sourceType = String(req.query.sourceType || "").trim();
     const sourceTitle = String(req.query.sourceTitle || "").trim();
+    const registerType = String(req.query.registerType || "").trim();
     const view = String(req.query.view || "").trim();
     const format = String(req.query.format || "")
       .trim()
@@ -5582,25 +5604,31 @@ app.get("/api/material-register", async (req, res) => {
     pool = await new sql.ConnectionPool(getSqlConfig()).connect();
     const request = pool.request();
     request.input("locationCode", sql.NVarChar(100), locationCode);
-    const isEmptyVehicleRegister = sourceType === "vehicle_outward";
-    const registerAlias = isEmptyVehicleRegister ? "outward" : "registerRecord";
-    let query = isEmptyVehicleRegister
-      ? `
-          SELECT outward.*, inward.Remarks AS Inward_Remarks
-          FROM dbo.Material_Outward AS outward
-          LEFT JOIN dbo.Material_Inward AS inward
-            ON inward.ID = TRY_CONVERT(INT, outward.Inward_No)
-            AND inward.Location_Code = outward.Location_Code
-          WHERE outward.Location_Code = @locationCode
-        `
-      : `
-          SELECT registerRecord.*
-          FROM dbo.[${tableName}] AS registerRecord
-          WHERE registerRecord.Location_Code = @locationCode
-        `;
-    if (isEmptyVehicleRegister) {
+    const isEmptyVehicleRegister = registerType=="vehicle in_out";
+    const registerAlias = "registerRecord";
+    let query =`SELECT registerRecord.*
+      FROM dbo.[${tableName}] AS registerRecord
+      WHERE registerRecord.Location_Code = @locationCode
+    `;
+
+    // let query = isEmptyVehicleRegister
+    //   ? `
+    //       SELECT outward.*, inward.Remarks AS Inward_Remarks
+    //       FROM dbo.Material_Outward AS outward
+    //       LEFT JOIN dbo.Material_Inward AS inward
+    //         ON inward.ID = TRY_CONVERT(INT, outward.Inward_No)
+    //         AND inward.Location_Code = outward.Location_Code
+    //       WHERE outward.Location_Code = @locationCode
+    //     `
+    //   : `
+    //       SELECT registerRecord.*
+    //       FROM dbo.[${tableName}] AS registerRecord
+    //       WHERE registerRecord.Location_Code = @locationCode
+    //     `;
+
+    if (registerType=="vehicle in_out") {
       query += `
-          AND UPPER(LTRIM(RTRIM(outward.Type))) = 'VEHICLE'
+          AND UPPER(LTRIM(RTRIM(registerRecord.Type))) = 'VEHICLE'
         `;
     }
     if (view === "not-returned") {
@@ -5628,6 +5656,7 @@ app.get("/api/material-register", async (req, res) => {
         rows,
         sourceType,
         sourceTitle,
+        registerType,
         config,
         fromDate,
         toDate,
@@ -5635,7 +5664,7 @@ app.get("/api/material-register", async (req, res) => {
       res.setHeader("Content-Type", "application/pdf");
       res.setHeader(
         "Content-Disposition",
-        `inline; filename="${isEmptyVehicleRegister ? "empty-vehicle-register" : `material-register-${sourceType}`}.pdf"`,
+        `inline; filename="${isEmptyVehicleRegister ? "vehicle-in-out-register" : `material-register-${sourceType}`}.pdf"`,
       );
       return res.send(pdf);
     }

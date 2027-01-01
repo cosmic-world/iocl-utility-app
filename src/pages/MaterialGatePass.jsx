@@ -1239,7 +1239,7 @@ function MaterialForm({
     }
   };
 
-  const handlePrintRegister = async () => {
+  const handlePrintRegister = async (type="") => {
     const parsedFromDate = dayjs(fromDate, "DD-MM-YYYY", true);
     const parsedToDate = dayjs(toDate, "DD-MM-YYYY", true);
     if (!parsedFromDate.isValid() || !parsedToDate.isValid()) {
@@ -1255,6 +1255,7 @@ function MaterialForm({
       locationCode: String(locationCode || ""),
       sourceType: details.type,
       sourceTitle: details.title.toUpperCase(),
+      registerType: type,
       view: "details",
       format: "pdf",
       fromDate,
@@ -1264,7 +1265,7 @@ function MaterialForm({
     try {
       await openPdfReport(
         apiUrl(`/api/material-register?${params.toString()}`),
-        details.type == "vehicle_outward"
+        type == "vehicle in_out"
           ? "Unable to create the vehicle in/out register PDF."
           : "Unable to create the material register PDF.",
       );
@@ -1970,7 +1971,7 @@ function MaterialForm({
               ? "LOADING..."
               : "SHOW DETAILS"}
           </ActionButton>
-          {!isInwardOutward ? (
+          {/* {!isInwardOutward ? ( */}
             <ActionButton
               type="button"
               disabled={pdfLoading}
@@ -1978,7 +1979,7 @@ function MaterialForm({
             >
               {pdfLoading ? "GENERATING..." : "PRINT REGISTER"}
             </ActionButton>
-          ) : null}
+          {/* ) : null} */}
           <ActionButton
             type="button"
             disabled={
@@ -2017,13 +2018,14 @@ function MaterialForm({
                 : "SHOW NOT RETURNED"}
             </ActionButton>
           ) : null}
-          {details.type == "vehicle_outward" ? (
+          {details.type == "vehicle_outward" || details.type == "vehicle_inward" ? (
             <ActionButton
               type="button"
               disabled={pdfLoading}
-              onClick={handlePrintRegister}
+              onClick={() => handlePrintRegister('vehicle in_out')}
             >
-              {pdfLoading ? "GENERATING..." : "PRINT VEHICLE IN/OUT REGISTER"}
+              {pdfLoading ? "GENERATING..." : 
+              `PRINT VEHICLE ${details.type === "vehicle_inward" ? "IN" : "IN / OUT"} REGISTER`}
             </ActionButton>
           ) : null}
         </div>
