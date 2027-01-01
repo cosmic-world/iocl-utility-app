@@ -5478,7 +5478,7 @@ app.get("/api/material-pending-tt-outward", async (req, res) => {
         FROM dbo.Material_Inward
         WHERE Location_Code = @locationCode
           AND [${outwardNoColumn}] IS NULL
-          AND UPPER(LTRIM(RTRIM(Type))) = 'VEHICLE'
+          AND Vehicle_No IS NOT NULL
           AND UPPER(LTRIM(RTRIM(Approval_Status))) = 'APPROVED'
         ORDER BY ID DESC
       `);
@@ -5582,7 +5582,7 @@ app.get("/api/material-register", async (req, res) => {
     pool = await new sql.ConnectionPool(getSqlConfig()).connect();
     const request = pool.request();
     request.input("locationCode", sql.NVarChar(100), locationCode);
-    const isEmptyVehicleRegister = sourceType === "outward";
+    const isEmptyVehicleRegister = sourceType === "vehicle_outward" || sourceType === "vehicle_inward";
     const registerAlias = isEmptyVehicleRegister ? "outward" : "registerRecord";
     let query = isEmptyVehicleRegister
       ? `

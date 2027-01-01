@@ -811,6 +811,7 @@ function MaterialForm({
   setDriverLicense,
   importRows,
   setImportRows,
+  pendingTTListForOutward,
 }) {
   const t = useBilingual();
   const [saveLoader, setSaveLoader] = useState(false);
@@ -1307,14 +1308,14 @@ function MaterialForm({
   
   const handleGenerate = async (e) => {
     e.preventDefault();
-    if (fromLocation == "") return alert(t("Please enter From Location"));
-    if (toLocation == "") return alert(t("Please enter To Location"));
-    if (date == "") return alert(t("Please select Date"));
-    if (time == "") return alert(t("Please select Time"));
-    if (issuerName == "") return alert(t("Please select Issuer Name"));
-    if (contractorName == "") return alert(t("Please enter Contractor Name"));
+    if (fromLocation == "") return alert(t("Please enter From Location."));
+    if (toLocation == "") return alert(t("Please enter To Location."));
+    if (date == "") return alert(t("Please select Date."));
+    if (time == "") return alert(t("Please select Time."));
+    if (issuerName == "") return alert(t("Please select Issuer Name."));
+    if (contractorName == "") return alert(t("Please enter Contractor Name."));
     if (contractorMobile == "")
-      return alert(t("Please enter Contractor Mobile"));
+      return alert(t("Please enter Contractor Mobile."));
     if (!/^\d{10}$/.test(contractorMobile)) {
       alert(t("Contractor mobile must contain exactly 10 digits."));
       return;
@@ -1325,15 +1326,15 @@ function MaterialForm({
     )
       return alert(t("Contractor Aadhaar must contain exactly 12 digits."));
     if (contractorPerson == "")
-      return alert(t("Please enter Contractor Person"));
-    if (securityName == "") return alert(t("Please enter Security Name"));
-    if (material == "") return alert(t("Please enter Material"));
-    if (content == "") return alert(t("Please enter Content"));
-    if (purpose == "") return alert(t("Please enter Purpose"));
+      return alert(t("Please enter Contractor Person."));
+    if (securityName == "") return alert(t("Please enter Security Name."));
+    if (material == "") return alert(t("Please enter Material."));
+    if (content == "") return alert(t("Please enter Content."));
+    if (purpose == "") return alert(t("Please enter Purpose."));
     if (isByVehicle || isInwardOutward) {
-      if (vehicleNo == "") return alert(t("Please enter Vehicle No"));
-      if (driverName == "") return alert(t("Please enter Driver Name"));
-      if (driverMobile == "") return alert(t("Please enter Driver Mobile"));
+      if (vehicleNo == "") return alert(t("Please enter Vehicle No."));
+      if (driverName == "") return alert(t("Please enter Driver Name."));
+      if (driverMobile == "") return alert(t("Please enter Driver Mobile."));
       if (driverMobile.length != 10)
         return alert(t("Driver mobile must contain exactly 10 digits."));
       if (
@@ -1341,13 +1342,13 @@ function MaterialForm({
         !/^\d{12}$/.test(driverAadhaar)
       )
         return alert(t("Driver Aadhaar must contain exactly 12 digits."));
-      if (driverLicense == "") return alert(t("Please enter Driver License"));
+      if (driverLicense == "") return alert(t("Please enter Driver License."));
     }
-    if (quantity == "") return alert(t("Please enter Quantity"));
+    if (quantity == "") return alert(t("Please enter Quantity."));
     if (details.type === "vehicle_outward" && inwardNo === "")
-      return alert(t("Please select a pending vehicle inward for outward."));
+      return alert(t("No inward found with the given vehicle no. Please check."));
     if (isIncoming && isReturnable && outwardNo === "")
-      return alert(t("Please select the returnable Outward No"));
+      return alert(t("Please select the returnable Outward No."));
 
     const materialEntryFormId = insertedMaterialEntryId;
     if (
@@ -1389,7 +1390,7 @@ function MaterialForm({
         isReturnable: isIncoming && isReturnable,
         personOrVehicle: isVehicleEntry ? "Vehicle" : "Person",
         materialType: details.type,
-        type: isInwardOutward || inwardNo!="" ? "vehicle" : "material",
+        type: isInwardOutward ? "vehicle" : "material",
       };
       // Submit to server
       const response = await fetch(apiUrl("/api/upload-material"), {
@@ -1736,9 +1737,20 @@ function MaterialForm({
                 value={vehicleNo}
                 insertedMaterialEntryId={insertedMaterialEntryId}
                 issuerName={issuerName}
-                onChange={(e) =>
-                  setVehicleNo(e.target.value?.toUpperCase() || "")
-                }
+                onChange={(e) =>{
+                  setVehicleNo(e.target.value?.toUpperCase().replace(/\s+/g, '') || "")
+                  const matchedTT = pendingTTListForOutward.filter(val =>
+                    val.Vehicle_No?.toUpperCase().replace(/\s+/g, '').includes(
+                      e.target.value?.toUpperCase().replace(/\s+/g, '')
+                    )
+                  );
+
+                  setInwardNo(
+                    e.target.value && matchedTT.length === 1
+                      ? matchedTT[0]?.inwardNo || ""
+                      : ""
+                  );
+                }}
               />
               <FormField
                 label="Driver Name"
@@ -1779,7 +1791,7 @@ function MaterialForm({
                 insertedMaterialEntryId={insertedMaterialEntryId}
                 issuerName={issuerName}
                 onChange={(e) =>
-                  setDriverLicense(e.target.value?.toUpperCase() || "")
+                  setDriverLicense(e.target.value?.toUpperCase().replace(/\s+/g, '') || "")
                 }
               />
             </>
@@ -2005,8 +2017,7 @@ function MaterialForm({
                 : "SHOW NOT RETURNED"}
             </ActionButton>
           ) : null}
-          {details.type === "vehicle_outward" ||
-          details.type === "vehicle_inward" ? (
+          {details.type === "vehicle_outward" ? (
             <ActionButton
               type="button"
               disabled={pdfLoading}
@@ -2164,7 +2175,14 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
                       value: String(option.inwardNo),
                       label: `#${option.inwardGatePassNo} - ${option.dateEntry || ""} -${option.Vehicle_No || ""} - ${option.contractorName || ""} - ${option.purpose || ""}`,
                     }))}
-                    value={inwardNo}
+                    // TN47BX6376
+                    value={String(inwardNo)}
+                    inputValue={inwardNo!=="" ? pendingTTListForOutward.filter(val=>val.inwardNo === inwardNo)
+                      .map(val => `${val.inwardGatePassNo || ""} - ${val.dateEntry || ""} - ${val.Vehicle_No || ""} - ${val.contractorName || ""} - ${val.purpose || ""}`)[0] : ""}
+                    freeSolo
+                    isOptionEqualToValue={(option, value) =>
+                      String(option) === String(value)
+                    }
                     onChange={(e, newValue) => {
                       const selectedInwardNo = newValue?.value || "";
                       setInwardNo(selectedInwardNo);
@@ -2374,6 +2392,7 @@ export default function MaterialGatePass({ showEntryForm, setShowEntryForm }) {
         setDriverLicense={setDriverLicense}
         importRows={importRows}
         setImportRows={setImportRows}
+        pendingTTListForOutward={pendingTTListForOutward}
       />
     </div>
   );
