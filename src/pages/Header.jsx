@@ -103,9 +103,9 @@ export default function Header({}) {
     return () => window.clearTimeout(timeout);
   }, [authorized, dispatch]);
   let expiresAt = Number(window.sessionStorage.getItem(SESSION_EXPIRY_KEY));
-  const sessionTime = parseInt(
+  const sessionTime = authorized ? parseInt(
     (expiresAt - Date.now()) / 1000,
-  );
+  ) : 0;
 
   return (
     <div
